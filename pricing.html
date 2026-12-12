@@ -306,9 +306,9 @@ footer nav a:hover{color:var(--indigo)}
       </div>
       <div class="plan-term">6 Months</div>
       <p class="plan-for">Ideal for a full course batch, from basics to certification.</p>
-      <div class="price"><span class="cur">₹</span><span class="amt">4,999</span></div>
-      <div class="per">≈ ₹833 / month</div>
-      <span class="save">Save ₹3,995 · 44% off</span>
+      <div class="price"><span class="cur">₹</span><span class="amt">5,999</span></div>
+      <div class="per">≈ ₹1,000 / month</div>
+      <span class="save">Save ₹2,995 · 33% off</span>
       <button class="btn primary" type="button" data-buy="6m">Choose 6 Months</button>
       <div class="incl">What's included</div>
       <ul class="features">
@@ -327,9 +327,9 @@ footer nav a:hover{color:var(--indigo)}
       </div>
       <div class="plan-term">12 Months</div>
       <p class="plan-for">Long-term practice across all three clouds, at the lowest monthly cost.</p>
-      <div class="price"><span class="cur">₹</span><span class="amt">8,999</span></div>
-      <div class="per">≈ ₹750 / month</div>
-      <span class="save">Save ₹8,989 · 50% off</span>
+      <div class="price"><span class="cur">₹</span><span class="amt">9,999</span></div>
+      <div class="per">≈ ₹833 / month</div>
+      <span class="save">Save ₹7,989 · 44% off</span>
       <button class="btn" type="button" data-buy="12m">Choose 12 Months</button>
       <div class="incl">What's included</div>
       <ul class="features">
@@ -450,13 +450,13 @@ footer nav a:hover{color:var(--indigo)}
         <tr>
           <th>Features</th>
           <th><span class="th-plan">1 Month</span><span class="th-price">₹1,499</span></th>
-          <th class="hl"><span class="th-tag">Popular</span><span class="th-plan">6 Months</span><span class="th-price">₹4,999</span></th>
-          <th><span class="th-plan">12 Months</span><span class="th-price">₹8,999</span></th>
+          <th class="hl"><span class="th-tag">Popular</span><span class="th-plan">6 Months</span><span class="th-price">₹5,999</span></th>
+          <th><span class="th-plan">12 Months</span><span class="th-price">₹9,999</span></th>
         </tr>
       </thead>
       <tbody>
         <tr class="group"><td colspan="4">Pricing</td></tr>
-        <tr><td>Effective monthly cost</td><td>₹1,499</td><td class="hl">≈ ₹833</td><td>≈ ₹750</td></tr>
+        <tr><td>Effective monthly cost</td><td>₹1,499</td><td class="hl">≈ ₹1,000</td><td>≈ ₹833</td></tr>
         <tr><td>Access duration</td><td>30 days</td><td class="hl">6 months</td><td>12 months</td></tr>
         <tr class="group"><td colspan="4">Cloud sandboxes</td></tr>
         <tr><td>AWS sandbox</td><td><span class="yes">✓</span></td><td class="hl"><span class="yes">✓</span></td><td><span class="yes">✓</span></td></tr>
@@ -554,8 +554,8 @@ const PAYMENTS_ENABLED = false;
 
 const PLANS = {
   '1m':  { id:'1m',  name:'Starter',      term:'1 Month',   months:1,  amount:149900 },
-  '6m':  { id:'6m',  name:'Professional', term:'6 Months',  months:6,  amount:499900 },
-  '12m': { id:'12m', name:'Annual',       term:'12 Months', months:12, amount:899900 },
+  '6m':  { id:'6m',  name:'Professional', term:'6 Months',  months:6,  amount:599900 },
+  '12m': { id:'12m', name:'Annual',       term:'12 Months', months:12, amount:999900 },
 };
 
 const inr = paise => '₹' + Math.round(paise / 100).toLocaleString('en-IN');
@@ -609,7 +609,7 @@ if(q && PLANS[q]) openCheckout(q);
    RATES are estimates shown to the student; Havins Technology confirms the final price.
    Edit these numbers to change custom pricing. */
 const CB_RATES = {
-  monthly: [ [12, 750], [6, 833], [3, 1199], [1, 1499] ],   // [min months, ₹ per learner per month for all 3 clouds]
+  monthly: [ [12, 833], [6, 1000], [3, 1199], [1, 1499] ],   // [min months, ₹ per learner per month for all 3 clouds]
   clouds:  { 1: 0.6, 2: 0.8, 3: 1 },                         // share of the 3-cloud price
   group:   [ [10, 0.15], [5, 0.10] ]                         // [min learners, discount]
 };
