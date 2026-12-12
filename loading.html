@@ -3975,7 +3975,7 @@ html body .bt-daily{ grid-column:span 6 !important; }
 })();
 </script>
 <script>
-/* footer newsletter: no mailing backend yet, so send the request to info@havins.in */
+/* footer newsletter: no mailing backend yet, so send the request to support@havins.in */
 (function(){
   var f = document.getElementById('vf-subscribe'); if (!f) return;
   var inp = document.getElementById('vf-email'), note = document.getElementById('vf-sub-note');
@@ -3983,7 +3983,7 @@ html body .bt-daily{ grid-column:span 6 !important; }
     e.preventDefault();
     var v = (inp.value || '').trim();
     if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(v)) { note.textContent = 'Please enter a valid email address.'; note.className = 'vf-sub-note err'; inp.focus(); return; }
-    location.href = 'mailto:info@havins.in?subject=' + encodeURIComponent('Subscribe me to Vins Cloud updates') +
+    location.href = 'mailto:support@havins.in?subject=' + encodeURIComponent('Subscribe me to Vins Cloud updates') +
       '&body=' + encodeURIComponent('Please add ' + v + ' to the Vins Cloud updates list.');
     note.textContent = 'Thanks! Your email app will open to confirm the subscription.'; note.className = 'vf-sub-note ok';
   });
