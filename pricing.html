@@ -192,12 +192,11 @@ footer nav a:hover{color:var(--indigo)}
 </style>
 <link rel="stylesheet" href="assets/vins-glass.css" data-vins-glass>
 <style>
-/* ─── 4 plans incl. Custom ─── */
-.plans{ grid-template-columns:repeat(4,1fr); gap:18px; }
+/* ─── 3 plans ─── */
+.plans{ grid-template-columns:repeat(3,1fr); gap:18px; }
 .plan{ padding:30px 22px 26px; }
 .price .amt-text{ font-size:40px; background:var(--grad); -webkit-background-clip:text; background-clip:text; color:transparent; }
 .plan-custom{ background:linear-gradient(180deg,#ffffff,#f7f5ff); }
-@media (max-width:1100px) and (min-width:861px){ .plans{ grid-template-columns:repeat(2,1fr); max-width:760px; margin-left:auto; margin-right:auto; } }
 
 /* ─── Custom plan builder ─── */
 .cb{ margin:72px 0 0; scroll-margin-top:24px; }
@@ -294,7 +293,17 @@ footer nav a:hover{color:var(--indigo)}
         <li>30 days of AWS, Azure &amp; GCP sandbox access</li>
         <li>Daily lab window, 9:00 AM – 7:30 PM IST</li>
         <li>Hands-on labs &amp; MCQ practice</li>
-        <li>No cloud billing risk on your card</li>
+        <li>AI-Powered Learning &amp; Practice Ecosystem</li>
+        <li>AI-Powered Learning Platform</li>
+        <li>Zero Personal Cloud Billing*</li>
+        <li>20+ Certification Mock Tests</li>
+        <li>100+ Technical Problem Statements</li>
+        <li>AI-Powered Learning Support</li>
+        <li>AI Mock Interview Platform</li>
+        <li>Daily Tests &amp; Assessments</li>
+        <li>Real-World Cloud &amp; DevOps Challenges</li>
+        <li>FREE Linux Training</li>
+        <li>FREE Python Training</li>
       </ul>
     </article>
 
@@ -315,7 +324,17 @@ footer nav a:hover{color:var(--indigo)}
         <li>6 months of AWS, Azure &amp; GCP sandbox access</li>
         <li>Daily lab window, 9:00 AM – 7:30 PM IST</li>
         <li>Hands-on labs &amp; MCQ practice</li>
-        <li>No cloud billing risk on your card</li>
+        <li>AI-Powered Learning &amp; Practice Ecosystem</li>
+        <li>AI-Powered Learning Platform</li>
+        <li>Zero Personal Cloud Billing*</li>
+        <li>20+ Certification Mock Tests</li>
+        <li>100+ Technical Problem Statements</li>
+        <li>AI-Powered Learning Support</li>
+        <li>AI Mock Interview Platform</li>
+        <li>Daily Tests &amp; Assessments</li>
+        <li>Real-World Cloud &amp; DevOps Challenges</li>
+        <li>FREE Linux Training</li>
+        <li>FREE Python Training</li>
       </ul>
     </article>
 
@@ -336,89 +355,24 @@ footer nav a:hover{color:var(--indigo)}
         <li>12 months of AWS, Azure &amp; GCP sandbox access</li>
         <li>Daily lab window, 9:00 AM – 7:30 PM IST</li>
         <li>Hands-on labs &amp; MCQ practice</li>
-        <li>No cloud billing risk on your card</li>
+        <li>AI-Powered Learning &amp; Practice Ecosystem</li>
+        <li>AI-Powered Learning Platform</li>
+        <li>Zero Personal Cloud Billing*</li>
+        <li>20+ Certification Mock Tests</li>
+        <li>100+ Technical Problem Statements</li>
+        <li>AI-Powered Learning Support</li>
+        <li>AI Mock Interview Platform</li>
+        <li>Daily Tests &amp; Assessments</li>
+        <li>Real-World Cloud &amp; DevOps Challenges</li>
+        <li>FREE Linux Training</li>
+        <li>FREE Python Training</li>
       </ul>
     </article>
 
-    <article class="plan plan-custom" data-plan="custom">
-      <span class="badge alt">Build your own</span>
-      <div class="plan-top">
-        <span class="plan-name">Custom</span>
-        <span class="plan-ico" aria-hidden="true"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 21v-7"/><path d="M4 10V3"/><path d="M12 21v-9"/><path d="M12 8V3"/><path d="M20 21v-5"/><path d="M20 12V3"/><path d="M1 14h6"/><path d="M9 8h6"/><path d="M17 16h6"/></svg></span>
-      </div>
-      <div class="plan-term">Your choice</div>
-      <p class="plan-for">Pick your clouds, duration and number of learners. Great for teams and batches.</p>
-      <div class="price"><span class="amt amt-text">Custom</span></div>
-      <div class="per">Priced for exactly what you choose</div>
-      <span class="save hidden">—</span>
-      <a class="btn" href="#custom-builder">Build my plan</a>
-      <div class="incl">What you can choose</div>
-      <ul class="features">
-        <li>Any mix of AWS, Azure &amp; GCP</li>
-        <li>1 to 12 months of access</li>
-        <li>Single learner, team or full batch</li>
-        <li>No cloud billing risk on your card</li>
-      </ul>
-    </article>
   </section>
   <p class="note">Savings are compared with paying the 1-month price every month. All prices in Indian Rupees.</p>
 
 
-  <section class="cb" id="custom-builder" aria-labelledby="cb-title">
-    <div class="cb-head">
-      <span class="cb-eyebrow">Custom plan</span>
-      <h2 id="cb-title">Build your own sandbox plan</h2>
-      <p>Choose what you need. Your estimated price updates as you go, then send it to us and we will confirm it.</p>
-    </div>
-    <div class="cb-grid">
-      <form class="cb-form" id="cb-form" onsubmit="return false">
-        <fieldset class="cb-field">
-          <legend>1. Choose your clouds</legend>
-          <div class="cb-clouds">
-            <label class="cb-cloud"><input type="checkbox" name="cloud" value="AWS" checked><span><img src="https://cdn.jsdelivr.net/gh/devicons/devicon@v2.16.0/icons/amazonwebservices/amazonwebservices-plain-wordmark.svg" alt="" width="28" height="28">AWS</span></label>
-            <label class="cb-cloud"><input type="checkbox" name="cloud" value="Azure" checked><span><img src="https://cdn.jsdelivr.net/gh/devicons/devicon@v2.16.0/icons/azure/azure-original.svg" alt="" width="28" height="28">Azure</span></label>
-            <label class="cb-cloud"><input type="checkbox" name="cloud" value="GCP" checked><span><img src="https://cdn.jsdelivr.net/gh/devicons/devicon@v2.16.0/icons/googlecloud/googlecloud-original.svg" alt="" width="28" height="28">Google Cloud</span></label>
-          </div>
-        </fieldset>
-        <fieldset class="cb-field">
-          <legend>2. How long? <b id="cb-months-out">3 months</b></legend>
-          <input type="range" id="cb-months" min="1" max="12" step="1" value="3" aria-describedby="cb-months-out">
-          <div class="cb-scale"><span>1</span><span>3</span><span>6</span><span>9</span><span>12 months</span></div>
-        </fieldset>
-        <fieldset class="cb-field">
-          <legend>3. How many learners?</legend>
-          <div class="cb-stepper">
-            <button type="button" id="cb-minus" aria-label="Fewer learners">−</button>
-            <input type="number" id="cb-learners" min="1" max="200" value="1" inputmode="numeric" aria-label="Number of learners">
-            <button type="button" id="cb-plus" aria-label="More learners">+</button>
-            <span class="cb-hint">5+ learners get 10% off, 10+ get 15% off</span>
-          </div>
-        </fieldset>
-        <fieldset class="cb-field">
-          <legend>4. Your details</legend>
-          <div class="cb-inputs">
-            <input type="text" id="cb-name" placeholder="Your name" autocomplete="name">
-            <input type="email" id="cb-email" placeholder="Email address" autocomplete="email">
-          </div>
-          <textarea id="cb-note" rows="2" placeholder="Anything else? (batch dates, exams you are preparing for…)"></textarea>
-        </fieldset>
-      </form>
-
-      <aside class="cb-summary" aria-live="polite">
-        <div class="cb-sum-label">Your plan</div>
-        <ul class="cb-lines">
-          <li><span>Clouds</span><b id="cb-s-clouds">AWS, Azure, GCP</b></li>
-          <li><span>Duration</span><b id="cb-s-months">3 months</b></li>
-          <li><span>Learners</span><b id="cb-s-learners">1</b></li>
-          <li><span>Rate</span><b id="cb-s-rate">₹1,199 / learner / month</b></li>
-        </ul>
-        <div class="cb-total"><span>Estimated total</span><b id="cb-s-total">₹3,597</b></div>
-        <span class="save" id="cb-s-save">Save ₹900</span>
-        <button class="btn primary" type="button" id="cb-send">Request this plan</button>
-        <p class="cb-fine">Estimate only. Havins Technology confirms the final price by email at <a href="mailto:info@havins.in">info@havins.in</a>.</p>
-      </aside>
-    </div>
-  </section>
 
   <section class="benefits" aria-label="Why Vins Cloud">
     <div class="benefit">
@@ -603,67 +557,6 @@ payBtn.addEventListener('click', async () => {
 // Deep link support: pricing.html?plan=6m opens checkout directly.
 const q = new URLSearchParams(location.search).get('plan');
 if(q && PLANS[q]) openCheckout(q);
-</script>
-<script>
-/* ─── Custom plan builder ───
-   RATES are estimates shown to the student; Havins Technology confirms the final price.
-   Edit these numbers to change custom pricing. */
-const CB_RATES = {
-  monthly: [ [12, 833], [6, 1000], [3, 1199], [1, 1499] ],   // [min months, ₹ per learner per month for all 3 clouds]
-  clouds:  { 1: 0.6, 2: 0.8, 3: 1 },                         // share of the 3-cloud price
-  group:   [ [10, 0.15], [5, 0.10] ]                         // [min learners, discount]
-};
-(function(){
-  const $ = id => document.getElementById(id);
-  const fmt = n => '₹' + Math.round(n).toLocaleString('en-IN');
-  const months = $('cb-months'), learners = $('cb-learners');
-  let last = null;
-  function calc(){
-    const clouds = [...document.querySelectorAll('.cb-cloud input:checked')].map(i => i.value);
-    const m = +months.value;
-    let n = Math.max(1, Math.min(200, parseInt(learners.value, 10) || 1));
-    const base = CB_RATES.monthly.find(r => m >= r[0])[1];
-    const share = CB_RATES.clouds[clouds.length] || 0;
-    const disc = (CB_RATES.group.find(r => n >= r[0]) || [0, 0])[1];
-    const rate = base * share * (1 - disc);
-    const total = rate * m * n;
-    const full = 1499 * share * m * n;
-    $('cb-months-out').textContent = m + (m === 1 ? ' month' : ' months');
-    $('cb-s-clouds').textContent = clouds.length ? clouds.join(', ') : 'Pick at least one';
-    $('cb-s-months').textContent = $('cb-months-out').textContent;
-    $('cb-s-learners').textContent = n + (disc ? ' (' + Math.round(disc * 100) + '% group discount)' : '');
-    $('cb-s-rate').textContent = clouds.length ? fmt(rate) + ' / learner / month' : '—';
-    $('cb-s-total').textContent = clouds.length ? fmt(total) : '—';
-    const save = full - total;
-    $('cb-s-save').textContent = 'Save ' + fmt(save);
-    $('cb-s-save').classList.toggle('hidden', !(clouds.length && save >= 1));
-    $('cb-send').disabled = !clouds.length;
-    last = { clouds, m, n, rate, total };
-  }
-  document.querySelectorAll('.cb-cloud input').forEach(i => i.addEventListener('change', calc));
-  months.addEventListener('input', calc);
-  learners.addEventListener('input', calc);
-  learners.addEventListener('blur', () => { learners.value = Math.max(1, Math.min(200, parseInt(learners.value, 10) || 1)); calc(); });
-  $('cb-minus').addEventListener('click', () => { learners.value = Math.max(1, (parseInt(learners.value, 10) || 1) - 1); calc(); });
-  $('cb-plus').addEventListener('click', () => { learners.value = Math.min(200, (parseInt(learners.value, 10) || 1) + 1); calc(); });
-  $('cb-send').addEventListener('click', () => {
-    if (!last || !last.clouds.length) return;
-    const name = $('cb-name').value.trim(), email = $('cb-email').value.trim(), note = $('cb-note').value.trim();
-    const body = [
-      'Hello Havins Technology,', '', 'I would like a custom Vins Cloud sandbox plan:', '',
-      'Clouds: ' + last.clouds.join(', '),
-      'Duration: ' + last.m + (last.m === 1 ? ' month' : ' months'),
-      'Learners: ' + last.n,
-      'Estimated total: ' + fmt(last.total) + ' (' + fmt(last.rate) + ' per learner per month)', '',
-      'Name: ' + (name || '-'), 'Email: ' + (email || '-'), note ? 'Notes: ' + note : ''
-    ].join('\n');
-    location.href = 'mailto:info@havins.in?subject=' + encodeURIComponent('Custom plan request – ' + last.clouds.join('/') + ', ' + last.m + ' mo, ' + last.n + ' learner(s)') + '&body=' + encodeURIComponent(body);
-  });
-  calc();
-  if (new URLSearchParams(location.search).get('plan') === 'custom') {
-    setTimeout(() => $('custom-builder').scrollIntoView({ behavior: 'smooth', block: 'start' }), 250);
-  }
-})();
 </script>
 </body>
 </html>
