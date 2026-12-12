@@ -851,6 +851,11 @@
             padding: 36px;
             position: relative;
         }
+        .modal-panel.is-legal { max-width: 760px; max-height: 88vh; padding: 44px 48px; }
+        .modal-panel.is-legal h3 { font-size: 32px; margin-bottom: 20px; }
+        .modal-panel.is-legal ol, .modal-panel.is-legal p { font-size: 17px; line-height: 1.7 !important; }
+        .modal-panel.is-legal li { margin-bottom: 14px !important; }
+        @media (max-width: 600px) { .modal-panel.is-legal { padding: 28px 22px; } .modal-panel.is-legal h3 { font-size: 24px; } .modal-panel.is-legal ol, .modal-panel.is-legal p { font-size: 15.5px; } }
         .modal-panel h3 {
             font-family: var(--ap-font);
             font-size: 26px;
@@ -3446,6 +3451,7 @@ html body .bt-daily{ grid-column:span 6 !important; }
             const openInfoModal = (title, bodyHtml) => {
                 infoModalTitle.textContent = title;
                 infoModalBody.innerHTML = bodyHtml;
+                infoModalPanel.classList.toggle('is-legal', /Terms|Privacy/.test(title));
                 infoModal.classList.add('is-open');
                 infoModal.setAttribute('aria-hidden', 'false');
                 document.body.style.overflow = 'hidden';

@@ -676,6 +676,11 @@ html body .lx-panel .footnote{ justify-content:flex-start !important; margin-top
 html body dialog.lx-dialog[open]{ position:fixed !important; inset:0 !important; margin:auto !important; height:fit-content; }
 .lx-dialog{ max-width:440px; width:calc(100% - 32px); border:0; border-radius:16px; padding:26px 26px 20px; color:#1e1b4b;
   box-shadow:0 40px 80px -30px rgba(30,27,75,.5); font-size:14.5px; line-height:1.6; }
+#lx-terms{ max-width:760px; padding:36px 40px 28px; max-height:88vh; overflow-y:auto; font-size:16.5px; }
+#lx-terms h3{ font-size:26px; margin-bottom:18px; }
+#lx-terms ol{ padding-left:24px !important; line-height:1.7 !important; }
+#lx-terms li{ margin-bottom:12px !important; }
+@media (max-width:600px){ #lx-terms{ padding:24px 20px 18px; font-size:15.5px; } #lx-terms h3{ font-size:21px; } }
 .lx-dialog::backdrop{ background:rgba(30,27,75,.35); -webkit-backdrop-filter:blur(4px); backdrop-filter:blur(4px); }
 .lx-dialog h3{ margin:0 0 10px; font-size:19px; color:#4f46e5; }
 .lx-dialog p{ margin:0 0 10px; color:#4b4880; }
@@ -884,7 +889,7 @@ html body .lx-dialog .lx-dialog-close{ width:auto !important; height:auto !impor
 <script>
 (function(){
   var b=document.getElementById('lx-terms-btn'), d=document.getElementById('lx-terms');
-  if(b&&d&&d.showModal) b.addEventListener('click',function(){ d.showModal(); });
+  if(b&&d&&d.showModal) b.addEventListener('click',function(){ d.showModal(); d.scrollTop=0; });
   if(d) d.addEventListener('click',function(e){ if(e.target===d) d.close(); });
 })();
 </script>
