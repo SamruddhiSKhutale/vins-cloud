@@ -124,188 +124,44 @@ body{font-family:var(--font);background:var(--bg-deep);color:var(--white);min-he
 .card[data-href]{cursor:pointer}
 .card[data-href]:focus-visible{outline:2px solid var(--accent);outline-offset:3px}
 
-/* ===== LAUNCH SEQUENCE — THE WIZARD 🧙‍♂️ ===== */
-/* Everything is scoped under .launch-stage so these very generic class
-   names (.body, .head, .face, .progress…) can't collide with the page. */
-
+/* ===== LAUNCH SEQUENCE — provisioning panel ===== */
 .card.launching{pointer-events:none !important;cursor:progress;transform:none !important}
 .card.launching .card-body,
 .card.launching .banner{opacity:0;transition:opacity .28s}
 
-.launch-stage{
-  position:absolute;inset:0;display:none;overflow:hidden;border-radius:inherit;z-index:9;
-  background:#ffffff;
-  --wz-primary:#4f46e5;
-  --wz-skin:#c4b5fd;
-  --wz-bg:#ffffff;
-  --wz-dur:5s;
-  --wz-scale:1;
-}
-.card.launching .launch-stage{display:flex;align-items:center;justify-content:center}
-
-.launch-stage .wz-wrap{
-  display:flex;flex-direction:column;align-items:center;justify-content:center;
-  width:400px;                     /* the scene sits above, the bar below it */
-  transform:scale(var(--wz-scale));transform-origin:center center;
-}
-
-/* renamed from .scene — the page already uses that class for the fixed
-   full-screen orb layer, which was dragging the wizard out of the card */
-.launch-stage .wz-scene{
-  position:relative;display:flex;
-  width:400px;height:240px;
-  align-items:flex-end;justify-content:center;
-  overflow:hidden;                 /* shapes rise into view from below */
-}
-
-/* ── wizard ── */
-.launch-stage .wizard{position:relative;width:190px;height:240px}
-
-.launch-stage .body{position:absolute;bottom:0;left:68px;height:100px;width:60px;background:var(--wz-primary)}
-.launch-stage .body::after{content:"";position:absolute;bottom:0;left:20px;height:100px;width:60px;
-  background:var(--wz-primary);transform:skewX(14deg)}
-
-.launch-stage .right-arm{position:absolute;bottom:74px;left:110px;height:44px;width:90px;
-  background:var(--wz-primary);border-radius:22px;
-  transform-origin:16px 22px;transform:rotate(70deg);
-  animation:wz_right_arm var(--wz-dur) ease-in-out infinite}
-.launch-stage .right-hand{position:absolute;right:8px;bottom:8px;width:30px;height:30px;border-radius:50%;
-  background:var(--wz-skin);transform-origin:center center;transform:rotate(-40deg);
-  animation:wz_right_hand var(--wz-dur) ease-in-out infinite}
-.launch-stage .right-hand::after{content:"";position:absolute;right:0;top:-8px;width:15px;height:30px;
-  border-radius:10px;background:var(--wz-skin);transform:translateY(16px);
-  animation:wz_right_finger var(--wz-dur) ease-in-out infinite}
-
-.launch-stage .left-arm{position:absolute;bottom:74px;left:26px;height:44px;width:70px;
-  background:var(--wz-primary);border-bottom-left-radius:8px;
-  transform-origin:60px 26px;transform:rotate(-70deg);
-  animation:wz_left_arm var(--wz-dur) ease-in-out infinite}
-.launch-stage .left-hand{position:absolute;left:-18px;top:0;width:18px;height:30px;
-  border-top-left-radius:35px;border-bottom-left-radius:35px;background:var(--wz-skin)}
-.launch-stage .left-hand::after{content:"";position:absolute;right:0;top:0;width:30px;height:15px;
-  border-radius:20px;background:var(--wz-skin);transform-origin:right bottom;transform:scaleX(0);
-  animation:wz_left_finger var(--wz-dur) ease-in-out infinite}
-
-.launch-stage .head{position:absolute;top:0;left:14px;width:160px;height:210px;
-  transform-origin:center center;transform:rotate(-3deg);
-  animation:wz_head var(--wz-dur) ease-in-out infinite}
-.launch-stage .beard{position:absolute;bottom:0;left:38px;height:106px;width:80px;
-  border-bottom-right-radius:55%;background:var(--wz-bg)}
-.launch-stage .beard::after{content:"";position:absolute;top:16px;left:-10px;width:40px;height:20px;
-  border-radius:20px;background:var(--wz-bg)}
-.launch-stage .face{position:absolute;bottom:76px;left:38px;height:30px;width:60px;background:var(--wz-skin)}
-.launch-stage .face::before{content:"";position:absolute;top:0;left:40px;width:20px;height:40px;
-  border-bottom-right-radius:20px;border-bottom-left-radius:20px;background:var(--wz-skin)}
-.launch-stage .face::after{content:"";position:absolute;top:16px;left:-10px;width:50px;height:20px;
-  border-radius:20px;border-bottom-right-radius:0;background:var(--wz-bg)}
-.launch-stage .adds{position:absolute;top:0;left:-10px;width:40px;height:20px;border-radius:20px;
-  background:var(--wz-skin)}
-.launch-stage .adds::after{content:"";position:absolute;top:5px;left:80px;width:15px;height:20px;
-  border-bottom-right-radius:20px;border-top-right-radius:20px;background:var(--wz-skin)}
-
-.launch-stage .hat{position:absolute;bottom:106px;left:0;width:160px;height:20px;border-radius:20px;
-  background:var(--wz-primary)}
-.launch-stage .hat::before{content:"";position:absolute;top:-70px;left:50%;transform:translateX(-50%);
-  width:0;height:0;border-style:solid;border-width:0 34px 70px 50px;
-  border-color:transparent transparent var(--wz-primary) transparent}
-.launch-stage .hat::after{content:"";position:absolute;top:0;left:0;width:160px;height:20px;
-  background:var(--wz-primary);border-radius:20px}
-.launch-stage .hat-of-the-hat{position:absolute;bottom:78px;left:79px;width:0;height:0;border-style:solid;
-  border-width:0 25px 25px 19px;border-color:transparent transparent var(--wz-primary) transparent}
-.launch-stage .hat-of-the-hat::after{content:"";position:absolute;top:6px;left:-4px;width:35px;height:10px;
-  border-radius:10px;border-bottom-left-radius:0;background:var(--wz-primary);transform:rotate(40deg)}
-
-.launch-stage .four-point-star{position:absolute;width:12px;height:12px}
-.launch-stage .four-point-star::after,
-.launch-stage .four-point-star::before{content:"";position:absolute;background:var(--wz-bg);display:block;
-  left:0;width:141.4213%;top:0;bottom:0;border-radius:10%;transform:rotate(66.66deg) skewX(45deg)}
-.launch-stage .four-point-star::after{transform:rotate(156.66deg) skew(45deg)}
-.launch-stage .star-1{bottom:28px;left:46px}
-.launch-stage .star-2{bottom:40px;left:80px}
-.launch-stage .star-3{bottom:15px;left:108px}
-
-/* ── conjured objects ── */
-.launch-stage .objects{position:relative;width:200px;height:240px}
-.launch-stage .square{position:absolute;bottom:-60px;left:-5px;width:120px;height:120px;border-radius:50%;
-  transform:rotate(-360deg);animation:wz_path_square var(--wz-dur) ease-in-out infinite}
-.launch-stage .square::after{content:"";position:absolute;top:10px;left:0;width:50px;height:50px;background:#c4b5fd}
-.launch-stage .circle{position:absolute;bottom:10px;left:0;width:100px;height:100px;border-radius:50%;
-  transform:rotate(-360deg);animation:wz_path_circle var(--wz-dur) ease-in-out infinite}
-.launch-stage .circle::after{content:"";position:absolute;bottom:-10px;left:25px;width:50px;height:50px;
-  border-radius:50%;background:#c56183}
-.launch-stage .triangle{position:absolute;bottom:-62px;left:-10px;width:110px;height:110px;border-radius:50%;
-  transform:rotate(-360deg);animation:wz_path_triangle var(--wz-dur) ease-in-out infinite}
-.launch-stage .triangle::after{content:"";position:absolute;top:0;right:-10px;width:0;height:0;border-style:solid;
-  border-width:0 28px 48px 28px;border-color:transparent transparent #89beb3 transparent}
-
-/* ── progress + film grain ── */
-.launch-stage .progress{position:relative;margin-top:26px;width:300px;height:12px;
-  background:#282260;border-radius:6px;overflow:hidden;flex:0 0 auto}
-.launch-stage .progress::after{content:"";position:absolute;top:0;left:0;width:0;height:100%;
-  background:#bebbe2;animation:wz_progress var(--wz-total,3.3s) linear forwards}
-
-.launch-stage .noise{position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);
-  width:100%;height:100%;z-index:1000;pointer-events:none;opacity:.55;
-  background-image:url(data:image/png;base64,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)}
-
-/** 10s original timing, retimed via --wz-dur — 10% = one tenth of the cycle */
-@keyframes wz_right_arm{
-  0%{transform:rotate(70deg)} 10%{transform:rotate(8deg)} 15%{transform:rotate(20deg)}
-  20%{transform:rotate(10deg)} 25%{transform:rotate(26deg)} 30%{transform:rotate(10deg)}
-  35%{transform:rotate(28deg)} 40%{transform:rotate(9deg)} 45%{transform:rotate(28deg)}
-  50%{transform:rotate(8deg)} 58%{transform:rotate(74deg)} 62%{transform:rotate(70deg)}
-}
-@keyframes wz_left_arm{
-  0%{transform:rotate(-70deg)} 10%{transform:rotate(6deg)} 15%{transform:rotate(-18deg)}
-  20%{transform:rotate(5deg)} 25%{transform:rotate(-18deg)} 30%{transform:rotate(5deg)}
-  35%{transform:rotate(-17deg)} 40%{transform:rotate(5deg)} 45%{transform:rotate(-18deg)}
-  50%{transform:rotate(6deg)} 58%{transform:rotate(-74deg)} 62%{transform:rotate(-70deg)}
-}
-@keyframes wz_right_hand{
-  0%{transform:rotate(-40deg)} 10%{transform:rotate(-20deg)} 15%{transform:rotate(-5deg)}
-  20%{transform:rotate(-60deg)} 25%{transform:rotate(0deg)} 30%{transform:rotate(-60deg)}
-  35%{transform:rotate(0deg)} 40%{transform:rotate(-40deg)} 45%{transform:rotate(-60deg)}
-  50%{transform:rotate(10deg)} 60%{transform:rotate(-40deg)}
-}
-@keyframes wz_right_finger{
-  0%{transform:translateY(16px)} 10%{transform:none} 50%{transform:none} 60%{transform:translateY(16px)}
-}
-@keyframes wz_left_finger{
-  0%{transform:scaleX(0)} 10%{transform:scaleX(1) rotate(6deg)} 15%{transform:scaleX(1) rotate(0deg)}
-  20%{transform:scaleX(1) rotate(8deg)} 25%{transform:scaleX(1) rotate(0deg)}
-  30%{transform:scaleX(1) rotate(7deg)} 35%{transform:scaleX(1) rotate(0deg)}
-  40%{transform:scaleX(1) rotate(5deg)} 45%{transform:scaleX(1) rotate(0deg)}
-  50%{transform:scaleX(1) rotate(6deg)} 58%{transform:scaleX(0)}
-}
-@keyframes wz_head{
-  0%{transform:rotate(-3deg)} 10%{transform:translateX(10px) rotate(7deg)}
-  50%{transform:translateX(0) rotate(0deg)} 56%{transform:rotate(-3deg)}
-}
-@keyframes wz_path_circle{
-  0%{transform:translateY(0)} 10%{transform:translateY(-100px) rotate(-5deg)}
-  55%{transform:translateY(-100px) rotate(-360deg)} 58%{transform:translateY(-100px) rotate(-360deg)}
-  63%{transform:rotate(-360deg)}
-}
-@keyframes wz_path_square{
-  0%{transform:translateY(0)} 10%{transform:translateY(-155px) translateX(-15px) rotate(10deg)}
-  55%{transform:translateY(-155px) translateX(-15px) rotate(-350deg)}
-  57%{transform:translateY(-155px) translateX(-15px) rotate(-350deg)}
-  63%{transform:rotate(-360deg)}
-}
-@keyframes wz_path_triangle{
-  0%{transform:translateY(0)} 10%{transform:translateY(-172px) translateX(10px) rotate(-10deg)}
-  55%{transform:translateY(-172px) translateX(10px) rotate(-365deg)}
-  58%{transform:translateY(-172px) translateX(10px) rotate(-365deg)}
-  63%{transform:rotate(-360deg)}
-}
-@keyframes wz_progress{ from{width:0} to{width:100%} }
-
-@media(prefers-reduced-motion:reduce){
-  .launch-stage .right-arm,.launch-stage .left-arm,.launch-stage .right-hand,
-  .launch-stage .right-hand::after,.launch-stage .left-hand::after,.launch-stage .head,
-  .launch-stage .square,.launch-stage .circle,.launch-stage .triangle{animation:none}
-  .launch-stage .noise{display:none}
-}
+.launch-stage{position:absolute;inset:0;display:none;overflow:hidden;border-radius:inherit;z-index:9;
+  background:linear-gradient(160deg,#ffffff 0%,#f6f5ff 60%,#eef0ff 100%);color:#1e1b4b}
+.card.launching .launch-stage{display:flex;align-items:center;justify-content:center;animation:pv_in .3s ease both}
+.launch-stage::before{content:"";position:absolute;inset:0;pointer-events:none;
+  background-image:linear-gradient(rgba(79,70,229,.06) 1px,transparent 1px),linear-gradient(90deg,rgba(79,70,229,.06) 1px,transparent 1px);
+  background-size:22px 22px;-webkit-mask-image:radial-gradient(70% 60% at 50% 40%,#000,transparent);mask-image:radial-gradient(70% 60% at 50% 40%,#000,transparent)}
+.pv{position:relative;width:min(100%,340px);padding:18px 20px}
+.pv-head{display:flex;align-items:center;gap:12px;margin-bottom:16px}
+.pv-logo{position:relative;width:46px;height:46px;flex:none;border-radius:13px;background:#fff;display:grid;place-items:center;
+  box-shadow:0 0 0 1px rgba(79,70,229,.12),0 10px 22px -10px rgba(49,40,140,.45)}
+.pv-logo img{width:28px;height:28px;object-fit:contain}
+.pv-logo::after{content:"";position:absolute;inset:-5px;border-radius:17px;border:2px solid transparent;border-top-color:#4f46e5;border-right-color:#a78bfa;
+  animation:pv_spin 1s linear infinite}
+.pv-title{font-size:15.5px;font-weight:700;letter-spacing:-.01em;line-height:1.25}
+.pv-sub{display:flex;align-items:center;gap:6px;font-size:12.5px;color:#4b4880;margin-top:2px}
+.pv-sub svg{color:#059669}
+.pv-steps{list-style:none;margin:0 0 16px;padding:0;display:grid;gap:9px}
+.pv-steps li{display:flex;align-items:center;gap:10px;font-size:13.5px;color:#625f8d;transition:color .25s}
+.pv-steps li.active,.pv-steps li.done{color:#1e1b4b}
+.pv-dot{width:18px;height:18px;flex:none;border-radius:50%;border:2px solid #d9d6f5;display:grid;place-items:center;transition:background .25s,border-color .25s}
+.pv-steps li.active .pv-dot{border-color:#c7d2fe;border-top-color:#4f46e5;animation:pv_spin .8s linear infinite}
+.pv-steps li.done .pv-dot{background:#4f46e5;border-color:#4f46e5}
+.pv-dot svg{opacity:0;color:#fff;transition:opacity .2s}
+.pv-steps li.done .pv-dot svg{opacity:1}
+.pv-bar{height:6px;border-radius:999px;background:#e6e4f7;overflow:hidden}
+.pv-bar i{display:block;height:100%;width:0;border-radius:inherit;background:linear-gradient(90deg,#4f46e5,#a78bfa);
+  animation:pv_fill var(--pv-total,3.3s) linear forwards}
+.pv-foot{display:flex;justify-content:space-between;margin-top:8px;font-size:12px;font-weight:600;color:#4b4880}
+.pv-foot b{color:#4f46e5;font-variant-numeric:tabular-nums}
+@keyframes pv_spin{to{transform:rotate(360deg)}}
+@keyframes pv_fill{from{width:0}to{width:100%}}
+@keyframes pv_in{from{opacity:0}to{opacity:1}}
+@media(prefers-reduced-motion:reduce){.pv-logo::after,.pv-steps li.active .pv-dot{animation:none}}
 
 .btn .ripple{position:absolute;border-radius:50%;width:6px;height:6px;background:rgba(79,70,229,0.165);pointer-events:none;transform:scale(0);animation:ripple .5s ease forwards}
 @keyframes ripple{to{transform:scale(28);opacity:0}}
@@ -1058,37 +914,29 @@ btn.classList.add('active');
 if(n===id){s.classList.add('active');revealCards(s);applyAvailability()}else s.classList.remove('active')});
 if(window.feather)feather.replace({'stroke-width':1.5,width:14,height:14})}
 
-/* ============ LAUNCH SEQUENCE — THE WIZARD 🧙‍♂️ ============
-   Clicking a card hands it to the wizard, who conjures the sandbox.
-   Pure CSS keyframes, so there is nothing to drive per frame. */
+/* ============ LAUNCH SEQUENCE — provisioning panel ============
+   Clicking a card shows a short, professional "preparing your sandbox"
+   checklist on the card, then opens the sandbox. */
 const REDUCED = matchMedia('(prefers-reduced-motion: reduce)').matches;
 let launchBusy = false;
+const PV_STEPS = ['Creating your isolated account','Applying security guardrails','Setting up console access','Opening the console'];
+const PV_CHECK = '<svg viewBox="0 0 24 24" width="11" height="11" fill="none" stroke="currentColor" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg>';
 
-const WIZARD_MARKUP =
-  '<div class="wz-wrap">' +
-    '<div class="wz-scene">' +
-      '<div class="objects">' +
-        '<div class="square"></div><div class="circle"></div><div class="triangle"></div>' +
-      '</div>' +
-      '<div class="wizard">' +
-        '<div class="body"></div>' +
-        '<div class="right-arm"><div class="right-hand"></div></div>' +
-        '<div class="left-arm"><div class="left-hand"></div></div>' +
-        '<div class="head">' +
-          '<div class="beard"></div>' +
-          '<div class="face"><div class="adds"></div></div>' +
-          '<div class="hat">' +
-            '<div class="hat-of-the-hat"></div>' +
-            '<div class="four-point-star star-1"></div>' +
-            '<div class="four-point-star star-2"></div>' +
-            '<div class="four-point-star star-3"></div>' +
-          '</div>' +
-        '</div>' +
-      '</div>' +
+function provisionMarkup(card){
+  const logo = card.querySelector('.banner-logo');
+  const title = (card.querySelector('.card-title, h2, h3') || {}).textContent || 'Cloud';
+  const name = title.replace(/\s*sandbox\s*$/i,'').trim() || 'Cloud';
+  return '<div class="pv" role="status" aria-live="polite">' +
+    '<div class="pv-head">' +
+      '<div class="pv-logo">' + (logo ? '<img src="' + logo.getAttribute('src') + '" alt="">' : '') + '</div>' +
+      '<div><div class="pv-title">Preparing your ' + name + ' sandbox</div>' +
+      '<div class="pv-sub"><svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg>Secure, isolated session</div></div>' +
     '</div>' +
-    '<div class="progress"></div>' +
-  '</div>' +
-  '<div class="noise"></div>';
+    '<ul class="pv-steps">' + PV_STEPS.map(t => '<li><span class="pv-dot">' + PV_CHECK + '</span>' + t + '</li>').join('') + '</ul>' +
+    '<div class="pv-bar"><i></i></div>' +
+    '<div class="pv-foot"><span>Provisioning…</span><b class="pv-pct">0%</b></div>' +
+  '</div>';
+}
 
 function launchSandbox(card, ev){
   ev.preventDefault(); ev.stopPropagation();
@@ -1105,23 +953,23 @@ function launchSandbox(card, ev){
   if(!stage){
     stage = document.createElement('div');
     stage.className = 'launch-stage';
-    stage.innerHTML = WIZARD_MARKUP;
     card.appendChild(stage);
   }
+  stage.innerHTML = provisionMarkup(card);
+  stage.style.setProperty('--pv-total', (DUR / 1000) + 's');
 
-  /* the scene is drawn at a fixed 390x300; scale it to whatever the card is */
-  const fit = () => {
-    const w = card.clientWidth  - 26;
-    const hgt = card.clientHeight - 26;
-    const s = Math.max(.4, Math.min(1, w / 400, hgt / 278));
-    stage.style.setProperty('--wz-scale', s.toFixed(3));
+  const items = stage.querySelectorAll('.pv-steps li');
+  const pct = stage.querySelector('.pv-pct');
+  const t0 = performance.now();
+  const tick = () => {
+    if(!stage.isConnected) return;
+    const k = Math.min(1, (performance.now() - t0) / DUR);
+    const at = Math.min(items.length - 1, Math.floor(k * items.length));
+    items.forEach((li, i) => { li.classList.toggle('done', i < at || k >= 1); li.classList.toggle('active', i === at && k < 1); });
+    if(pct) pct.textContent = Math.round(k * 100) + '%';
+    if(k < 1) stage._raf = requestAnimationFrame(tick);
   };
-  fit();
-  stage._fit = fit;
-  addEventListener('resize', fit);
-
-  /* the progress bar should finish exactly as we hand off */
-  stage.style.setProperty('--wz-total', (DUR / 1000) + 's');
+  tick();
 
   card.classList.add('launching');
   card.setAttribute('aria-busy', 'true');
@@ -1139,7 +987,7 @@ function resetLaunch(card){
   card.removeAttribute('aria-busy');
   const st = card.querySelector('.launch-stage');
   if(st){
-    if(st._fit) removeEventListener('resize', st._fit);
+    if(st._raf) cancelAnimationFrame(st._raf);
     st.remove();
   }
 }
