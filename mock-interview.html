@@ -2,73 +2,231 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
 <title>Mock Interview · Vins Cloud</title>
+<link rel="icon" type="image/png" href="assets/vins-cloud-logo.png">
 <style>
-  :root {
-    --bg: #000000;
-    --card: #1c1c1e;
-    --border: rgba(255,255,255,0.12);
-    --text-primary: #f5f5f7;
-    --text-secondary: #a1a1a6;
-    --accent: #2997ff;
-    --accent-hover: #47a4ff;
-    --danger: #ff453a;
-    --good: #30d158;
+  :root{
+    --bg:#f3f3fb; --card:#ffffff; --ink:#1e1b4b; --muted:#4b4880; --faint:#625f8d;
+    --accent:#4f46e5; --accent-2:#4338ca; --soft:#eef0ff; --line:rgba(79,70,229,.12);
+    --dark:#16143a; --good:#15803d; --danger:#b42318;
+    --shadow:0 1px 2px rgba(30,27,75,.05), 0 10px 30px rgba(30,27,75,.07);
   }
-  * { box-sizing: border-box; }
-  html, body { margin: 0; height: 100%; background: var(--bg); color: var(--text-primary);
-    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif; }
+  *{ box-sizing:border-box; }
+  html,body{ margin:0; min-height:100%; color:var(--ink); background:var(--bg);
+    font-family:-apple-system,BlinkMacSystemFont,"SF Pro Text","Inter","Segoe UI",Roboto,Helvetica,Arial,sans-serif;
+    -webkit-font-smoothing:auto; }
+  body{ background-image:
+      radial-gradient(40vw 40vw at 0% 0%, rgba(167,139,250,.22), transparent 60%),
+      radial-gradient(38vw 38vw at 100% 10%, rgba(129,140,248,.18), transparent 60%);
+    background-attachment:fixed; }
+  button{ font:inherit; color:inherit; }
+  a{ color:inherit; text-decoration:none; }
+  svg{ display:block; }
 
-  /* Interview app is loaded here only after camera + mic are allowed */
-  #interview-frame { display: none; position: fixed; inset: 0; width: 100%; height: 100%; border: 0; }
-  #interview-frame.show { display: block; }
+  /* ─── Home (launcher) ─── */
+  .mi-home{ max-width:1080px; margin:0 auto; padding:18px 16px 130px; }
+  .mi-home[hidden]{ display:none; }
+
+  .mi-top{ display:flex; align-items:center; gap:12px; }
+  .mi-avatar{ width:44px; height:44px; border-radius:50%; flex:none; overflow:hidden;
+    background:linear-gradient(135deg,#6366f1,#a78bfa); color:#fff; display:grid; place-items:center;
+    font-weight:700; font-size:18px; box-shadow:0 0 0 3px #fff, 0 4px 12px rgba(79,70,229,.25); }
+  .mi-avatar img{ width:100%; height:100%; object-fit:cover; }
+  .mi-plan{ font-weight:700; font-size:15px; }
+  .mi-plan span{ color:var(--accent); }
+  .mi-iconbtn{ margin-left:auto; width:44px; height:44px; border-radius:50%; border:0; background:transparent;
+    display:grid; place-items:center; cursor:pointer; color:var(--ink); }
+  .mi-iconbtn:hover{ background:rgba(79,70,229,.08); }
+
+  .mi-hello{ font-size:clamp(26px,4vw,34px); font-weight:800; letter-spacing:-.025em; margin:18px 0 4px; }
+  .mi-sub{ margin:0; color:var(--muted); font-size:15px; }
+
+  .mi-searchrow{ display:flex; gap:12px; margin:20px 0 16px; }
+  .mi-search{ flex:1; display:flex; align-items:center; gap:10px; background:#fff; border:1px solid var(--line);
+    border-radius:999px; padding:0 18px; height:52px; box-shadow:var(--shadow); }
+  .mi-search:focus-within{ border-color:var(--accent); box-shadow:0 0 0 4px rgba(79,70,229,.12); }
+  .mi-search input{ flex:1; border:0; outline:0; background:transparent; font-size:15.5px; color:var(--ink); min-width:0; }
+  .mi-search input::placeholder{ color:var(--faint); }
+  .mi-filterbtn{ width:52px; height:52px; border-radius:50%; border:1px solid var(--line); background:#fff;
+    display:grid; place-items:center; cursor:pointer; box-shadow:var(--shadow); flex:none; }
+  .mi-filterbtn[aria-pressed="true"]{ background:var(--accent); color:#fff; border-color:var(--accent); }
+
+  .mi-chips{ display:flex; gap:10px; overflow-x:auto; padding:2px 2px 6px; scrollbar-width:none; }
+  .mi-chips::-webkit-scrollbar{ display:none; }
+  .mi-chip{ flex:none; border:1px solid var(--line); background:#fff; border-radius:999px; padding:9px 18px;
+    font-size:14px; font-weight:600; cursor:pointer; color:var(--ink); transition:background .15s, color .15s; }
+  .mi-chip:hover{ border-color:rgba(79,70,229,.35); }
+  .mi-chip[aria-pressed="true"]{ background:var(--accent); border-color:var(--accent); color:#fff; }
+
+  .mi-sechead{ display:flex; align-items:baseline; justify-content:space-between; margin:28px 0 14px; }
+  .mi-sechead h2{ margin:0; font-size:20px; font-weight:800; letter-spacing:-.02em; }
+  .mi-link{ border:0; background:none; cursor:pointer; color:var(--muted); font-size:14px; font-weight:600; padding:4px; }
+  .mi-link:hover{ color:var(--accent); }
+
+  /* Recommended cards: horizontal rail on phones, grid when "Show all" */
+  .mi-rail{ display:flex; gap:16px; overflow-x:auto; scroll-snap-type:x mandatory; padding:6px 16px 34px; margin:-6px -16px -22px; scroll-padding-left:16px; scrollbar-width:none; }
+  .mi-rail::-webkit-scrollbar{ display:none; }
+  .mi-rail.all{ display:grid; grid-template-columns:repeat(auto-fill,minmax(250px,1fr)); overflow:visible; }
+  .mi-card{ flex:0 0 min(78vw,290px); scroll-snap-align:start; border-radius:26px; padding:22px; min-height:220px;
+    display:flex; flex-direction:column; background:#fff; border:1px solid var(--line); box-shadow:var(--shadow);
+    transition:transform .2s ease, box-shadow .2s ease; }
+  .mi-card:hover{ transform:translateY(-2px); box-shadow:0 2px 4px rgba(30,27,75,.06), 0 18px 40px rgba(30,27,75,.10); }
+  .mi-card.featured{ background:linear-gradient(150deg,#5b54f0 0%,#4f46e5 55%,#4338ca 100%); color:#fff; border-color:transparent;
+    box-shadow:0 18px 40px -16px rgba(79,70,229,.7); }
+  .mi-card-ico{ width:46px; height:46px; border-radius:50%; display:grid; place-items:center; background:var(--soft); color:var(--accent); }
+  .mi-card.featured .mi-card-ico{ background:rgba(255,255,255,.18); color:#fff; }
+  .mi-card h3{ margin:22px 0 6px; font-size:19px; font-weight:800; letter-spacing:-.015em; line-height:1.25; }
+  .mi-card .meta{ font-size:14px; color:var(--muted); }
+  .mi-card.featured .meta{ color:rgba(255,255,255,.86); }
+  .mi-card-foot{ margin-top:auto; padding-top:20px; display:flex; align-items:center; justify-content:space-between; gap:10px; }
+  .mi-start{ border:0; border-radius:999px; padding:12px 20px; font-weight:700; font-size:14.5px; cursor:pointer;
+    background:var(--dark); color:#fff; }
+  .mi-card.featured .mi-start{ background:#fff; color:var(--ink); }
+  .mi-start:hover{ filter:brightness(1.08); }
+  .mi-go{ width:46px; height:46px; border-radius:50%; border:0; background:var(--dark); color:#fff; display:grid; place-items:center; cursor:pointer; flex:none; }
+  .mi-go:hover{ background:var(--accent); }
+  .mi-empty{ color:var(--muted); font-size:14.5px; padding:18px; background:#fff; border:1px dashed var(--line); border-radius:20px; text-align:center; }
+
+  /* Recent */
+  .mi-recent{ display:grid; gap:12px; }
+  @media (min-width:860px){ .mi-recent{ grid-template-columns:1fr 1fr; } }
+  .mi-row{ display:flex; align-items:center; gap:14px; background:#fff; border:1px solid var(--line); border-radius:22px;
+    padding:16px; box-shadow:var(--shadow); }
+  .mi-row-ico{ width:48px; height:48px; border-radius:50%; background:var(--soft); color:var(--accent); display:grid; place-items:center; flex:none; }
+  .mi-row-body{ flex:1; min-width:0; }
+  .mi-row-title{ font-weight:700; font-size:15.5px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+  .mi-row-meta{ color:var(--muted); font-size:13.5px; margin-top:2px; }
+  .mi-tags{ display:flex; gap:6px; flex-wrap:wrap; margin-top:8px; }
+  .mi-tag{ font-size:12px; font-weight:600; color:var(--muted); background:var(--soft); border-radius:999px; padding:4px 10px; }
+
+  /* Bottom nav */
+  .mi-nav{ position:fixed; left:50%; transform:translateX(-50%); bottom:max(14px, env(safe-area-inset-bottom)); z-index:5;
+    width:min(calc(100% - 24px), 520px); height:68px; background:rgba(255,255,255,.86);
+    -webkit-backdrop-filter:saturate(180%) blur(20px); backdrop-filter:saturate(180%) blur(20px);
+    border:1px solid var(--line); border-radius:999px; box-shadow:0 12px 36px rgba(30,27,75,.14);
+    display:grid; grid-template-columns:1fr 1fr 84px 1fr 1fr; align-items:center; padding:0 8px; }
+  .mi-nav[hidden]{ display:none; }
+  .mi-tab{ display:flex; flex-direction:column; align-items:center; gap:3px; font-size:11.5px; font-weight:600; color:var(--muted);
+    border:0; background:none; cursor:pointer; padding:6px 0; border-radius:999px; }
+  .mi-tab:hover{ color:var(--accent); }
+  .mi-tab.active{ background:var(--accent); color:#fff; margin:0 4px; padding:8px 0; }
+  .mi-mic{ justify-self:center; width:66px; height:66px; margin-top:-34px; border-radius:50%; border:5px solid var(--bg); cursor:pointer;
+    background:linear-gradient(150deg,#5b54f0,#4338ca); color:#fff; display:grid; place-items:center;
+    box-shadow:0 12px 26px -8px rgba(79,70,229,.75); }
+  .mi-mic:hover{ filter:brightness(1.08); }
+
+  :focus-visible{ outline:2px solid var(--accent); outline-offset:2px; }
+
+  /* ─── Interview app (loaded only after camera + mic are allowed) ─── */
+  #interview-frame{ display:none; position:fixed; inset:0; width:100%; height:100%; border:0; background:#fff; }
+  #interview-frame.show{ display:block; }
+  .mi-exit{ display:none; position:fixed; top:12px; right:12px; z-index:6; border:1px solid var(--line); background:rgba(255,255,255,.92);
+    border-radius:999px; padding:8px 14px; font-weight:600; font-size:13.5px; cursor:pointer; box-shadow:var(--shadow); }
+  .mi-exit.show{ display:block; }
 
   /* ─── Permission popup ─── */
-  .pm-overlay { position: fixed; inset: 0; display: flex; align-items: center; justify-content: center;
-    padding: 20px; background: rgba(0,0,0,0.75); backdrop-filter: blur(6px); z-index: 10; }
-  .pm-overlay[hidden] { display: none; }
-  .pm-modal { width: 100%; max-width: 440px; background: var(--card); border: 1px solid var(--border);
-    border-radius: 18px; padding: 28px 24px 22px; text-align: center; box-shadow: 0 20px 60px rgba(0,0,0,0.6); }
-  .pm-icons { font-size: 34px; display: flex; justify-content: center; gap: 14px; margin-bottom: 12px; }
-  .pm-title { font-size: 19px; font-weight: 700; margin: 0 0 6px; }
-  .pm-sub { font-size: 14px; color: var(--text-secondary); line-height: 1.5; margin: 0 0 18px; }
-  .pm-list { list-style: none; padding: 0; margin: 0 0 18px; text-align: left; }
-  .pm-list li { display: flex; align-items: center; gap: 10px; padding: 10px 12px; border: 1px solid var(--border);
-    border-radius: 10px; margin-bottom: 8px; font-size: 14px; }
-  .pm-list .st { margin-left: auto; font-size: 12.5px; color: var(--text-secondary); }
-  .pm-list .st.ok { color: var(--good); }
-  .pm-list .st.bad { color: var(--danger); }
-  .pm-preview { display: none; width: 100%; aspect-ratio: 16 / 9; object-fit: cover; border-radius: 12px;
-    background: #000; margin-bottom: 14px; transform: scaleX(-1); }
-  .pm-preview.show { display: block; }
-  .pm-msg { font-size: 13px; line-height: 1.5; margin: 0 0 16px; padding: 10px 12px; border-radius: 10px; text-align: left; }
-  .pm-msg[hidden] { display: none; }
-  .pm-msg.error { background: rgba(255,69,58,0.12); color: #ff8a80; }
-  .pm-msg.ok { background: rgba(48,209,88,0.12); color: #7ee2a0; }
-  .pm-actions { display: flex; gap: 10px; }
-  .btn { flex: 1; padding: 12px 14px; border-radius: 12px; font-size: 15px; font-weight: 600; cursor: pointer;
-    border: 1px solid var(--border); background: transparent; color: var(--text-primary); }
-  .btn:hover { background: rgba(255,255,255,0.06); }
-  .btn.primary { background: var(--accent); border-color: var(--accent); color: #fff; }
-  .btn.primary:hover { background: var(--accent-hover); }
-  .btn:disabled { opacity: 0.55; cursor: default; }
-  .btn:focus-visible { outline: 2px solid var(--accent-hover); outline-offset: 2px; }
+  .pm-overlay{ position:fixed; inset:0; display:flex; align-items:center; justify-content:center; padding:20px;
+    background:rgba(30,27,75,.35); -webkit-backdrop-filter:blur(6px); backdrop-filter:blur(6px); z-index:10; }
+  .pm-overlay[hidden]{ display:none; }
+  .pm-modal{ width:100%; max-width:440px; background:#fff; border:1px solid var(--line); border-radius:24px;
+    padding:26px 22px 20px; text-align:center; box-shadow:0 24px 60px rgba(30,27,75,.25); }
+  .pm-kind{ display:inline-block; font-size:12.5px; font-weight:700; color:var(--accent); background:var(--soft); border-radius:999px; padding:5px 12px; margin-bottom:12px; }
+  .pm-title{ font-size:19px; font-weight:800; margin:0 0 6px; }
+  .pm-sub{ font-size:14px; color:var(--muted); line-height:1.5; margin:0 0 18px; }
+  .pm-list{ list-style:none; padding:0; margin:0 0 18px; text-align:left; }
+  .pm-list li{ display:flex; align-items:center; gap:10px; padding:10px 12px; border:1px solid var(--line); border-radius:12px; margin-bottom:8px; font-size:14px; }
+  .pm-list .st{ margin-left:auto; font-size:12.5px; color:var(--faint); }
+  .pm-list .st.ok{ color:var(--good); }
+  .pm-list .st.bad{ color:var(--danger); }
+  .pm-preview{ display:none; width:100%; aspect-ratio:16/9; object-fit:cover; border-radius:14px; background:#000; margin-bottom:14px; transform:scaleX(-1); }
+  .pm-preview.show{ display:block; }
+  .pm-msg{ font-size:13px; line-height:1.5; margin:0 0 16px; padding:10px 12px; border-radius:12px; text-align:left; }
+  .pm-msg[hidden]{ display:none; }
+  .pm-msg.error{ background:#fef3f2; color:var(--danger); }
+  .pm-msg.ok{ background:#ecfdf3; color:var(--good); }
+  .pm-actions{ display:flex; gap:10px; }
+  .btn{ flex:1; padding:12px 14px; border-radius:999px; font-size:15px; font-weight:700; cursor:pointer; border:1px solid var(--line); background:#fff; color:var(--ink); }
+  .btn:hover{ background:var(--soft); }
+  .btn.primary{ background:var(--accent); border-color:var(--accent); color:#fff; }
+  .btn.primary:hover{ background:var(--accent-2); }
+  .btn:disabled{ opacity:.55; cursor:default; }
+
+  @media (prefers-reduced-motion:reduce){ *{ transition:none !important; } }
 </style>
-<!-- motion-primitives-static:start -->
-<link rel="stylesheet" href="motion-primitives.css" data-motion-primitives-static>
-<!-- motion-primitives-static:end -->
 <link rel="stylesheet" href="assets/vins-apple.css" data-vins-apple>
 </head>
 <body>
 
+<main class="mi-home" id="mi-home">
+  <header class="mi-top">
+    <div class="mi-avatar" id="mi-avatar" aria-hidden="true">V</div>
+    <div class="mi-plan">Your Plan: <span id="mi-plan">Free</span></div>
+    <a class="mi-iconbtn" href="dashboard.html" title="Back to dashboard" aria-label="Back to dashboard">
+      <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M6 8a6 6 0 1 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10.3 21a1.94 1.94 0 0 0 3.4 0"/></svg>
+    </a>
+  </header>
+
+  <h1 class="mi-hello" id="mi-hello">Good morning</h1>
+  <p class="mi-sub">Ready for your next practice session?</p>
+
+  <div class="mi-searchrow">
+    <label class="mi-search">
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+      <input id="mi-q" type="search" placeholder="Search topics or roles..." aria-label="Search topics or roles" autocomplete="off">
+    </label>
+    <button class="mi-filterbtn" id="mi-sort" type="button" aria-pressed="false" title="Shortest first" aria-label="Sort shortest first">
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" aria-hidden="true"><path d="M4 6h10M18 6h2M4 12h4M12 12h8M4 18h12M20 18h0"/><circle cx="16" cy="6" r="2"/><circle cx="10" cy="12" r="2"/><circle cx="18" cy="18" r="2"/></svg>
+    </button>
+  </div>
+
+  <div class="mi-chips" role="group" aria-label="Interview type">
+    <button class="mi-chip" type="button" data-cat="all" aria-pressed="true">All</button>
+    <button class="mi-chip" type="button" data-cat="resume" aria-pressed="false">Resume-Based</button>
+    <button class="mi-chip" type="button" data-cat="topic" aria-pressed="false">Topic-Based</button>
+    <button class="mi-chip" type="button" data-cat="behavioral" aria-pressed="false">Behavioral</button>
+    <button class="mi-chip" type="button" data-cat="quick" aria-pressed="false">Quick Start</button>
+  </div>
+
+  <div class="mi-sechead" id="library">
+    <h2>Recommended for You</h2>
+    <button class="mi-link" id="mi-showall" type="button">Show All</button>
+  </div>
+  <div class="mi-rail" id="mi-rail"></div>
+
+  <div class="mi-sechead">
+    <h2>Recent Interviews</h2>
+    <button class="mi-link" id="mi-clear" type="button" hidden>Clear</button>
+  </div>
+  <div class="mi-recent" id="mi-recent"></div>
+</main>
+
+<nav class="mi-nav" id="mi-nav" aria-label="Mock interview">
+  <button class="mi-tab active" type="button" id="tab-home">
+    <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 3 3 10.5V20a1 1 0 0 0 1 1h5v-6h6v6h5a1 1 0 0 0 1-1v-9.5z"/></svg>Home
+  </button>
+  <a class="mi-tab" href="analytics.html">
+    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="3"/><path d="M8 16v-4M12 16V8M16 16v-6"/></svg>Insights
+  </a>
+  <button class="mi-mic" type="button" id="mi-quick" title="Quick start interview" aria-label="Quick start interview">
+    <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><rect x="9" y="2.5" width="6" height="12" rx="3" fill="currentColor"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3.5"/></svg>
+  </button>
+  <button class="mi-tab" type="button" id="tab-library">
+    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linejoin="round" aria-hidden="true"><path d="M6 3h12v18l-6-4-6 4z"/></svg>Library
+  </button>
+  <a class="mi-tab" href="dashboard.html">
+    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21c1.5-4 4.5-6 8-6s6.5 2 8 6"/></svg>Profile
+  </a>
+</nav>
+
 <iframe id="interview-frame" title="AI Mock Interview"
         allow="camera; microphone; autoplay; fullscreen; display-capture; clipboard-write"></iframe>
+<button class="mi-exit" id="mi-exit" type="button">✕ End interview</button>
 
-<div class="pm-overlay" id="pm-overlay">
+<div class="pm-overlay" id="pm-overlay" hidden>
   <div class="pm-modal" role="dialog" aria-modal="true" aria-labelledby="pm-title" aria-describedby="pm-sub">
-    <div class="pm-icons" aria-hidden="true"><span>🎤</span><span>📷</span></div>
-    <h1 class="pm-title" id="pm-title">Allow microphone &amp; camera</h1>
+    <span class="pm-kind" id="pm-kind">Interview</span>
+    <h2 class="pm-title" id="pm-title">Allow microphone &amp; camera</h2>
     <p class="pm-sub" id="pm-sub">The mock interview needs your microphone to hear your answers and your camera to see you.
       Click <strong>Allow access</strong>, then choose <strong>Allow</strong> in the browser prompt.</p>
 
@@ -94,120 +252,229 @@
   // so the permission the user grants here is shared with it.
   var INTERVIEW_URL = 'https://ai-interview-esc.pages.dev/';
 
-  var overlay = document.getElementById('pm-overlay');
-  var allowBtn = document.getElementById('pm-allow');
-  var cancelBtn = document.getElementById('pm-cancel');
-  var preview = document.getElementById('pm-preview');
-  var msg = document.getElementById('pm-msg');
-  var stMic = document.getElementById('st-mic');
-  var stCam = document.getElementById('st-cam');
-  var frame = document.getElementById('interview-frame');
-  var stream = null;
-  var ready = false;
-  var busy = false;
+  var ICONS = {
+    doc: '<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5M9 13h6M9 17h6"/></svg>',
+    chat: '<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linejoin="round"><path d="M4 5h16v11H9l-5 4z"/></svg>',
+    cloud: '<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linejoin="round"><path d="M7 18a4.5 4.5 0 0 1-.6-8.96A6 6 0 0 1 18 9a4.5 4.5 0 0 1-.5 9z"/></svg>',
+    gear: '<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"><circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M4.2 4.2l2.1 2.1M17.7 17.7l2.1 2.1M2 12h3M19 12h3M4.2 19.8l2.1-2.1M17.7 6.3l2.1-2.1"/></svg>',
+    box: '<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linejoin="round"><path d="M12 3 3 7.5v9L12 21l9-4.5v-9z"/><path d="M3 7.5 12 12l9-4.5M12 12v9"/></svg>',
+    bolt: '<svg width="22" height="22" viewBox="0 0 24 24" fill="currentColor"><path d="M13 2 4 14h7l-1 8 9-12h-7z"/></svg>',
+    mic: '<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="9" y="2.5" width="6" height="12" rx="3" fill="currentColor"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3.5"/></svg>',
+    arrow: '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg>'
+  };
 
-  function showMsg(text, type) {
-    msg.textContent = text;
-    msg.className = 'pm-msg ' + type;
-    msg.hidden = false;
+  var TYPES = [
+    { id: 'resume',   cat: 'resume',     icon: 'doc',   title: 'Resume-Based Interview',      kind: 'Resume-Based', mins: 15, q: 10, level: 'Intermediate', tags: 'resume cv experience projects' },
+    { id: 'behave',   cat: 'behavioral', icon: 'chat',  title: 'Behavioral Interview',        kind: 'Behavioral',   mins: 20, q: 8,  level: 'All levels',   tags: 'hr star soft skills teamwork' },
+    { id: 'aws',      cat: 'topic',      icon: 'cloud', title: 'AWS Cloud Engineer',          kind: 'Topic-Based',  mins: 20, q: 12, level: 'Intermediate', tags: 'aws ec2 s3 vpc iam cloud engineer' },
+    { id: 'devops',   cat: 'topic',      icon: 'gear',  title: 'DevOps Engineer',             kind: 'Topic-Based',  mins: 25, q: 12, level: 'Advanced',     tags: 'devops ci cd jenkins terraform ansible linux' },
+    { id: 'k8s',      cat: 'topic',      icon: 'box',   title: 'Docker & Kubernetes',         kind: 'Topic-Based',  mins: 20, q: 10, level: 'Intermediate', tags: 'docker kubernetes k8s containers eks' },
+    { id: 'azuregcp', cat: 'topic',      icon: 'cloud', title: 'Azure & GCP Fundamentals',    kind: 'Topic-Based',  mins: 15, q: 10, level: 'Beginner',     tags: 'azure gcp google cloud microsoft fundamentals' },
+    { id: 'quick',    cat: 'quick',      icon: 'bolt',  title: 'Quick Start · 5 Questions',   kind: 'Quick Start',  mins: 5,  q: 5,  level: 'Warm-up',      tags: 'quick fast warm up practice' }
+  ];
+
+  var $ = function (id) { return document.getElementById(id); };
+  var state = { cat: 'all', q: '', short: false, all: false };
+
+  /* ─── Greeting + user (Firebase session from login.html, if present) ─── */
+  function greet(name) {
+    var h = new Date().getHours();
+    var part = h < 12 ? 'Good morning' : h < 17 ? 'Good afternoon' : 'Good evening';
+    $('mi-hello').textContent = name ? part + ', ' + name : part;
+  }
+  greet('');
+  window.__miSetUser = function (name, photo, plan) {
+    var first = (name || '').trim().split(/\s+/)[0] || '';
+    if (first) first = first.charAt(0).toUpperCase() + first.slice(1);
+    greet(first);
+    var av = $('mi-avatar');
+    if (photo) { av.innerHTML = ''; var img = new Image(); img.alt = ''; img.src = photo; av.appendChild(img); }
+    else { av.textContent = (first || 'V').charAt(0).toUpperCase(); }
+    if (plan) $('mi-plan').textContent = plan;
+  };
+
+  /* ─── Recent interviews (kept in this browser only) ─── */
+  var KEY = 'vins-mi-recent';
+  function loadRecent() { try { return JSON.parse(localStorage.getItem(KEY)) || []; } catch (e) { return []; } }
+  function saveRecent(list) { try { localStorage.setItem(KEY, JSON.stringify(list.slice(0, 6))); } catch (e) {} }
+  function ago(ts) {
+    var s = Math.max(0, (Date.now() - ts) / 1000);
+    if (s < 60) return 'just now';
+    if (s < 3600) return Math.floor(s / 60) + ' min ago';
+    if (s < 86400) return Math.floor(s / 3600) + ' h ago';
+    var d = Math.floor(s / 86400); return d + ' day' + (d === 1 ? '' : 's') + ' ago';
+  }
+  function byId(id) { for (var i = 0; i < TYPES.length; i++) if (TYPES[i].id === id) return TYPES[i]; return null; }
+
+  function renderRecent() {
+    var box = $('mi-recent'), list = loadRecent();
+    $('mi-clear').hidden = !list.length;
+    if (!list.length) { box.innerHTML = '<div class="mi-empty">No interviews yet. Pick one above or tap the mic to start.</div>'; return; }
+    box.innerHTML = list.map(function (r) {
+      var t = byId(r.id); if (!t) return '';
+      return '<div class="mi-row"><div class="mi-row-ico">' + ICONS.mic + '</div>' +
+        '<div class="mi-row-body"><div class="mi-row-title">' + t.title + '</div>' +
+        '<div class="mi-row-meta">' + t.kind + ' · ' + ago(r.at) + '</div>' +
+        '<div class="mi-tags"><span class="mi-tag">' + t.q + ' Questions</span><span class="mi-tag">' + t.level + '</span></div></div>' +
+        '<button class="mi-go" type="button" data-start="' + t.id + '" aria-label="Retake ' + t.title + '">' + ICONS.arrow + '</button></div>';
+    }).join('');
   }
 
-  function setStatus(el, ok, text) {
-    el.textContent = text;
-    el.className = 'st ' + (ok ? 'ok' : 'bad');
+  /* ─── Recommended cards ─── */
+  function renderCards() {
+    var q = state.q.toLowerCase();
+    var list = TYPES.filter(function (t) {
+      if (state.cat !== 'all' && t.cat !== state.cat) return false;
+      return !q || (t.title + ' ' + t.kind + ' ' + t.tags).toLowerCase().indexOf(q) !== -1;
+    });
+    if (state.short) list = list.slice().sort(function (a, b) { return a.mins - b.mins; });
+    var rail = $('mi-rail');
+    rail.classList.toggle('all', state.all);
+    if (!list.length) { rail.innerHTML = '<div class="mi-empty" style="flex:1">No interviews match “' + state.q.replace(/[<>&"]/g, '') + '”.</div>'; return; }
+    rail.innerHTML = list.map(function (t, i) {
+      return '<article class="mi-card' + (i === 0 ? ' featured' : '') + '">' +
+        '<div class="mi-card-ico">' + ICONS[t.icon] + '</div>' +
+        '<h3>' + t.title + '</h3>' +
+        '<div class="meta">Included · ' + t.mins + ' min · ' + t.q + ' questions</div>' +
+        '<div class="mi-card-foot"><button class="mi-start" type="button" data-start="' + t.id + '">Start Now</button>' +
+        '<button class="mi-go" type="button" data-start="' + t.id + '" aria-label="Start ' + t.title + '" style="' + (i === 0 ? 'background:#16143a' : '') + '">' + ICONS.arrow + '</button></div>' +
+        '</article>';
+    }).join('');
   }
 
-  function stopStream() {
-    if (stream) { stream.getTracks().forEach(function (t) { t.stop(); }); stream = null; }
+  document.querySelectorAll('.mi-chip').forEach(function (c) {
+    c.addEventListener('click', function () {
+      state.cat = c.getAttribute('data-cat');
+      document.querySelectorAll('.mi-chip').forEach(function (x) { x.setAttribute('aria-pressed', String(x === c)); });
+      renderCards();
+    });
+  });
+  $('mi-q').addEventListener('input', function (e) { state.q = e.target.value.trim(); renderCards(); });
+  $('mi-sort').addEventListener('click', function () {
+    state.short = !state.short; this.setAttribute('aria-pressed', String(state.short)); renderCards();
+  });
+  $('mi-showall').addEventListener('click', function () {
+    state.all = !state.all; this.textContent = state.all ? 'Show Less' : 'Show All'; renderCards();
+  });
+  $('mi-clear').addEventListener('click', function () { saveRecent([]); renderRecent(); });
+  $('tab-home').addEventListener('click', function () { window.scrollTo({ top: 0, behavior: 'smooth' }); });
+  $('tab-library').addEventListener('click', function () {
+    if (!state.all) $('mi-showall').click();
+    $('library').scrollIntoView({ behavior: 'smooth', block: 'start' });
+  });
+  $('mi-quick').addEventListener('click', function () { openInterview('quick'); });
+  document.addEventListener('click', function (e) {
+    var b = e.target.closest('[data-start]'); if (b) openInterview(b.getAttribute('data-start'));
+  });
+
+  /* ─── Camera + microphone permission, then the interview ─── */
+  var overlay = $('pm-overlay'), allowBtn = $('pm-allow'), cancelBtn = $('pm-cancel');
+  var preview = $('pm-preview'), msg = $('pm-msg'), stMic = $('st-mic'), stCam = $('st-cam');
+  var frame = $('interview-frame');
+  var stream = null, ready = false, busy = false, chosen = null;
+
+  function openInterview(id) {
+    chosen = byId(id) || TYPES[0];
+    $('pm-kind').textContent = chosen.title + ' · ' + chosen.mins + ' min';
+    overlay.hidden = false;
+    if (ready) { allowBtn.textContent = 'Start interview'; }
+    allowBtn.focus();
   }
+
+  function showMsg(text, type) { msg.textContent = text; msg.className = 'pm-msg ' + type; msg.hidden = false; }
+  function setStatus(el, ok, text) { el.textContent = text; el.className = 'st ' + (ok ? 'ok' : 'bad'); }
+  function stopStream() { if (stream) { stream.getTracks().forEach(function (t) { t.stop(); }); stream = null; } }
 
   function errorText(err) {
     var name = err && err.name;
-    if (name === 'NotAllowedError' || name === 'SecurityError') {
-      return 'Access was blocked. Click the camera/lock icon in the address bar, set Camera and Microphone to "Allow", then press Try again.';
-    }
-    if (name === 'NotFoundError' || name === 'OverconstrainedError') {
-      return 'No camera or microphone was found. Connect one and press Try again.';
-    }
-    if (name === 'NotReadableError' || name === 'AbortError') {
-      return 'Your camera or microphone is being used by another app (Zoom, Meet, Teams…). Close it and press Try again.';
-    }
+    if (name === 'NotAllowedError' || name === 'SecurityError') return 'Access was blocked. Click the camera/lock icon in the address bar, set Camera and Microphone to "Allow", then press Try again.';
+    if (name === 'NotFoundError' || name === 'OverconstrainedError') return 'No camera or microphone was found. Connect one and press Try again.';
+    if (name === 'NotReadableError' || name === 'AbortError') return 'Your camera or microphone is being used by another app (Zoom, Meet, Teams…). Close it and press Try again.';
     return 'Could not access the camera and microphone. Please try again.';
   }
 
   async function requestAccess() {
     if (busy) return;
     if (ready) { startInterview(); return; }
-
     if (!window.isSecureContext || !navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
       showMsg('This browser cannot use the camera and microphone here. Open the site over https in Chrome, Edge, Safari or Firefox.', 'error');
       return;
     }
-
-    busy = true;
-    allowBtn.disabled = true;
-    allowBtn.textContent = 'Waiting for permission…';
-    msg.hidden = true;
-
+    busy = true; allowBtn.disabled = true; allowBtn.textContent = 'Waiting for permission…'; msg.hidden = true;
     try {
-      // Triggers the browser's own camera + microphone prompt.
       stream = await navigator.mediaDevices.getUserMedia({ audio: true, video: true });
       setStatus(stMic, stream.getAudioTracks().length > 0, stream.getAudioTracks().length ? 'Allowed ✓' : 'Missing');
       setStatus(stCam, stream.getVideoTracks().length > 0, stream.getVideoTracks().length ? 'Allowed ✓' : 'Missing');
-      preview.srcObject = stream;
-      preview.classList.add('show');
+      preview.srcObject = stream; preview.classList.add('show');
       showMsg('All set! Your camera and microphone are working.', 'ok');
-      ready = true;
-      allowBtn.textContent = 'Start interview';
+      ready = true; allowBtn.textContent = 'Start interview';
     } catch (err) {
-      setStatus(stMic, false, 'Blocked');
-      setStatus(stCam, false, 'Blocked');
-      showMsg(errorText(err), 'error');
-      allowBtn.textContent = 'Try again';
-    } finally {
-      busy = false;
-      allowBtn.disabled = false;
-    }
+      setStatus(stMic, false, 'Blocked'); setStatus(stCam, false, 'Blocked');
+      showMsg(errorText(err), 'error'); allowBtn.textContent = 'Try again';
+    } finally { busy = false; allowBtn.disabled = false; }
   }
 
   function startInterview() {
-    // Release the preview so the interview app can use the devices.
-    stopStream();
-    preview.srcObject = null;
+    stopStream(); preview.srcObject = null; preview.classList.remove('show');
     overlay.hidden = true;
-    frame.src = INTERVIEW_URL;
-    frame.classList.add('show');
+    var list = loadRecent().filter(function (r) { return r.id !== chosen.id; });
+    list.unshift({ id: chosen.id, at: Date.now() }); saveRecent(list);
+    $('mi-home').hidden = true; $('mi-nav').hidden = true;
+    frame.src = INTERVIEW_URL; frame.classList.add('show'); $('mi-exit').classList.add('show');
     frame.focus();
   }
 
-  function cancel() {
-    stopStream();
-    // This page was opened in a new tab from the dashboard; close it, or go back if the browser won't allow that.
-    window.close();
-    setTimeout(function () { location.href = 'dashboard.html'; }, 150);
+  function endInterview() {
+    frame.classList.remove('show'); frame.src = 'about:blank'; $('mi-exit').classList.remove('show');
+    $('mi-home').hidden = false; $('mi-nav').hidden = false;
+    renderRecent();
   }
+
+  function cancel() { stopStream(); preview.srcObject = null; preview.classList.remove('show'); ready = false;
+    allowBtn.textContent = 'Allow access'; msg.hidden = true;
+    stMic.textContent = stCam.textContent = 'Not allowed yet'; stMic.className = stCam.className = 'st';
+    overlay.hidden = true; }
 
   allowBtn.addEventListener('click', requestAccess);
   cancelBtn.addEventListener('click', cancel);
+  $('mi-exit').addEventListener('click', endInterview);
   document.addEventListener('keydown', function (e) { if (e.key === 'Escape' && !overlay.hidden) cancel(); });
   window.addEventListener('pagehide', stopStream);
-  allowBtn.focus();
+
+  renderCards(); renderRecent();
 })();
 </script>
-<!-- motion-primitives-static:runtime -->
-<script src="motion-primitives.js" defer data-motion-primitives-static></script>
-<style data-vins-light>
-/* Vins Cloud light theme (matches dashboard) */
-html{ background:#eef0ff !important; color-scheme:light !important; }
-html body{ background-color:#eef0ff !important;
-  background-image:
-    radial-gradient(40vw 40vw at 8% 6%, rgba(167,139,250,.45), transparent 60%),
-    radial-gradient(38vw 38vw at 92% 12%, rgba(129,140,248,.35), transparent 60%),
-    radial-gradient(42vw 42vw at 85% 88%, rgba(240,171,252,.28), transparent 62%),
-    radial-gradient(40vw 40vw at 12% 92%, rgba(165,243,252,.30), transparent 62%) !important;
-  background-attachment:fixed !important; }
-:root{ --bg:#eef0ff; --card:#ffffff; --border:rgba(79,70,229,.14); --text-primary:#1e1b4b; --text-secondary:#4b4880; --accent:#4f46e5; --accent-hover:#4338ca; }
-.pm-overlay{ background:rgba(30,27,75,.35) !important; }
-</style>
+
+<script type="module">
+  // Reads the session login.html set up, to show the user's name, photo and plan.
+  // The page still works without it (shows a plain greeting).
+  try {
+    const { initializeApp } = await import("https://www.gstatic.com/firebasejs/12.15.0/firebase-app.js");
+    const { getAuth, onAuthStateChanged } = await import("https://www.gstatic.com/firebasejs/12.15.0/firebase-auth.js");
+    const { getFirestore, doc, getDoc } = await import("https://www.gstatic.com/firebasejs/12.15.0/firebase-firestore.js");
+    const app = initializeApp({
+      apiKey: "AIzaSyCnuw9gryQYmk3SXVyJyw9piH5VpuapDj4",
+      authDomain: "veera730pmoffline.firebaseapp.com",
+      projectId: "veera730pmoffline",
+      storageBucket: "veera730pmoffline.firebasestorage.app",
+      messagingSenderId: "302438121216",
+      appId: "1:302438121216:web:bb010db38d4225d656bde5"
+    });
+    onAuthStateChanged(getAuth(app), async (user) => {
+      if (!user) return;
+      const name = user.displayName || (user.email ? user.email.split('@')[0] : '');
+      let photo = user.photoURL || '', plan = '';
+      try {
+        const snap = await getDoc(doc(getFirestore(app), 'veeraUsers', user.uid));
+        if (snap.exists()) {
+          const d = snap.data();
+          photo = d.photoURL || photo;
+          if (d.plan && d.plan.name) plan = d.plan.name;
+        }
+      } catch (e) {}
+      window.__miSetUser(name, photo, plan);
+    });
+  } catch (e) { console.warn('Profile unavailable on mock interview page', e); }
+</script>
 </body>
 </html>
