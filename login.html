@@ -1,0 +1,2004 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Login · Vins Cloud</title>
+<style>
+  :root{
+    --sky:#4f46e5;
+    --fur:#e5e3f3;
+    --line:#3730a3;
+    --ink:#231f55;
+    --paper:#fbfbfe;
+    --accent:#4f46e5;
+    --accent-dark:#3730a3;
+    --accent2:#a78bfa;
+    --danger:#e57373;
+    --glass:rgba(255,255,255,0.72);
+    --glass-brd:rgba(79,70,229,0.22);
+    --muted:#4f46e5;
+  }
+  *{box-sizing:border-box;}
+  html,body{
+    margin:0; width:100%; height:100vh; min-height:100vh;
+    font-family:'Segoe UI', system-ui, -apple-system, sans-serif;
+    display:flex; align-items:center; justify-content:center;
+    overflow:hidden;
+    position:relative;
+  }
+
+  /* Background video (nature.mp4) — fills the entire screen edge to edge.
+     The poster image shows instantly while the first video frames load. */
+  body::before{
+    content:"";
+    position:fixed; top:0; left:0; right:0; bottom:0; z-index:-3;
+    width:100vw; height:100vh;
+    background-image:url("nature-poster.jpg?v=2");
+    background-size:cover;
+    background-position:center center;
+    background-repeat:no-repeat;
+    filter:brightness(0.85) contrast(1.05) saturate(1.05);
+  }
+  #bg-video{
+    position:fixed; top:0; left:0; z-index:-2;
+    width:100vw; height:100vh;
+    object-fit:cover; object-position:center center;
+    pointer-events:none;
+    filter:brightness(0.85) contrast(1.05) saturate(1.05);
+  }
+
+  #particles{ position:fixed; inset:0; z-index:0; will-change:transform; transform:translateZ(0); }
+
+  .card-wrap{
+    position:relative; z-index:1;
+    width:440px;
+    perspective:1200px;
+  }
+  .glow-border{ display:none; }
+
+  form{
+    position:relative; z-index:1;
+    width:100%;
+    background:rgba(255,255,255,0.72);
+    backdrop-filter:blur(22px) saturate(140%);
+    -webkit-backdrop-filter:blur(22px) saturate(140%);
+    border:1px solid rgba(79,70,229,0.099);
+    border-radius:22px;
+    padding:36px 42px 42px;
+    box-shadow:0 8px 32px rgba(30,27,75,0.122), inset 0 1px 0 rgba(79,70,229,0.066);
+    transform:translateZ(0);
+    backface-visibility:hidden;
+    -webkit-font-smoothing:antialiased;
+  }
+  form label, form .subtitle, form .footnote{ text-shadow:0 1px 4px rgba(30,27,75,0.245); }
+  form .subtitle{ color:rgba(79,70,229,0.3); }
+  .card-wrap{ transform:translateZ(0); }
+
+  @media (prefers-reduced-motion: reduce){
+    *{ animation-duration:0.001ms !important; animation-iteration-count:1 !important; transition-duration:0.001ms !important; }
+  }
+
+  .brand{
+    display:flex; align-items:center; justify-content:center; gap:9px;
+    margin:0 0 6px;
+  }
+  .brand-mark{
+    width:26px; height:26px; border-radius:8px;
+    background:linear-gradient(135deg, var(--accent2), var(--accent));
+    box-shadow:0 4px 14px rgba(55,48,163,0.45);
+    position:relative;
+  }
+  .brand-mark::after{
+    content:""; position:absolute; inset:6px;
+    border:2px solid #fff; border-radius:4px; opacity:0.85;
+  }
+  .brand-name{
+    font-size:15px; font-weight:800; letter-spacing:.06em;
+    background:linear-gradient(135deg, var(--accent-dark), var(--accent), var(--accent2));
+    -webkit-background-clip:text; background-clip:text; color:transparent;
+    text-transform:uppercase;
+  }
+
+  h1{
+    text-align:center;
+    font-size:27px;
+    font-weight:700;
+    letter-spacing:-0.01em;
+    color:var(--ink);
+    margin:0 0 4px;
+  }
+  h1 .char{ display:inline-block; }
+  .subtitle{
+    text-align:center;
+    font-size:14px;
+    color:var(--muted);
+    margin:0 0 16px;
+  }
+  label{ display:block; font-weight:600; color:var(--ink); font-size:14.5px; margin:16px 0 7px; letter-spacing:.01em; }
+  .field{ position:relative; }
+  input[type="text"], input[type="password"], input[type="email"]{
+    width:100%; padding:14px 16px;
+    border:1.5px solid rgba(79,70,229,0.121);
+    border-radius:12px;
+    background:rgba(79,70,229,0.044);
+    backdrop-filter:blur(12px) saturate(140%);
+    -webkit-backdrop-filter:blur(12px) saturate(140%);
+    box-shadow:inset 0 1px 0 rgba(79,70,229,0.083), 0 2px 8px rgba(30,27,75,0.042);
+    font-size:16px; color:var(--ink);
+    outline:none;
+    transition:border-color .2s, background .2s, box-shadow .2s;
+  }
+  input[type="text"]:focus, input[type="password"]:focus, input[type="email"]:focus{
+    border-color:var(--accent2);
+    background:rgba(79,70,229,0.077);
+    box-shadow:0 0 0 3px rgba(94,200,216,0.18), inset 0 1px 0 rgba(79,70,229,0.11);
+  }
+  input::placeholder{ color:rgba(79,70,229,0.275); }
+  .field-line{
+    position:absolute; left:0; bottom:0; height:2px; width:100%;
+    background:var(--accent); border-radius:2px;
+    transform:scaleX(0); transform-origin:left;
+  }
+  .password-container{ position:relative; }
+  .forgot-password-row{display:flex;justify-content:flex-end;margin:8px 2px 0;}
+  button.forgot-password-btn{
+    width:auto;margin:0;padding:3px 0;
+    border:0;border-radius:0;background:none;
+    box-shadow:none;color:var(--accent2);
+    font-size:13px;font-weight:600;line-height:1.4;
+    overflow:visible;will-change:auto;
+  }
+  button.forgot-password-btn:hover:not(:disabled),
+  button.forgot-password-btn:focus-visible{
+    color:#b9f3ff;text-decoration:underline;
+    transform:none;box-shadow:none;outline:none;
+  }
+  button.forgot-password-btn:focus-visible{outline:2px solid var(--accent2);outline-offset:3px;border-radius:3px;}
+  button.forgot-password-btn:disabled{opacity:.65;cursor:wait;}
+  .reset-status{margin:7px 2px 0;font-size:12.5px;line-height:1.45;text-align:right;color:var(--muted);}
+  .reset-status:empty{display:none;}
+  .reset-status[data-state="success"]{color:#a7efbd;}
+  .reset-status[data-state="error"]{color:#ffb4b4;}
+
+  button{
+    position:relative;
+    width:100%; margin-top:26px; padding:15px;
+    border:none; border-radius:12px;
+    background:linear-gradient(135deg, var(--accent2), var(--accent), var(--accent-dark));
+    background-size:200% 200%;
+    color:#fff;
+    font-size:16.5px; font-weight:700; letter-spacing:.01em; cursor:pointer;
+    overflow:hidden;
+    box-shadow:0 10px 26px rgba(55,48,163,0.4);
+    will-change:transform;
+    transition:transform .18s ease, box-shadow .18s ease;
+  }
+  button:hover:not(:disabled){ transform:translateY(-2px); box-shadow:0 16px 34px rgba(79,70,229,0.5); }
+  button:active:not(:disabled){ transform:translateY(0); box-shadow:0 8px 20px rgba(55,48,163,0.4); }
+  button:disabled{ cursor:not-allowed; opacity:0.85; }
+  .btn-label{ position:relative; z-index:1; display:inline-flex; align-items:center; justify-content:center; gap:10px; }
+  .spinner{
+    width:16px; height:16px; border-radius:50%;
+    border:2px solid rgba(79,70,229,0.22); border-top-color:#fff;
+    display:none;
+  }
+  .spinner.active{ display:inline-block; }
+
+  .footnote{
+    text-align:center; font-size:13px; color:var(--muted); margin-top:18px;
+  }
+
+  /* --- creature --- */
+  .svgContainer{
+    width:250px; margin:0 auto 14px;
+    filter:drop-shadow(0 8px 16px rgba(255,255,255,0.72));
+    background:rgba(79,70,229,0.033);
+    backdrop-filter:blur(10px) saturate(140%);
+    -webkit-backdrop-filter:blur(10px) saturate(140%);
+    border:1px solid rgba(79,70,229,0.077);
+    border-radius:50%;
+    padding:8px;
+  }
+  #mouthSmallBG, #mouthMediumBG, #mouthLargeBG{ opacity:0; }
+  .arms{ filter:drop-shadow(0 3px 6px rgba(255,255,255,0.72)); }
+  .armL path, .armR path{ stroke-width:2.5; }
+  #armL, #armR, #head, #headSway{ will-change:transform; }
+  .body{ will-change:transform; }
+
+  /* --- daily page-mascot (nilbuild/page-mascot, MIT) --- */
+  .page-mascot{
+    position:relative;
+    display:block;
+    width:320px;
+    height:320px;
+    margin:0 auto 14px;
+    padding:0;
+    border:0;
+    border-radius:0;
+    outline-offset:5px;
+    background:none;
+    box-shadow:none;
+    filter:drop-shadow(0 10px 18px rgba(255,255,255,0.72));
+    appearance:none;
+    overflow:visible;
+    cursor:pointer;
+    user-select:none;
+    touch-action:manipulation;
+  }
+  .page-mascot:hover:not(:disabled),
+  .page-mascot:active:not(:disabled){
+    transform:none;
+    box-shadow:none;
+  }
+  .page-mascot:focus-visible{
+    outline:3px solid var(--accent2);
+    border-radius:50%;
+  }
+  .mascot-squash{
+    position:relative;
+    display:block;
+    width:100%;
+    height:100%;
+    transform-origin:50% 78%;
+  }
+  .mascot-layer{
+    position:absolute;
+    inset:0;
+    display:block;
+    background-repeat:no-repeat;
+    background-size:300% 300%;
+    pointer-events:none;
+    transition:opacity 80ms linear;
+  }
+  .mascot-reactions{ opacity:0; }
+  .svgContainer.legacy-creature{ display:none !important; }
+  @media (max-width:480px), (max-height:720px){
+    .page-mascot{ width:260px; height:260px; }
+  }
+</style>
+<!-- motion-primitives-static:start -->
+<link rel="stylesheet" href="motion-primitives.css" data-motion-primitives-static>
+<!-- motion-primitives-static:end -->
+<style>
+/* ─── Professional login layout (Cloud White / Indigo / Soft Lilac) ─── */
+html,body{ display:block !important; overflow:auto !important; height:auto !important; min-height:100vh; }
+body{ margin:0; background:#f8f9ff !important; color:#1e1b4b; font-family:'Inter','Segoe UI',system-ui,-apple-system,sans-serif; }
+body::before, #bg-video, #particles{ display:none !important; }
+.page-mascot{ display:none !important; }            /* cartoon mascot hidden for a professional look */
+
+.auth-shell{ display:grid; grid-template-columns:minmax(380px,1fr) minmax(420px,1.1fr); min-height:100vh; }
+
+/* left brand panel */
+.auth-brand{
+  position:relative; overflow:hidden; display:flex; flex-direction:column; justify-content:space-between;
+  padding:40px 48px; color:#fff;
+  background-color:#120a24;
+  background-image:
+    linear-gradient(90deg, rgba(14,8,32,.88) 0%, rgba(14,8,32,.62) 42%, rgba(14,8,32,.12) 78%, rgba(14,8,32,0) 100%),
+    linear-gradient(0deg, rgba(14,8,32,.55) 0%, rgba(14,8,32,0) 35%),
+    url("assets/login-bg.jpg");
+  background-size:cover, cover, cover;
+  background-position:center, center, 72% center;
+  background-repeat:no-repeat;
+}
+.auth-brand::after{
+  content:""; position:absolute; inset:0; pointer-events:none; opacity:.05;
+  background-image:linear-gradient(rgba(255,255,255,.5) 1px,transparent 1px),linear-gradient(90deg,rgba(255,255,255,.5) 1px,transparent 1px);
+  background-size:44px 44px;
+  -webkit-mask-image:radial-gradient(circle at 30% 40%,#000,transparent 75%); mask-image:radial-gradient(circle at 30% 40%,#000,transparent 75%);
+}
+.auth-brand > *{ position:relative; z-index:1; }
+.ab-logo{ display:inline-flex; align-items:center; gap:10px; color:#fff; text-decoration:none; font-weight:700; font-size:19px; letter-spacing:-.01em; }
+.ab-logo img{ width:36px; height:36px; object-fit:contain; background:#fff; border-radius:10px; padding:4px; }
+.ab-copy{ max-width:440px; }
+.ab-copy h2{ font-size:clamp(28px,3vw,38px); line-height:1.15; letter-spacing:-.02em; margin:0 0 14px; font-weight:700; color:#fff; }
+.ab-copy > p{ font-size:16px; line-height:1.6; color:rgba(255,255,255,.82); margin:0 0 28px; }
+.ab-points{ list-style:none; margin:0; padding:0; display:grid; gap:14px; }
+.ab-points li{ display:flex; gap:14px; align-items:center; padding:14px 16px; border-radius:14px; background:rgba(20,12,45,.45); border:1px solid rgba(255,255,255,.16); backdrop-filter:blur(6px); -webkit-backdrop-filter:blur(6px); }
+.ab-ico{ width:38px; height:38px; flex:none; display:grid; place-items:center; font-size:18px; border-radius:10px; background:rgba(255,255,255,.14); }
+.ab-points b{ display:block; font-size:15px; }
+.ab-points small{ display:block; font-size:13px; color:rgba(255,255,255,.72); margin-top:2px; }
+.ab-foot{ font-size:13px; color:rgba(255,255,255,.6); margin:0; }
+
+/* right form side */
+.auth-main{
+  display:flex; flex-direction:column; align-items:center; justify-content:center; gap:18px; padding:40px 24px;
+  background:radial-gradient(60% 50% at 80% 0%, rgba(196,181,253,.25), transparent 70%), #f8f9ff;
+}
+.auth-main .card-wrap{ width:100%; max-width:420px; perspective:none; }
+.auth-main form{
+  background:#ffffff !important; backdrop-filter:none !important; -webkit-backdrop-filter:none !important;
+  border:1px solid #e7e4f8 !important; border-radius:20px !important; padding:36px 36px 30px !important;
+  box-shadow:0 1px 3px rgba(30,27,75,.05), 0 24px 60px -28px rgba(79,70,229,.35) !important;
+}
+.auth-main form label, .auth-main form .subtitle, .auth-main form .footnote{ text-shadow:none !important; }
+.auth-head{ display:flex; flex-direction:column; align-items:flex-start; gap:14px; margin-bottom:4px; }
+.auth-head-logo{ width:40px; height:40px; object-fit:contain; }
+.auth-main h1{ text-align:left; font-size:26px; font-weight:700; letter-spacing:-.02em; color:#1e1b4b; margin:0; }
+.auth-main form .subtitle{ text-align:left; color:#55527c !important; font-size:14.5px; margin:6px 0 10px; }
+.auth-main label{ font-size:13.5px; font-weight:600; color:#1e1b4b; margin:18px 0 7px; }
+.auth-main input[type="email"], .auth-main input[type="password"], .auth-main input[type="text"]{
+  background:#ffffff !important; backdrop-filter:none !important; -webkit-backdrop-filter:none !important;
+  border:1.5px solid #dcd7f5 !important; border-radius:10px !important; padding:12px 14px !important;
+  font-size:15px !important; color:#1e1b4b !important; box-shadow:none !important;
+}
+.auth-main input:focus{ border-color:#4f46e5 !important; box-shadow:0 0 0 4px rgba(79,70,229,.12) !important; }
+.auth-main input::placeholder{ color:#7c79a6 !important; }
+.auth-main .field-line{ display:none; }
+.auth-main button.forgot-password-btn{ color:#4f46e5 !important; font-size:13px; }
+.auth-main button.forgot-password-btn:hover:not(:disabled), .auth-main button.forgot-password-btn:focus-visible{ color:#3730a3 !important; }
+.auth-main .reset-status[data-state="success"]{ color:#15803d; }
+.auth-main .reset-status[data-state="error"]{ color:#b91c1c; }
+.auth-main button[type="submit"]{
+  margin-top:22px; padding:13px; border-radius:10px; font-size:15.5px; font-weight:600;
+  background:#4f46e5 !important; box-shadow:0 8px 20px -8px rgba(79,70,229,.6) !important;
+}
+.auth-main button[type="submit"]:hover:not(:disabled){ background:#4338ca !important; transform:translateY(-1px); }
+.auth-main .spinner{ border-color:rgba(255,255,255,.35); border-top-color:#fff; }
+.auth-main .footnote{ display:flex; align-items:center; justify-content:center; gap:6px; color:#625f8d !important; font-size:12.5px; margin-top:18px; }
+.auth-alt{ font-size:14px; color:#55527c; margin:0; }
+.auth-alt a{ color:#4f46e5; font-weight:600; text-decoration:none; }
+.auth-alt a:hover{ text-decoration:underline; }
+.auth-main a:focus-visible, .auth-brand a:focus-visible{ outline:2px solid #a78bfa; outline-offset:3px; border-radius:4px; }
+
+@media (max-width: 900px){
+  .auth-shell{ grid-template-columns:1fr; }
+  .auth-brand{ padding:22px 20px; background-position:center, center, 70% 40%; }
+  .ab-copy, .ab-foot{ display:none; }
+  .auth-main{ justify-content:flex-start; padding:28px 16px 40px; }
+}
+@media (max-width: 480px){
+  .auth-main form{ padding:26px 20px 22px !important; }
+}
+</style>
+
+<link rel="stylesheet" href="assets/vins-glass.css" data-vins-glass>
+<style>
+/* ─── Split-card login (illustration left, form right) ─── */
+body{ background:
+  radial-gradient(40% 40% at 8% 12%, rgba(167,139,250,.18), transparent 70%),
+  radial-gradient(45% 45% at 95% 90%, rgba(99,102,241,.16), transparent 70%), #f4f5ff !important; }
+.auth-shell{ position:relative; display:grid; grid-template-columns:1.08fr 1fr; width:min(1040px, calc(100% - 32px)); min-height:0;
+  margin:clamp(16px,6vh,64px) auto 12px; border-radius:26px; overflow:hidden; background:#fff;
+  box-shadow:0 2px 6px rgba(30,27,75,.05), 0 40px 90px -40px rgba(49,40,140,.45); }
+.auth-brand{ background:#f7f7ff !important; background-image:none !important; color:#1e1b4b; padding:28px 28px 22px;
+  justify-content:flex-start; gap:6px; }
+.auth-brand::after{ display:none; }
+.ab-logo{ color:#1e1b4b; }
+.ab-logo img{ background:transparent; padding:0; }
+.li-illu{ width:100%; max-width:470px; height:auto; margin:auto; display:block; }
+.ab-tag{ margin:0; text-align:center; font-size:14px; font-weight:600; color:#6d5cf0; }
+.li-leaves{ transform-box:view-box; transform-origin:340px 260px; animation:liSway 6s ease-in-out infinite; }
+.li-card{ animation:liFloat 4.5s ease-in-out infinite; }
+.li-pie{ transform-box:view-box; transform-origin:150px 140px; animation:liSpin 30s linear infinite; }
+@keyframes liSway{ 50%{ transform:rotate(-3deg); } }
+@keyframes liFloat{ 50%{ transform:translateY(-10px); } }
+@keyframes liSpin{ to{ transform:rotate(360deg); } }
+
+html body .auth-shell .auth-main{ background:#fff !important; padding:28px 44px 36px; justify-content:center; position:relative; }
+.auth-main .card-wrap{ width:100% !important; max-width:360px; position:static; }
+.auth-shell, .auth-main, .auth-brand{ min-width:0; box-sizing:border-box; }
+.auth-main .glow-border{ display:none !important; }
+html body .auth-shell .auth-main form{ background:transparent !important; border:0 !important; box-shadow:none !important; padding:0 !important; position:static;
+  -webkit-backdrop-filter:none !important; backdrop-filter:none !important; }
+.li-signup{ position:absolute; top:24px; right:30px; font-size:13.5px; font-weight:600; color:#4f46e5; text-decoration:none; }
+.li-signup:hover{ text-decoration:underline; }
+.auth-head{ align-items:center; margin-bottom:0; }
+.auth-main h1{ text-align:center; font-size:44px; font-weight:700; letter-spacing:-.02em; color:#4f46e5; }
+.auth-main form .subtitle{ text-align:center; font-size:14px; margin:6px 0 22px; }
+.auth-main label{ position:absolute !important; width:1px; height:1px; overflow:hidden; clip:rect(0 0 0 0); white-space:nowrap; margin:0; }
+.auth-main .field{ position:relative; margin:0 0 14px; }
+.auth-main input[type="email"], .auth-main input[type="password"], .auth-main input[type="text"]{
+  width:100%; box-sizing:border-box; border-radius:999px !important; padding:13px 20px !important; font-size:14.5px !important;
+  border:1.5px solid #d9d6f3 !important; background:#fff !important; }
+.auth-main .password-container input{ padding-right:48px !important; }
+.li-eye{ position:absolute; right:8px; top:50%; transform:translateY(-50%); width:36px; height:36px; display:grid; place-items:center;
+  border:0; background:transparent; color:#8b88b3; border-radius:50%; cursor:pointer; padding:0; margin:0; box-shadow:none; }
+.li-eye:hover, .li-eye[aria-pressed="true"]{ color:#4f46e5; background:#f1efff; }
+.auth-main button[type="submit"]{ width:100%; margin-top:8px; border-radius:999px !important; padding:13px; font-size:15.5px;
+  background:linear-gradient(90deg,#4f46e5,#6d5cf0) !important; box-shadow:0 12px 26px -12px rgba(79,70,229,.75) !important; }
+.auth-main .forgot-password-row{ justify-content:center; margin:16px 0 0; }
+.auth-main button.forgot-password-btn{ text-decoration:underline; text-underline-offset:3px; font-size:13px; }
+.auth-main .reset-status{ text-align:center; }
+.auth-main .footnote{ margin-top:22px; }
+.auth-alt{ text-align:center; margin:4px 0 24px; }
+
+@media (max-width: 900px){
+  .auth-shell{ grid-template-columns:1fr; width:min(440px, calc(100% - 24px)); margin-top:16px; }
+  html body .auth-shell .auth-main{ order:1; padding:78px 22px 20px; position:static; }
+  .auth-brand{ order:2; padding:4px 18px 18px; position:static; }
+  .ab-logo{ position:absolute; top:18px; left:20px; }
+  .li-illu{ max-width:300px; }
+  .ab-tag{ display:none; }
+  .auth-main h1{ font-size:36px; }
+  .li-signup{ top:22px; right:20px; }
+}
+@media (prefers-reduced-motion: reduce){ .li-leaves, .li-card, .li-pie{ animation:none; } }
+</style>
+<style>
+/* left panel: full-bleed illustration on white (reference style) */
+.auth-brand{ background:#ffffff !important; padding:0 !important; position:relative; min-height:560px; overflow:hidden; }
+.auth-brand .ab-logo{ position:absolute; top:24px; left:26px; z-index:2; }
+.auth-brand .li-illu{ position:absolute; inset:0; width:100%; height:100%; max-width:none; margin:0; z-index:1; }
+.li-leaves{ transform-box:view-box; transform-origin:440px 400px; }
+.li-pie{ transform-box:view-box; transform-origin:210px 60px; }
+.auth-shell{ grid-template-columns:1.15fr 1fr; }
+html body .auth-shell .auth-main{ border-left:1px solid #f0effa; }
+@media (max-width: 900px){
+  .auth-shell{ grid-template-columns:1fr; }
+  .auth-brand{ min-height:0; position:static; }
+  .auth-brand .ab-logo{ top:18px; left:20px; }
+  .auth-brand .li-illu{ position:relative; inset:auto; display:block; height:300px; }
+  html body .auth-shell .auth-main{ border-left:0; border-bottom:1px solid #f0effa; }
+}
+</style>
+<style>
+/* full-page login: no floating card, fills the whole screen */
+html body .auth-shell{ width:100% !important; max-width:none !important; min-height:100vh !important; margin:0 !important;
+  border-radius:0 !important; box-shadow:none !important; }
+html body .auth-shell .auth-main{ min-height:100vh; box-sizing:border-box; }
+.auth-brand{ min-height:100vh; }
+.li-signup{ top:28px !important; right:36px !important; font-size:14.5px !important; }
+.auth-brand .ab-logo{ top:28px; left:32px; }
+@media (min-width:1400px){ .auth-main .card-wrap{ max-width:400px !important; } .auth-main h1{ font-size:52px !important; } }
+@media (max-width: 900px){
+  html body .auth-shell{ min-height:100vh !important; }
+  html body .auth-shell .auth-main{ min-height:0; }
+  .auth-brand{ min-height:0; }
+  .li-signup{ top:20px !important; right:20px !important; }
+  .auth-brand .ab-logo{ top:18px; left:20px; }
+  .auth-brand .li-illu{ height:auto !important; aspect-ratio:560/600; }
+  html body .auth-shell .auth-main{ padding-bottom:28px !important; }
+}
+</style>
+<style>
+/* ─── Professional left panel ─── */
+html body .auth-shell .auth-brand.lp{ position:relative; display:flex; flex-direction:column; justify-content:center;
+  padding:96px clamp(32px,5vw,72px) 56px !important; color:#fff; overflow:hidden;
+  background:
+    radial-gradient(55% 45% at 85% 10%, rgba(167,139,250,.55), transparent 70%),
+    radial-gradient(50% 40% at 0% 100%, rgba(56,189,248,.28), transparent 70%),
+    linear-gradient(160deg,#1e1b4b 0%,#312e81 45%,#4f46e5 100%) !important; }
+.auth-brand.lp::before{ content:""; position:absolute; inset:0; pointer-events:none; opacity:.12;
+  background-image:linear-gradient(rgba(255,255,255,.6) 1px,transparent 1px),linear-gradient(90deg,rgba(255,255,255,.6) 1px,transparent 1px);
+  background-size:48px 48px; -webkit-mask-image:radial-gradient(70% 60% at 60% 40%,#000,transparent); mask-image:radial-gradient(70% 60% at 60% 40%,#000,transparent); }
+.auth-brand.lp > *{ position:relative; z-index:1; }
+html body .auth-brand.lp .ab-logo{ position:absolute; top:28px; left:clamp(32px,5vw,72px); color:#fff; z-index:2; }
+.auth-brand.lp .ab-logo img{ background:#fff; border-radius:10px; padding:4px; }
+.lp-inner{ max-width:480px; display:flex; flex-direction:column; gap:30px; }
+.lp-eyebrow{ display:inline-block; padding:6px 12px; border-radius:999px; font-size:12px; font-weight:700; letter-spacing:.06em; text-transform:uppercase;
+  background:rgba(255,255,255,.12); border:1px solid rgba(255,255,255,.22); color:#e0e7ff; }
+.lp-copy h2{ margin:16px 0 12px; font-size:clamp(30px,3.2vw,42px); line-height:1.1; letter-spacing:-.025em; font-weight:800; color:#fff; }
+.lp-copy p{ margin:0; font-size:15.5px; line-height:1.6; color:rgba(224,231,255,.85); }
+.lp-stage{ position:relative; }
+.lp-console{ border-radius:20px; padding:16px; background:linear-gradient(160deg,rgba(255,255,255,.16),rgba(255,255,255,.06));
+  border:1px solid rgba(255,255,255,.22); -webkit-backdrop-filter:blur(18px) saturate(160%); backdrop-filter:blur(18px) saturate(160%);
+  box-shadow:0 1px 0 rgba(255,255,255,.25) inset, 0 30px 60px -30px rgba(10,8,40,.7); }
+.lp-bar{ display:flex; align-items:center; gap:6px; margin:0 2px 12px; }
+.lp-bar i{ width:9px; height:9px; border-radius:50%; background:rgba(255,255,255,.35); }
+.lp-bar span{ margin-left:8px; font-size:12.5px; font-weight:600; color:rgba(224,231,255,.8); }
+.lp-list{ list-style:none; margin:0; padding:0; display:grid; gap:8px; }
+.lp-list li{ display:flex; align-items:center; gap:12px; padding:10px 12px; border-radius:14px; background:rgba(255,255,255,.08); border:1px solid rgba(255,255,255,.1); }
+.lp-ico{ flex:none; width:36px; height:36px; display:grid; place-items:center; border-radius:10px; background:#fff; }
+.lp-list div{ flex:1; min-width:0; }
+.lp-list b{ display:block; font-size:14px; color:#fff; }
+.lp-list small{ display:block; font-size:12px; color:rgba(224,231,255,.7); }
+.lp-list em{ font-style:normal; font-size:11.5px; font-weight:700; padding:4px 10px; border-radius:999px; color:#e0e7ff; background:rgba(255,255,255,.12); }
+.lp-list em.lp-run{ color:#052e1a; background:#6ee7b7; }
+.lp-list em.lp-run::before{ content:""; display:inline-block; width:6px; height:6px; margin-right:6px; border-radius:50%; background:#047857; vertical-align:1px; animation:lpPulse 1.6s ease-in-out infinite; }
+.lp-meter{ margin:14px 2px 2px; }
+.lp-meter-row{ display:flex; justify-content:space-between; font-size:12.5px; color:rgba(224,231,255,.8); margin-bottom:8px; }
+.lp-meter-row b{ color:#fff; }
+.lp-track{ height:6px; border-radius:999px; background:rgba(255,255,255,.15); overflow:hidden; }
+.lp-track i{ display:block; height:100%; width:62%; border-radius:inherit; background:linear-gradient(90deg,#a78bfa,#67e8f9); }
+.lp-chip{ position:absolute; right:-18px; bottom:-26px; display:flex; align-items:center; gap:10px; padding:10px 14px 10px 10px; border-radius:16px;
+  background:#fff; color:#1e1b4b; box-shadow:0 20px 40px -18px rgba(10,8,40,.6); }
+.lp-chip-ico{ width:30px; height:30px; display:grid; place-items:center; border-radius:50%; background:#10b981; color:#fff; font-weight:800; font-size:14px; }
+.lp-chip b{ display:block; font-size:13px; }
+.lp-chip small{ display:block; font-size:11.5px; color:#6b6893; }
+.lp-points{ list-style:none; margin:14px 0 0; padding:0; display:flex; flex-wrap:wrap; gap:10px 22px; }
+.lp-points li{ display:flex; align-items:center; gap:8px; font-size:13.5px; font-weight:500; color:rgba(224,231,255,.9); }
+.lp-points li::before{ content:""; width:16px; height:16px; flex:none; border-radius:50%;
+  background:#a78bfa url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='white' stroke-width='3.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 12 4 4 8-8'/%3E%3C/svg%3E") center/11px no-repeat; }
+@keyframes lpFloat{ 50%{ transform:translateY(-8px); } }
+@keyframes lpPulse{ 50%{ opacity:.35; } }
+
+/* ─── Google button ─── */
+.li-or{ display:flex; align-items:center; gap:12px; margin:18px 0 14px; color:#6b6893; font-size:12.5px; font-weight:600; text-transform:uppercase; letter-spacing:.08em; }
+.li-or::before, .li-or::after{ content:""; flex:1; height:1px; background:#e7e5f6; }
+html body .auth-main .li-google{ width:100%; display:flex !important; align-items:center; justify-content:center; gap:10px; margin:0; padding:12px 16px !important;
+  border-radius:999px !important; border:1.5px solid #dcd8f2 !important; background:#fff !important; color:#1e1b4b !important;
+  font-size:15px; font-weight:600; cursor:pointer; box-shadow:0 1px 2px rgba(30,27,75,.06) !important; transition:background .2s, border-color .2s, box-shadow .2s; }
+html body .auth-main .li-google:hover:not(:disabled){ background:#f7f6ff !important; border-color:#c4bdf3 !important; box-shadow:0 8px 20px -12px rgba(79,70,229,.45) !important; }
+html body .auth-main .li-google:disabled{ opacity:.7; cursor:wait; }
+.li-google svg{ flex:none; }
+
+@media (max-width: 900px){
+  html body .auth-shell .auth-brand.lp{ padding:40px 22px 48px !important; }
+  html body .auth-brand.lp .ab-logo{ position:static; margin-bottom:22px; color:#fff; }
+  .lp-chip{ right:-6px; bottom:-22px; }
+  .lp-copy h2{ font-size:28px; }
+}
+@media (prefers-reduced-motion: reduce){ .lp-console, .lp-chip, .lp-list em.lp-run::before{ animation:none; } }
+</style>
+<style>
+/* ─── Match loading page + dashboard: lilac mesh, frosted white glass, navy ink, indigo accents ─── */
+html body .auth-shell{ background:transparent !important; }
+html body .auth-shell .auth-brand.lp{ background:transparent !important; color:#1e1b4b; }
+.auth-brand.lp::before{ opacity:.5;
+  background-image:linear-gradient(rgba(124,108,230,.14) 1px,transparent 1px),linear-gradient(90deg,rgba(124,108,230,.14) 1px,transparent 1px); }
+html body .auth-brand.lp .ab-logo{ color:#1e1b4b !important; }
+.auth-brand.lp .ab-logo img{ background:transparent !important; padding:0 !important; }
+.lp-eyebrow{ background:#ede9fe; border-color:#c4b5fd; color:#4f46e5; }
+.lp-copy h2{ color:#1e1b4b; }
+.lp-copy h2 span{ background:linear-gradient(135deg,#a78bfa 0%,#4f46e5 60%,#3730a3 100%); -webkit-background-clip:text; background-clip:text; color:transparent; }
+.lp-copy p{ color:#4b4880; }
+.lp-console{ background:rgba(255,255,255,.55); border:1px solid rgba(255,255,255,.75);
+  -webkit-backdrop-filter:blur(22px) saturate(180%); backdrop-filter:blur(22px) saturate(180%);
+  box-shadow:0 22px 50px -18px rgba(49,40,140,.32), 0 3px 8px rgba(49,40,140,.08), inset 0 1px 0 #fff; }
+.lp-bar i:nth-child(1){ background:#f87171; } .lp-bar i:nth-child(2){ background:#fbbf24; } .lp-bar i:nth-child(3){ background:#34d399; }
+.lp-bar span{ color:#625f8d; }
+.lp-list li{ background:rgba(255,255,255,.8); border:1px solid #ece9fb; box-shadow:0 1px 2px rgba(30,27,75,.04); }
+.lp-ico{ border:1px solid #ece9fb; }
+.lp-list b{ color:#1e1b4b; }
+.lp-list small{ color:#625f8d; }
+.lp-list em{ color:#4f46e5; background:#ede9fe; }
+.lp-list em.lp-run{ color:#065f46; background:#d1fae5; }
+.lp-meter-row{ color:#4b4880; }
+.lp-meter-row b{ color:#1e1b4b; }
+.lp-track{ background:#e7e4f8; }
+.lp-track i{ background:linear-gradient(90deg,#a78bfa,#4f46e5); }
+.lp-chip{ border:1px solid #ece9fb; box-shadow:0 20px 40px -18px rgba(49,40,140,.35); }
+.lp-points li{ color:#4b4880; }
+.lp-points li::before{ background-color:#4f46e5; }
+/* right side: frosted glass sheet over the same mesh */
+html body .auth-shell .auth-main{ background:rgba(255,255,255,.6) !important; border-left:1px solid rgba(255,255,255,.8) !important;
+  -webkit-backdrop-filter:blur(22px) saturate(180%); backdrop-filter:blur(22px) saturate(180%);
+  box-shadow:-20px 0 50px -30px rgba(49,40,140,.25); }
+@media (max-width: 900px){
+  html body .auth-shell .auth-main{ border-left:0 !important; border-bottom:1px solid rgba(255,255,255,.8) !important; box-shadow:0 20px 40px -30px rgba(49,40,140,.25); }
+}
+</style>
+<style>
+/* ─── One unified page: shared background, no split, form in a glass card ─── */
+html body .auth-shell{ max-width:1200px !important; margin:0 auto !important; padding:0 40px; box-sizing:border-box;
+  grid-template-columns:1.1fr .9fr !important; column-gap:56px; align-items:stretch; }
+html body .auth-shell .auth-brand.lp{ padding:110px 0 64px !important; }
+.auth-brand.lp::before{ display:none !important; }
+html body .auth-brand.lp .ab-logo{ left:0 !important; top:30px !important; }
+html body .auth-shell .auth-main{ background:transparent !important; border:0 !important; box-shadow:none !important;
+  -webkit-backdrop-filter:none !important; backdrop-filter:none !important; padding:110px 0 64px !important; }
+.li-signup{ top:30px !important; right:0 !important; padding:9px 18px; border-radius:999px; text-decoration:none !important;
+  background:rgba(255,255,255,.6); border:1px solid rgba(255,255,255,.8); box-shadow:0 6px 18px -10px rgba(49,40,140,.35); }
+.li-signup:hover{ background:#fff; }
+html body .auth-shell .auth-main .card-wrap{ max-width:430px !important; box-sizing:border-box; padding:40px 38px 34px; border-radius:28px;
+  background:rgba(255,255,255,.62); border:1px solid rgba(255,255,255,.85);
+  -webkit-backdrop-filter:blur(22px) saturate(180%); backdrop-filter:blur(22px) saturate(180%);
+  box-shadow:0 30px 70px -28px rgba(49,40,140,.35), 0 3px 8px rgba(49,40,140,.06), inset 0 1px 0 #fff; }
+.auth-main h1{ font-size:40px !important; }
+.auth-alt{ margin-top:18px !important; }
+@media (max-width: 900px){
+  html body .auth-shell{ grid-template-columns:1fr !important; padding:0 16px; column-gap:0; }
+  html body .auth-shell .auth-main{ padding:84px 0 24px !important; }
+  html body .auth-shell .auth-brand.lp{ padding:24px 4px 56px !important; }
+  html body .auth-brand.lp .ab-logo{ position:absolute !important; top:24px !important; left:16px !important; margin:0; }
+  html body .auth-shell .auth-brand.lp{ position:static !important; }
+  .li-signup{ top:20px !important; right:16px !important; }
+  html body .auth-shell .auth-main .card-wrap{ padding:30px 22px 26px; }
+}
+</style>
+<link rel="stylesheet" href="assets/vins-apple.css" data-vins-apple>
+<style data-login-v4>
+/* ─── Login v4: gradient art panel + curved white sign-in panel ─── */
+html body{ background:#efeef7 !important; min-height:100vh; margin:0; overflow-x:hidden; }
+.lx-page{ position:relative; min-height:100vh; display:flex; align-items:center; justify-content:center; padding:48px 24px; box-sizing:border-box; }
+.lx-blob{ position:fixed; z-index:0; right:-18vw; top:-30vh; width:78vw; height:160vh; border-radius:50%; background:#fff; pointer-events:none; }
+.lx-dots{ position:absolute; z-index:0; width:190px; height:190px; opacity:.55; pointer-events:none;
+  background-image:radial-gradient(circle,#7c6cf6 1.3px,transparent 1.8px); background-size:13px 13px;
+  left:calc(50% - min(560px,48vw) - 40px); top:calc(50% + 120px); }
+.lx-card{ position:relative; z-index:1; width:min(1120px,100%); min-height:620px; display:flex; border-radius:6px; overflow:hidden; background:#fff;
+  box-shadow:0 40px 90px -40px rgba(49,40,140,.45), 0 6px 18px rgba(49,40,140,.08); }
+
+/* left art */
+.lx-art{ position:absolute; inset:0; color:#fff; overflow:hidden;
+  background:linear-gradient(180deg,#8b7cf6 0%,#6d6af3 45%,#4f6ef7 100%); }
+.lx-photo{ position:absolute; left:12%; top:0; bottom:0; width:48%; opacity:.14; mix-blend-mode:luminosity;
+  background:url("assets/about-hero-team.webp") 30% center/cover no-repeat;
+  -webkit-mask-image:radial-gradient(60% 60% at 50% 45%,#000 40%,transparent 80%); mask-image:radial-gradient(60% 60% at 50% 45%,#000 40%,transparent 80%); }
+.lx-circuit{ position:absolute; left:0; bottom:0; width:60%; height:46%; opacity:.16; }
+.lx-logo{ position:absolute; top:34px; left:56px; display:flex; align-items:center; gap:10px; color:#fff !important; text-decoration:none; font-weight:700; font-size:18px; z-index:2; }
+.lx-logo img{ width:34px; height:34px; object-fit:contain; background:#fff; border-radius:9px; padding:3px; }
+.lx-copy{ position:absolute; left:56px; top:50%; transform:translateY(-50%); width:min(420px,40%); z-index:2; }
+.lx-eyebrow{ display:inline-block; padding:6px 12px; border-radius:999px; font-size:11.5px; font-weight:700; letter-spacing:.07em; text-transform:uppercase;
+  background:rgba(255,255,255,.16); border:1px solid rgba(255,255,255,.3); color:#fff; }
+html body .lx-copy h2{ margin:18px 0 14px; font-size:clamp(28px,2.7vw,38px); line-height:1.15; font-weight:600; letter-spacing:-.02em; color:#fff !important; }
+html body .lx-copy p{ margin:0; font-size:15px; line-height:1.65; color:rgba(255,255,255,.88) !important; }
+.lx-points{ list-style:none; margin:22px 0 0; padding:0; display:grid; gap:10px; }
+html body .lx-points li{ display:flex; align-items:center; gap:10px; font-size:14px; font-weight:500; color:#fff !important; }
+.lx-points li::before{ content:""; width:18px; height:18px; flex:none; border-radius:50%;
+  background:rgba(255,255,255,.22) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='white' stroke-width='3.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 12 4 4 8-8'/%3E%3C/svg%3E") center/11px no-repeat; }
+
+/* right curved panel */
+.lx-panel{ position:relative; z-index:2; margin-left:auto; width:54%; min-height:620px; box-sizing:border-box; background:#fff;
+  border-top-left-radius:38% 100%; display:flex; align-items:center; justify-content:flex-end; padding:70px 72px 40px 0; }
+.lx-panel::before{ content:""; position:absolute; top:-2px; bottom:0; left:-14px; width:60%; pointer-events:none;
+  border-top-left-radius:62% 100%; border-left:1.5px solid rgba(255,255,255,.55); border-top:1.5px solid rgba(255,255,255,.55); }
+.lx-close{ position:absolute; top:34px; right:34px; width:52px; height:52px; border-radius:50%; display:grid; place-items:center; color:#fff !important;
+  background:linear-gradient(135deg,#7c6cf6,#4f46e5); box-shadow:0 10px 24px -8px rgba(79,70,229,.7); transition:transform .2s, box-shadow .2s; }
+.lx-close:hover{ transform:rotate(90deg); box-shadow:0 14px 28px -8px rgba(79,70,229,.8); }
+.lx-close:focus-visible{ outline:2px solid #a78bfa; outline-offset:3px; }
+
+html body .lx-panel .card-wrap{ width:360px !important; max-width:100% !important; padding:0 !important; margin:0 !important; background:none !important; border:0 !important;
+  box-shadow:none !important; -webkit-backdrop-filter:none !important; backdrop-filter:none !important; transform:none !important; perspective:none !important; position:static !important; }
+html body .lx-panel .glow-border, html body .lx-panel .page-mascot, html body .lx-panel .legacy-creature{ display:none !important; }
+html body .lx-panel form{ background:none !important; border:0 !important; box-shadow:none !important; padding:0 !important; margin:0 !important; width:100% !important;
+  -webkit-backdrop-filter:none !important; backdrop-filter:none !important; position:static !important; }
+html body .lx-panel .auth-head{ display:block !important; margin:0 !important; }
+html body .lx-panel h1{ margin:0 !important; text-align:left !important; font-size:34px !important; line-height:1.25 !important; font-weight:500 !important;
+  letter-spacing:-.01em !important; color:#6d5cf0 !important; text-shadow:none !important; }
+html body .lx-panel h1 span{ color:#4f46e5 !important; font-weight:600 !important; }
+html body .lx-panel form .subtitle{ text-align:left !important; margin:10px 0 30px !important; font-size:14.5px !important; color:#6b6893 !important; text-shadow:none !important; }
+html body .lx-panel label{ position:absolute !important; width:1px !important; height:1px !important; overflow:hidden !important; clip:rect(0 0 0 0) !important; white-space:nowrap !important; margin:0 !important; }
+html body .lx-panel .field{ position:relative !important; margin:0 0 26px !important; }
+.lx-ico{ position:absolute; left:2px; top:50%; transform:translateY(-50%); color:#6d5cf0; display:flex; pointer-events:none; z-index:1; }
+html body .lx-panel input[type="email"], html body .lx-panel input[type="password"], html body .lx-panel input[type="text"]{
+  width:100% !important; box-sizing:border-box !important; height:48px !important; padding:10px 8px 10px 34px !important; font-size:16px !important; color:#1e1b4b !important;
+  background:transparent !important; border:0 !important; border-bottom:1.5px solid #c9c3f6 !important; border-radius:0 !important; box-shadow:none !important; outline:none !important;
+  transition:border-color .2s !important; }
+html body .lx-panel input:focus{ border-bottom-color:#4f46e5 !important; box-shadow:0 1.5px 0 #4f46e5 !important; }
+html body .lx-panel input::placeholder{ color:#9a97b8 !important; }
+html body .lx-panel .password-container input{ padding-right:44px !important; }
+html body .lx-panel .li-eye{ right:0 !important; }
+html body .lx-panel .field-line{ display:none !important; }
+html body .lx-panel button[type="submit"]{ width:100% !important; height:52px !important; margin:10px 0 0 !important; padding:0 !important; border-radius:8px !important; border:0 !important;
+  background:linear-gradient(90deg,#4f46e5,#7c6cf6) !important; color:#fff !important; font-size:16px !important; font-weight:600 !important;
+  box-shadow:0 14px 28px -14px rgba(79,70,229,.8) !important; transition:transform .2s, box-shadow .2s, filter .2s !important; }
+html body .lx-panel button[type="submit"]:hover:not(:disabled){ transform:translateY(-1px); filter:brightness(1.05); box-shadow:0 18px 32px -14px rgba(79,70,229,.9) !important; }
+html body .lx-panel .li-or{ margin:18px 0 14px !important; }
+html body .lx-panel .li-google{ width:100% !important; display:flex !important; align-items:center !important; justify-content:center !important; gap:10px !important; margin:0 !important; border-radius:8px !important; height:50px !important; padding:0 16px !important; background:#fff !important; background-image:none !important; border:1.5px solid #dcd8f2 !important; color:#1e1b4b !important; font-size:15px !important; font-weight:600 !important; box-shadow:0 1px 2px rgba(30,27,75,.06) !important; cursor:pointer; }
+html body .lx-panel .li-google:hover:not(:disabled){ background:#f7f6ff !important; border-color:#c4bdf3 !important; }
+html body .lx-panel .li-google *{ color:#1e1b4b !important; -webkit-text-fill-color:#1e1b4b !important; }
+html body .lx-panel .li-or{ display:flex !important; align-items:center !important; gap:12px !important; color:#8b88b3 !important; font-size:12px !important; }
+html body .lx-panel .li-or::before, html body .lx-panel .li-or::after{ content:''; flex:1; height:1px; background:#e7e5f6; }
+html body .lx-panel .forgot-password-row{ display:flex !important; justify-content:flex-end !important; margin:12px 0 0 !important; }
+html body .lx-panel button.forgot-password-btn{ font-size:13px !important; color:#4f46e5 !important; text-decoration:none !important; background:none !important; border:0 !important; padding:0 !important; box-shadow:none !important; }
+html body .lx-panel button.forgot-password-btn:hover{ text-decoration:underline !important; }
+html body .lx-panel .reset-status{ text-align:left !important; }
+.lx-foot{ display:flex; justify-content:space-between; align-items:center; gap:12px; flex-wrap:wrap; margin-top:30px; font-size:13.5px; color:#6b6893; }
+.lx-foot a{ color:#4f46e5 !important; font-weight:600; text-decoration:none; }
+.lx-foot a:hover{ text-decoration:underline; }
+html body .lx-panel .lx-terms-btn{ background:none !important; border:0 !important; padding:0 !important; margin:0 !important; width:auto !important; height:auto !important; box-shadow:none !important;
+  color:#6d5cf0 !important; font-size:13px !important; font-weight:500 !important; cursor:pointer; }
+html body .lx-panel .lx-terms-btn:hover{ text-decoration:underline; }
+html body .lx-panel .footnote{ justify-content:flex-start !important; margin-top:14px !important; font-size:12px !important; color:#8b88b3 !important; text-shadow:none !important; }
+
+html body dialog.lx-dialog[open]{ position:fixed !important; inset:0 !important; margin:auto !important; height:fit-content; }
+.lx-dialog{ max-width:440px; width:calc(100% - 32px); border:0; border-radius:16px; padding:26px 26px 20px; color:#1e1b4b;
+  box-shadow:0 40px 80px -30px rgba(30,27,75,.5); font-size:14.5px; line-height:1.6; }
+.lx-dialog::backdrop{ background:rgba(30,27,75,.35); -webkit-backdrop-filter:blur(4px); backdrop-filter:blur(4px); }
+.lx-dialog h3{ margin:0 0 10px; font-size:19px; color:#4f46e5; }
+.lx-dialog p{ margin:0 0 10px; color:#4b4880; }
+.lx-dialog a{ color:#4f46e5; font-weight:600; }
+.lx-dialog form{ display:flex; justify-content:flex-end; margin-top:6px; }
+html body .lx-dialog form{ background:none !important; border:0 !important; box-shadow:none !important; padding:0 !important; margin:8px 0 0 !important; width:auto !important; min-height:0 !important; -webkit-backdrop-filter:none !important; backdrop-filter:none !important; display:flex !important; justify-content:flex-end !important; }
+html body .lx-dialog .lx-dialog-close{ width:auto !important; height:auto !important; margin:0 !important; padding:10px 22px !important; border-radius:8px !important; background:#4f46e5 !important; box-shadow:none !important; font-size:14px !important; }
+.lx-dialog-close{ border:0; border-radius:8px; padding:10px 20px; background:#4f46e5; color:#fff; font-weight:600; cursor:pointer; }
+
+@media (max-width: 980px){
+  .lx-page{ padding:0; align-items:stretch; }
+  .lx-blob, .lx-dots{ display:none; }
+  .lx-card{ flex-direction:column; border-radius:0; min-height:100vh; box-shadow:none; }
+  .lx-art{ position:relative; inset:auto; min-height:300px; }
+  .lx-logo{ top:22px; left:22px; }
+  .lx-copy{ position:relative; left:auto; top:auto; transform:none; width:auto; padding:84px 22px 64px; }
+  .lx-points{ display:none; }
+  .lx-photo{ left:30%; width:70%; }
+  .lx-circuit{ width:100%; }
+  .lx-panel{ width:100%; min-height:0; margin:-36px 0 0; border-radius:28px 28px 0 0; justify-content:center; padding:44px 22px 36px; }
+  .lx-panel::before{ display:none; }
+  .lx-close{ top:-24px; right:22px; width:48px; height:48px; }
+  html body .lx-panel .card-wrap{ width:100% !important; max-width:420px !important; }
+  html body .lx-panel h1{ font-size:30px !important; }
+}
+@media (prefers-reduced-motion: reduce){ .lx-close{ transition:none; } }
+</style>
+</head>
+<body>
+
+
+
+
+<div class="lx-page">
+<span class="lx-blob" aria-hidden="true"></span>
+<span class="lx-dots" aria-hidden="true"></span>
+<div class="lx-card">
+  <section class="lx-art" aria-label="About Vins Cloud">
+    <span class="lx-photo" aria-hidden="true"></span>
+    <svg class="lx-circuit" viewBox="0 0 600 300" preserveAspectRatio="none" aria-hidden="true" fill="none" stroke="#fff" stroke-width="1.4">
+      <path d="M40 300V250l30-30V180"/><circle cx="70" cy="174" r="6"/>
+      <path d="M140 300V230l-20-20v-60"/><circle cx="120" cy="144" r="6"/>
+      <path d="M230 300v-90l30-30v-40"/><circle cx="260" cy="134" r="6"/>
+      <path d="M300 300v-60"/><circle cx="300" cy="234" r="6"/>
+      <path d="M360 300v-110l-26-26v-60"/><circle cx="334" cy="98" r="6"/>
+      <path d="M430 300v-70l24-24v-80"/><circle cx="454" cy="120" r="6"/>
+      <path d="M500 300v-130"/><circle cx="500" cy="164" r="6"/>
+      <path d="M560 300v-60l-20-20v-30"/><circle cx="540" cy="184" r="6"/>
+      <path d="M0 270h120M200 262h150"/>
+    </svg>
+    <a class="lx-logo" href="loading.html"><img src="assets/vins-cloud-logo.png" alt="" width="34" height="34"><span>Vins Cloud</span></a>
+    <div class="lx-copy">
+      <span class="lx-eyebrow">Cloud &amp; DevOps practice platform</span>
+      <h2>Real cloud labs.<br>Zero billing risk.</h2>
+      <p>Practise on live AWS, Azure and Google Cloud sandboxes, then prove your skills with certification tests and AI mock interviews.</p>
+      <ul class="lx-points">
+        <li>Live AWS, Azure &amp; GCP sandboxes</li>
+        <li>Certification practice tests</li>
+        <li>AI mock interviews</li>
+      </ul>
+    </div>
+  </section>
+  <main class="lx-panel">
+    <a class="lx-close" href="loading.html" aria-label="Back to home" title="Back to home"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M6 6l12 12M18 6 6 18"/></svg></a>
+<div class="card-wrap" id="cardWrap">
+<div class="glow-border"></div>
+<form id="login-form" autocomplete="off">
+  <div class="auth-head">
+    <h1>Hello there!<br><span>Welcome back</span></h1>
+  </div>
+  <button class="page-mascot" id="daily-mascot" type="button" aria-label="Boop today's mascot">
+    <span class="mascot-squash" aria-hidden="true">
+      <span class="mascot-layer mascot-directions"></span>
+      <span class="mascot-layer mascot-reactions"></span>
+    </span>
+  </button>
+
+  <div class="svgContainer legacy-creature" id="svgContainer" aria-hidden="true">
+    <svg class="mySVG" xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" viewBox="0 0 200 200">
+      <defs>
+        <circle id="armMaskPath" cx="100" cy="100" r="100"/>
+      </defs>
+      <clipPath id="armMask">
+        <use xlink:href="#armMaskPath" overflow="visible"/>
+      </clipPath>
+      <circle cx="100" cy="100" r="100" fill="var(--sky)"/>
+      <g class="body">
+        <path stroke="#3730a3" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" fill="#FFFFFF" d="M200,158.5c0-20.2-14.8-36.5-35-36.5h-14.9V72.8c0-27.4-21.7-50.4-49.1-50.8c-28-0.5-50.9,22.1-50.9,50v50 H35.8C16,122,0,138,0,157.8L0,213h200L200,158.5z"/>
+        <path fill="#26215b" d="M100,156.4c-22.9,0-43,11.1-54.1,27.7c15.6,10,34.2,15.9,54.1,15.9s38.5-5.8,54.1-15.9 C143,167.5,122.9,156.4,100,156.4z"/>
+      </g>
+      <g id="headSway">
+      <g id="head">
+      <g class="earL">
+        <g fill="#26215b" stroke="#3730a3" stroke-width="2.5">
+          <circle cx="47" cy="83" r="11.5"/>
+          <path d="M46.3 78.9c-2.3 0-4.1 1.9-4.1 4.1 0 2.3 1.9 4.1 4.1 4.1" stroke-linecap="round" stroke-linejoin="round"/>
+        </g>
+        <g>
+          <rect x="51" y="64" fill="#FFFFFF" width="15" height="35"/>
+          <path d="M53.4 62.8C48.5 67.4 45 72.2 42.8 77c3.4-.1 6.8-.1 10.1.1-4 3.7-6.8 7.6-8.2 11.6 2.1 0 4.2 0 6.3.2-2.6 4.1-3.8 8.3-3.7 12.5 1.2-.7 3.4-1.4 5.2-1.9" fill="#fff" stroke="#3730a3" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
+        </g>
+      </g>
+      <g class="earR">
+        <g>
+          <circle fill="#26215b" stroke="#3730a3" stroke-width="2.5" cx="153" cy="83" r="11.5"/>
+          <path fill="#26215b" stroke="#3730a3" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" d="M153.7,78.9 c2.3,0,4.1,1.9,4.1,4.1c0,2.3-1.9,4.1-4.1,4.1"/>
+        </g>
+        <g>
+          <rect x="134" y="64" fill="#FFFFFF" width="15" height="35"/>
+          <path fill="#FFFFFF" stroke="#3730a3" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" d="M146.6,62.8 c4.9,4.6,8.4,9.4,10.6,14.2c-3.4-0.1-6.8-0.1-10.1,0.1c4,3.7,6.8,7.6,8.2,11.6c-2.1,0-4.2,0-6.3,0.2c2.6,4.1,3.8,8.3,3.7,12.5 c-1.2-0.7-3.4-1.4-5.2-1.9"/>
+        </g>
+      </g>
+      <path class="chin" d="M84.1 121.6c2.7 2.9 6.1 5.4 9.8 7.5l.9-4.5c2.9 2.5 6.3 4.8 10.2 6.5 0-1.9-.1-3.9-.2-5.8 3 1.2 6.2 2 9.7 2.5-.3-2.1-.7-4.1-1.2-6.1" fill="none" stroke="#302a75" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
+      <path class="face" fill="#26215b" d="M134.5,46v35.5c0,21.815-15.446,39.5-34.5,39.5s-34.5-17.685-34.5-39.5V46"/>
+      <path class="hair" fill="#FFFFFF" stroke="#3730a3" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" d="M81.457,27.929 c1.755-4.084,5.51-8.262,11.253-11.77c0.979,2.565,1.883,5.14,2.712,7.723c3.162-4.265,8.626-8.27,16.272-11.235 c-0.737,3.293-1.588,6.573-2.554,9.837c4.857-2.116,11.049-3.64,18.428-4.156c-2.403,3.23-5.021,6.391-7.852,9.474"/>
+      <g class="eyebrow">
+        <path fill="#FFFFFF" d="M138.142,55.064c-4.93,1.259-9.874,2.118-14.787,2.599c-0.336,3.341-0.776,6.689-1.322,10.037 c-4.569-1.465-8.909-3.222-12.996-5.226c-0.98,3.075-2.07,6.137-3.267,9.179c-5.514-3.067-10.559-6.545-15.097-10.329 c-1.806,2.889-3.745,5.73-5.816,8.515c-7.916-4.124-15.053-9.114-21.296-14.738l1.107-11.768h73.475V55.064z"/>
+        <path fill="#FFFFFF" stroke="#cccc" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" d="M63.56,55.102 c6.243,5.624,13.38,10.614,21.296,14.738c2.071-2.785,4.01-5.626,5.816-8.515c4.537,3.785,9.583,7.263,15.097,10.329 c1.197-3.043,2.287-6.104,3.267-9.179c4.087,2.004,8.427,3.761,12.996,5.226c0.545-3.348,0.986-6.696,1.322-10.037 c4.913-0.481,9.857-1.34,14.787-2.599"/>
+      </g>
+      <g class="eyeL" id="eyeL">
+        <circle cx="85.5" cy="78.5" r="3.5" fill="#3730a3"/>
+        <circle cx="84" cy="76" r="1" fill="#fff"/>
+      </g>
+      <g class="eyeR" id="eyeR">
+        <circle cx="114.5" cy="78.5" r="3.5" fill="#3730a3"/>
+        <circle cx="113" cy="76" r="1" fill="#fff"/>
+      </g>
+      <g class="mouth">
+        <path id="mouthSmallBG" fill="#4f46e5" d="M100.2,101c-0.4,0-1.4,0-1.8,0c-2.7-0.3-5.3-1.1-8-2.5c-0.7-0.3-0.9-1.2-0.6-1.8 c0.2-0.5,0.7-0.7,1.2-0.7c0.2,0,0.5,0.1,0.6,0.2c3,1.5,5.8,2.3,8.6,2.3s5.7-0.7,8.6-2.3c0.2-0.1,0.4-0.2,0.6-0.2 c0.5,0,1,0.3,1.2,0.7c0.4,0.7,0.1,1.5-0.6,1.9c-2.6,1.4-5.3,2.2-7.9,2.5C101.7,101,100.5,101,100.2,101z"/>
+        <path id="mouthMediumBG" fill="#4f46e5" d="M95,104.2c-4.5,0-8.2-3.7-8.2-8.2v-2c0-1.2,1-2.2,2.2-2.2h22c1.2,0,2.2,1,2.2,2.2v2 c0,4.5-3.7,8.2-8.2,8.2H95z"/>
+        <path id="mouthLargeBG" d="M100 110.2c-9 0-16.2-7.3-16.2-16.2 0-2.3 1.9-4.2 4.2-4.2h24c2.3 0 4.2 1.9 4.2 4.2 0 9-7.2 16.2-16.2 16.2z" fill="#4f46e5" stroke="#3730a3" stroke-linejoin="round" stroke-width="2.5"/>
+        <path id="mouthOutline" fill="none" stroke="#3730a3" stroke-width="2.5" stroke-linejoin="round" d="M100.2,101c-0.4,0-1.4,0-1.8,0c-2.7-0.3-5.3-1.1-8-2.5c-0.7-0.3-0.9-1.2-0.6-1.8 c0.2-0.5,0.7-0.7,1.2-0.7c0.2,0,0.5,0.1,0.6,0.2c3,1.5,5.8,2.3,8.6,2.3s5.7-0.7,8.6-2.3c0.2-0.1,0.4-0.2,0.6-0.2 c0.5,0,1,0.3,1.2,0.7c0.4,0.7,0.1,1.5-0.6,1.9c-2.6,1.4-5.3,2.2-7.9,2.5C101.7,101,100.5,101,100.2,101z"/>
+      </g>
+      <path class="nose" d="M97.7 79.9h4.7c1.9 0 3 2.2 1.9 3.7l-2.3 3.3c-.9 1.3-2.9 1.3-3.8 0l-2.3-3.3c-1.3-1.6-.2-3.7 1.8-3.7z" fill="#3730a3"/>
+      </g>
+      </g>
+      <g class="arms" id="arms" clip-path="url(#armMask)">
+        <g class="armL" id="armL">
+          <path fill="#FFFFFF" stroke="#3730a3" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"
+                d="M36,240 C31,195 38,155 57,120 L83,86 L92,93 L82,140 C73,168 71,204 76,238 Z"/>
+          <g class="paw" transform="translate(80,82) scale(1.22)">
+            <path fill="#FFFFFF" stroke="#3730a3" stroke-width="2.5" stroke-linejoin="round"
+                  d="M-0.3,-24C-1,-23.9-2,-23.7-2.7,-23.2C-3.4,-22.7-4.2,-21.8-4.7,-21C-5.2,-20.2-5.5,-19.4-5.8,-18.4 C-6,-17.3-5.9,-15.2-6,-14.5C-6,-13.8-6,-14.2-6.3,-14.1C-6.5,-14-7.1,-13.5-7.6,-13.9C-8.1,-14.2-8.5,-15.5-9.1,-16.1 C-9.7,-16.7-10.7,-17.3-11.3,-17.7C-11.9,-18-12.2,-18-12.7,-18C-13.2,-18-13.9,-18-14.5,-17.8C-15.1,-17.5-15.8,-17.2-16.4,-16.7 C-16.9,-16.1-17.5,-15.4-17.9,-14.7C-18.3,-13.9-18.6,-13.2-18.8,-12.4C-19,-11.5-19,-10.3-19,-9.4C-19,-8.4-18.8,-7.7-18.6,-6.9 C-18.3,-6.1-17.4,-5.4-17.4,-4.3C-17.3,-3.2-17.9,-1.6-18,-0.5C-18.1,0.7-18,1.6-17.7,2.8C-17.4,3.9-16.8,5.3-16.4,6.3 C-15.9,7.3-15.5,7.8-14.8,8.6C-14,9.4-13,10.5-11.8,11.4C-10.6,12.2-9.2,13-7.8,13.6C-6.3,14.1-4.8,14.5-3.4,14.8 C-2,15-0.9,15.1,0.7,15C2.2,14.9,4.2,14.6,5.7,14.3C7.1,13.9,8.2,13.5,9.4,12.8C10.6,12.2,12,11.2,13.1,10.4 C14.1,9.5,15,8.4,15.6,7.5C16.2,6.6,16.5,6.1,16.9,5.2C17.3,4.3,17.6,3.3,17.8,2.3C18,1.2,18,-0.1,18,-1.2 C17.9,-2.3,17.2,-3.3,17.4,-4.3C17.5,-5.3,18.4,-6.2,18.7,-7.3C18.9,-8.3,19,-9.7,19,-10.7C19,-11.6,18.8,-12.4,18.6,-13.1 C18.3,-13.8,18.1,-14.4,17.7,-15C17.3,-15.6,16.9,-16.2,16.4,-16.7C15.8,-17.1,15,-17.6,14.4,-17.8C13.7,-18,13.3,-18,12.7,-18 C12.1,-18,11.6,-17.9,11,-17.6C10.4,-17.2,9.7,-16.7,9.1,-16.1C8.5,-15.5,8.1,-14.2,7.6,-13.9C7.1,-13.5,6.5,-14,6.3,-14.1 C6,-14.2,6,-13.8,5.9,-14.5C5.9,-15.2,6,-17.3,5.8,-18.4C5.5,-19.4,5.2,-20.2,4.7,-21C4.2,-21.8,3.1,-22.8,2.5,-23.2 C2,-23.7,1.8,-23.7,1.3,-23.8C0.9,-23.9,0.4,-24.1,-0.3,-24Z"/>
+            <path fill="none" stroke="#3730a3" stroke-width="1.3" stroke-linecap="round" d="M-6.5,-13 C-6,-10,-5,-7,-3.5,-5"/>
+            <path fill="none" stroke="#3730a3" stroke-width="1.3" stroke-linecap="round" d="M6.5,-13 C6,-10,5,-7,3.5,-5"/>
+          </g>
+        </g>
+        <g class="armR" id="armR">
+          <path fill="#FFFFFF" stroke="#3730a3" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"
+                d="M164,240 C169,195 162,155 143,120 L117,86 L108,93 L118,140 C127,168 129,204 124,238 Z"/>
+          <g class="paw" transform="translate(120,82) scale(1.22)">
+            <path fill="#FFFFFF" stroke="#3730a3" stroke-width="2.5" stroke-linejoin="round"
+                  d="M-0.3,-24C-1,-23.9-2,-23.7-2.7,-23.2C-3.4,-22.7-4.2,-21.8-4.7,-21C-5.2,-20.2-5.5,-19.4-5.8,-18.4 C-6,-17.3-5.9,-15.2-6,-14.5C-6,-13.8-6,-14.2-6.3,-14.1C-6.5,-14-7.1,-13.5-7.6,-13.9C-8.1,-14.2-8.5,-15.5-9.1,-16.1 C-9.7,-16.7-10.7,-17.3-11.3,-17.7C-11.9,-18-12.2,-18-12.7,-18C-13.2,-18-13.9,-18-14.5,-17.8C-15.1,-17.5-15.8,-17.2-16.4,-16.7 C-16.9,-16.1-17.5,-15.4-17.9,-14.7C-18.3,-13.9-18.6,-13.2-18.8,-12.4C-19,-11.5-19,-10.3-19,-9.4C-19,-8.4-18.8,-7.7-18.6,-6.9 C-18.3,-6.1-17.4,-5.4-17.4,-4.3C-17.3,-3.2-17.9,-1.6-18,-0.5C-18.1,0.7-18,1.6-17.7,2.8C-17.4,3.9-16.8,5.3-16.4,6.3 C-15.9,7.3-15.5,7.8-14.8,8.6C-14,9.4-13,10.5-11.8,11.4C-10.6,12.2-9.2,13-7.8,13.6C-6.3,14.1-4.8,14.5-3.4,14.8 C-2,15-0.9,15.1,0.7,15C2.2,14.9,4.2,14.6,5.7,14.3C7.1,13.9,8.2,13.5,9.4,12.8C10.6,12.2,12,11.2,13.1,10.4 C14.1,9.5,15,8.4,15.6,7.5C16.2,6.6,16.5,6.1,16.9,5.2C17.3,4.3,17.6,3.3,17.8,2.3C18,1.2,18,-0.1,18,-1.2 C17.9,-2.3,17.2,-3.3,17.4,-4.3C17.5,-5.3,18.4,-6.2,18.7,-7.3C18.9,-8.3,19,-9.7,19,-10.7C19,-11.6,18.8,-12.4,18.6,-13.1 C18.3,-13.8,18.1,-14.4,17.7,-15C17.3,-15.6,16.9,-16.2,16.4,-16.7C15.8,-17.1,15,-17.6,14.4,-17.8C13.7,-18,13.3,-18,12.7,-18 C12.1,-18,11.6,-17.9,11,-17.6C10.4,-17.2,9.7,-16.7,9.1,-16.1C8.5,-15.5,8.1,-14.2,7.6,-13.9C7.1,-13.5,6.5,-14,6.3,-14.1 C6,-14.2,6,-13.8,5.9,-14.5C5.9,-15.2,6,-17.3,5.8,-18.4C5.5,-19.4,5.2,-20.2,4.7,-21C4.2,-21.8,3.1,-22.8,2.5,-23.2 C2,-23.7,1.8,-23.7,1.3,-23.8C0.9,-23.9,0.4,-24.1,-0.3,-24Z"/>
+            <path fill="none" stroke="#3730a3" stroke-width="1.3" stroke-linecap="round" d="M-6.5,-13 C-6,-10,-5,-7,-3.5,-5"/>
+            <path fill="none" stroke="#3730a3" stroke-width="1.3" stroke-linecap="round" d="M6.5,-13 C6,-10,5,-7,3.5,-5"/>
+          </g>
+        </g>
+      </g>
+    </svg>
+  </div>
+
+  <p class="subtitle">Sign in to continue to Vins Cloud</p>
+
+  <div class="field">
+    <label for="email">Email</label>
+    <span class="lx-ico" aria-hidden="true"><svg viewBox="0 0 24 24" width="18" height="18" fill="currentColor"><circle cx="12" cy="7.5" r="4"/><path d="M4 20.5c0-4.3 3.6-7 8-7s8 2.7 8 7z"/></svg></span>
+    <input type="email" id="email" name="email" autocomplete="username" placeholder="Email address" required>
+    <span class="field-line" id="emailLine"></span>
+  </div>
+
+  <div class="field password-container">
+    <label for="password">Password</label>
+    <span class="lx-ico" aria-hidden="true"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="10.5" width="16" height="10.5" rx="2.2"/><path d="M8 10.5V7.5a4 4 0 0 1 8 0v3"/></svg></span>
+    <input type="password" id="password" name="password" autocomplete="current-password" placeholder="Password" required>
+    <button type="button" class="li-eye" id="li-eye" aria-label="Show password" aria-pressed="false"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg></button>
+    <span class="field-line" id="passLine"></span>
+  </div>
+
+
+  <button type="submit">
+    <span class="btn-label">
+      <span class="spinner" id="spinner"></span>
+      <span id="btnText">Sign in</span>
+    </span>
+  </button>
+  <div class="li-or"><span>or</span></div>
+  <button type="button" class="li-google" id="google-login"><svg viewBox="0 0 48 48" width="20" height="20" aria-hidden="true"><path fill="#EA4335" d="M24 9.5c3.54 0 6.71 1.22 9.21 3.6l6.85-6.85C35.9 2.38 30.47 0 24 0 14.62 0 6.51 5.38 2.56 13.22l7.98 6.19C12.43 13.72 17.74 9.5 24 9.5z"/><path fill="#4285F4" d="M46.98 24.55c0-1.57-.15-3.09-.38-4.55H24v9.02h12.94c-.58 2.96-2.26 5.48-4.78 7.18l7.73 6c4.51-4.18 7.09-10.36 7.09-17.65z"/><path fill="#FBBC05" d="M10.53 28.59c-.48-1.45-.76-2.99-.76-4.59s.27-3.14.76-4.59l-7.98-6.19C.92 16.46 0 20.12 0 24c0 3.88.92 7.54 2.56 10.78l7.97-6.19z"/><path fill="#34A853" d="M24 48c6.48 0 11.93-2.13 15.89-5.81l-7.73-6c-2.15 1.45-4.92 2.3-8.16 2.3-6.26 0-11.57-4.22-13.47-9.91l-7.98 6.19C6.51 42.62 14.62 48 24 48z"/></svg><span class="li-google-text">Continue with Google</span></button>
+  <div class="forgot-password-row">
+    <button class="forgot-password-btn" id="forgot-password" type="button">Forgot password?</button>
+  </div>
+  <p class="reset-status" id="reset-status" role="status" aria-live="polite"></p>
+
+  <div class="lx-foot"><span>Don't have an account? <a href="pricing.html">Register</a></span><button type="button" class="lx-terms-btn" id="lx-terms-btn">Terms &amp; Conditions</button></div>
+  <p class="footnote"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="11" width="16" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg> Protected by Vins Cloud secure sign-in</p>
+</form>
+</div>
+  </main>
+</div>
+</div>
+<dialog class="lx-dialog" id="lx-terms">
+  <h3>Terms &amp; Conditions</h3>
+  <p>By using Vins Cloud you agree to use the service responsibly and in line with applicable laws.</p>
+  <p><b>Sandbox usage: 4 hours only.</b> Each cloud sandbox session (AWS, Azure or Google Cloud) is limited to a maximum of 4 hours. When the 4 hours end, the session stops automatically and the resources created in it are removed.</p>
+  <p>Questions? <a href="mailto:info@havins.in">info@havins.in</a></p>
+  <form method="dialog"><button class="lx-dialog-close">Close</button></form>
+</dialog>
+<script>
+(function(){
+  var b=document.getElementById('lx-terms-btn'), d=document.getElementById('lx-terms');
+  if(b&&d&&d.showModal) b.addEventListener('click',function(){ d.showModal(); });
+  if(d) d.addEventListener('click',function(e){ if(e.target===d) d.close(); });
+})();
+</script>
+
+<script src="page-mascot.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/MotionPathPlugin.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/CustomEase.min.js"></script>
+<script>
+  if (window.gsap) {
+    gsap.registerPlugin(MotionPathPlugin, CustomEase);
+
+    // A hand-tuned ease: quick, slightly overshooting lift-off that settles
+    // with a soft, weighted landing — built specifically for the arm swing
+    // rather than reused from a stock preset.
+    CustomEase.create('handSwing', '0.34,0.02 0.22,1.28 0.36,1');
+    CustomEase.create('handDrop', '0.5,0 0.7,0.15 0.3,1');
+  }
+</script>
+<script>
+  // ── Particle field background ──
+  (function initParticles(){
+    const canvas = document.getElementById('particles');
+    if (!canvas) return; // canvas removed — no particles
+    const ctx = canvas.getContext('2d', { alpha: true, desynchronized: true });
+    let w, h, particles, dpr;
+
+    // Honour reduced-motion: draw one static frame and stop.
+    const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+    // Scale particle count to the screen so small / low-power devices
+    // aren't asked to run the same load as a big desktop.
+    const area = window.innerWidth * window.innerHeight;
+    const COUNT = Math.max(20, Math.min(46, Math.round(area / 40000)));
+    const LINK_DIST = 96;
+    const LINK_DIST_SQ = LINK_DIST * LINK_DIST; // compare squared distances, no sqrt
+
+    function resize(){
+      dpr = Math.min(window.devicePixelRatio || 1, 2); // cap DPR at 2 — retina-crisp without wasting fill
+      w = window.innerWidth;
+      h = window.innerHeight;
+      canvas.width  = Math.floor(w * dpr);
+      canvas.height = Math.floor(h * dpr);
+      canvas.style.width  = w + 'px';
+      canvas.style.height = h + 'px';
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0); // draw in CSS pixels, render at device resolution
+    }
+    function makeParticles(){
+      particles = Array.from({ length: COUNT }, () => ({
+        x: Math.random() * w,
+        y: Math.random() * h,
+        r: Math.random() * 1.6 + 0.4,
+        vx: (Math.random() - 0.5) * 0.25,
+        vy: (Math.random() - 0.5) * 0.25,
+        a: Math.random() * 0.5 + 0.15
+      }));
+    }
+    resize(); makeParticles();
+
+    // Debounce resize so a drag-resize doesn't rebuild the field every frame.
+    let resizeTimer;
+    window.addEventListener('resize', () => {
+      clearTimeout(resizeTimer);
+      resizeTimer = setTimeout(() => { resize(); makeParticles(); if (reduceMotion) drawStatic(); }, 150);
+    });
+
+    // Pause the whole loop when the tab isn't visible — saves battery,
+    // and prevents a huge stutter-burst of queued frames on return.
+    let running = true;
+    document.addEventListener('visibilitychange', () => {
+      running = !document.hidden;
+      if (running && !reduceMotion) requestAnimationFrame(tick);
+    });
+
+    // Cap the simulation to ~40fps. The motion is slow drifting dust, so
+    // fewer, evenly-spaced frames look identical but free up the main
+    // thread for the GSAP creature — which is what the eye actually tracks.
+    const FRAME_MS = 1000 / 40;
+    let lastTime = 0;
+
+    function render(){
+      ctx.clearRect(0, 0, w, h);
+      for (const p of particles){
+        ctx.beginPath();
+        ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2);
+        ctx.fillStyle = `rgba(169,221,243,${p.a})`;
+        ctx.fill();
+      }
+      // faint connecting lines for nearby particles — compared with
+      // squared distance so we never call Math.sqrt in the hot loop.
+      ctx.lineWidth = 1;
+      for (let i = 0; i < particles.length; i++){
+        const a = particles[i];
+        for (let j = i + 1; j < particles.length; j++){
+          const b = particles[j];
+          const dx = a.x - b.x, dy = a.y - b.y;
+          const distSq = dx * dx + dy * dy;
+          if (distSq < LINK_DIST_SQ){
+            const t = 1 - distSq / LINK_DIST_SQ; // cheap falloff, avoids sqrt
+            ctx.beginPath();
+            ctx.moveTo(a.x, a.y);
+            ctx.lineTo(b.x, b.y);
+            ctx.strokeStyle = `rgba(94,200,216,${0.12 * t})`;
+            ctx.stroke();
+          }
+        }
+      }
+    }
+
+    function step(){
+      for (const p of particles){
+        p.x += p.vx; p.y += p.vy;
+        if (p.x < 0) p.x = w; else if (p.x > w) p.x = 0;
+        if (p.y < 0) p.y = h; else if (p.y > h) p.y = 0;
+      }
+    }
+
+    function drawStatic(){ render(); }
+
+    function tick(now){
+      if (!running) return;
+      requestAnimationFrame(tick);
+      if (now - lastTime < FRAME_MS) return; // throttle to target fps
+      lastTime = now;
+      step();
+      render();
+    }
+
+    if (reduceMotion){
+      drawStatic(); // one calm frame, no animation loop at all
+    } else {
+      requestAnimationFrame(tick);
+    }
+  })();
+
+  // Ambient blob drift & animated button gradient removed as continuous
+  // loops — they kept the compositor (and the card's backdrop-blur behind
+  // them) repainting nonstop. The blobs stay as static soft glows for depth.
+
+  // ── Entrance animation (guarded) ──
+  // Only hide-then-reveal if GSAP is actually available. If the GSAP CDN is
+  // blocked or slow, we skip the animation entirely so the form is never
+  // left stuck invisible — it just appears immediately.
+  if (window.gsap) {
+    gsap.set('form', { opacity: 0, y: 24, scale: 0.97 });
+    gsap.set('.svgContainer', { opacity: 0, y: -12 });
+    gsap.set('.subtitle, .field, button, .footnote', { opacity: 0, y: 14 });
+
+    const tl = gsap.timeline({ defaults: { ease: 'power3.out' } });
+    tl.to('form', { opacity: 1, y: 0, scale: 1, duration: 0.6 })
+      .to('.svgContainer', { opacity: 1, y: 0, duration: 0.5 }, '-=0.35')
+      .to('.subtitle', { opacity: 1, y: 0, duration: 0.4 }, '-=0.2')
+      .to('.field', { opacity: 1, y: 0, duration: 0.4, stagger: 0.1 }, '-=0.2')
+      .to('button', { opacity: 1, y: 0, duration: 0.4 }, '-=0.15')
+      .to('.footnote', { opacity: 1, y: 0, duration: 0.4 }, '-=0.2');
+  }
+
+  // (animated button gradient loop removed — see note above)
+
+  // ── 3D tilt parallax on the card, following the cursor ──
+  // 3D card tilt removed: tilting a backdrop-blurred card forces the browser
+  // to re-rasterize the blur on every frame, which is the main source of lag.
+  // The card now stays crisp and still — the creature carries the motion.
+  const cardWrap = document.getElementById('cardWrap');
+  const prefersReduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const finePointer = window.matchMedia('(hover: hover) and (pointer: fine)').matches;
+
+  // ── Magnetic button ──
+  // Magnetic button removed too — same repaint problem. A pure-CSS hover
+  // lift (below, in the stylesheet) gives the same premium feel for free.
+</script>
+
+<script type="module">
+  // ─── Real Firebase Authentication (no manual localStorage) ───
+  import { initializeApp } from "https://www.gstatic.com/firebasejs/12.15.0/firebase-app.js";
+  import {
+    getAuth, setPersistence, browserLocalPersistence,
+    signInWithEmailAndPassword, sendPasswordResetEmail,
+    GoogleAuthProvider, signInWithPopup, getAdditionalUserInfo, signOut
+  } from "https://www.gstatic.com/firebasejs/12.15.0/firebase-auth.js";
+  import {
+    getFirestore, doc, setDoc, runTransaction, serverTimestamp, Timestamp
+  } from "https://www.gstatic.com/firebasejs/12.15.0/firebase-firestore.js";
+
+  const firebaseConfig = {
+    apiKey: "AIzaSyCnuw9gryQYmk3SXVyJyw9piH5VpuapDj4",
+    authDomain: "veera730pmoffline.firebaseapp.com",
+    projectId: "veera730pmoffline",
+    storageBucket: "veera730pmoffline.firebasestorage.app",
+    messagingSenderId: "302438121216",
+    appId: "1:302438121216:web:bb010db38d4225d656bde5",
+    measurementId: "G-624V2DN4F8"
+  };
+
+  const app = initializeApp(firebaseConfig);
+  const auth = getAuth(app);
+  const db = getFirestore(app);
+
+  const emailInput = document.getElementById('email');
+  const passwordInput = document.getElementById('password');
+  const loginForm = document.getElementById('login-form');
+  const loginBtn = loginForm.querySelector('button[type="submit"]');
+  const btnText = document.getElementById('btnText');
+  const spinner = document.getElementById('spinner');
+  const emailLine = document.getElementById('emailLine');
+  const passLine = document.getElementById('passLine');
+  const forgotPasswordBtn = document.getElementById('forgot-password');
+  const resetStatus = document.getElementById('reset-status');
+
+  function setResetStatus(message, state) {
+    resetStatus.textContent = message;
+    if (state) resetStatus.dataset.state = state;
+    else delete resetStatus.dataset.state;
+  }
+
+  forgotPasswordBtn.addEventListener('click', async () => {
+    const email = emailInput.value.trim();
+    setResetStatus('', '');
+    if (!email) {
+      setResetStatus('Enter your email address first.', 'error');
+      emailInput.focus();
+      return;
+    }
+    if (!emailInput.checkValidity()) {
+      setResetStatus('Enter a valid email address.', 'error');
+      emailInput.focus();
+      return;
+    }
+
+    forgotPasswordBtn.disabled = true;
+    forgotPasswordBtn.setAttribute('aria-busy', 'true');
+    forgotPasswordBtn.textContent = 'Sending…';
+    try {
+      await withTimeout(sendPasswordResetEmail(auth, email), 15000, TIMEOUT_ERR);
+      setResetStatus('If an account exists for this email, a reset link has been sent. Check your inbox and spam folder.', 'success');
+    } catch (err) {
+      const code = err && err.code;
+      if (code === 'auth/user-not-found') {
+        setResetStatus('If an account exists for this email, a reset link has been sent. Check your inbox and spam folder.', 'success');
+      } else if (code === 'auth/invalid-email') {
+        setResetStatus('Enter a valid email address.', 'error');
+        emailInput.focus();
+      } else if (code === 'auth/too-many-requests') {
+        setResetStatus('Too many reset attempts. Please wait and try again.', 'error');
+      } else if (code === 'auth/network-request-failed' || code === 'app/timeout') {
+        setResetStatus('Could not connect. Check your internet connection and try again.', 'error');
+      } else {
+        console.warn('Password reset failed:', code || 'unknown');
+        setResetStatus('Could not send the reset email. Please try again later.', 'error');
+      }
+    } finally {
+      forgotPasswordBtn.disabled = false;
+      forgotPasswordBtn.removeAttribute('aria-busy');
+      forgotPasswordBtn.textContent = 'Forgot password?';
+    }
+  });
+
+  emailInput.addEventListener('input', () => {
+    if (resetStatus.textContent) setResetStatus('', '');
+  });
+
+  // --- creature animation wiring (GSAP) ---
+  const eyeL = document.getElementById('eyeL');
+  const eyeR = document.getElementById('eyeR');
+  const armL = document.getElementById('armL');
+  const armR = document.getElementById('armR');
+  const mouthSmall = document.getElementById('mouthSmallBG');
+  const mouthMedium = document.getElementById('mouthMediumBG');
+  const mouthLarge = document.getElementById('mouthLargeBG');
+  const head = document.getElementById('head');
+  const headSway = document.getElementById('headSway');
+
+  const eyeQuickL = gsap.quickTo(eyeL, 'x', { duration: 0.25, ease: 'power2.out' });
+  const eyeQuickR = gsap.quickTo(eyeR, 'x', { duration: 0.25, ease: 'power2.out' });
+
+  // Head rotation removed: the head no longer sways idly or tilts toward
+  // the cursor/typing. Only the eyes track the cursor now. The transform
+  // origin is still set so the scripted reaction beats (bashful tuck on
+  // cover, success nod) pivot correctly if used.
+  gsap.set(head, { transformOrigin: '100px 90px' });
+  gsap.set(headSway, { transformOrigin: '100px 100px' });
+
+  // No-op stubs so the eye-follow handlers that used to also move the head
+  // keep working without touching head rotation.
+  const headTiltX = () => {};
+  const headTiltY = () => {};
+
+  // Focus glow lines under inputs
+  gsap.set([emailLine, passLine], { scaleX: 0 });
+  const showLine = (line) => gsap.to(line, { scaleX: 1, duration: 0.3, ease: 'power2.out' });
+  const hideLine = (line) => gsap.to(line, { scaleX: 0, duration: 0.25, ease: 'power2.in' });
+
+  emailInput.addEventListener('focus', () => { emailFocused = true; showLine(emailLine); });
+  emailInput.addEventListener('blur', () => {
+    emailFocused = false;
+    hideLine(emailLine);
+  });
+  passwordInput.addEventListener('focus', () => showLine(passLine));
+  passwordInput.addEventListener('blur', () => hideLine(passLine));
+
+  // Idle cursor-follow for the eyes (paused while typing the email or
+  // while the password field is focused, so it never fights those states)
+  let emailFocused = false;
+  // Cache the SVG rect (refreshed on scroll/resize) instead of forcing a
+  // layout read on every mousemove, and coalesce updates to one per frame.
+  let svgRect = eyeL.closest('svg').getBoundingClientRect();
+  const refreshSvgRect = () => { svgRect = eyeL.closest('svg').getBoundingClientRect(); };
+  window.addEventListener('resize', refreshSvgRect, { passive: true });
+  window.addEventListener('scroll', refreshSvgRect, { passive: true });
+
+  let lastMx = 0, lastMy = 0, eyeQueued = false;
+  function applyEyes(){
+    eyeQueued = false;
+    if (emailFocused || document.activeElement === passwordInput) return;
+    const cx = svgRect.left + svgRect.width / 2;
+    const cy = svgRect.top + svgRect.height / 2;
+    const tx = Math.max(-1, Math.min(1, (lastMx - cx) / 260));
+    const ty = Math.max(-1, Math.min(1, (lastMy - cy) / 260));
+    eyeQuickL(tx * 5);
+    eyeQuickR(tx * 5);
+    // Head follows more subtly and with more rounding — slower, heavier
+    // secondary motion behind the quick eye dart (overlapping action).
+    headTiltX(tx * 6);
+    headTiltY(ty * 3);
+  }
+  document.addEventListener('mousemove', (e) => {
+    if (emailFocused || document.activeElement === passwordInput) return;
+    lastMx = e.clientX; lastMy = e.clientY;
+    if (!eyeQueued){ eyeQueued = true; requestAnimationFrame(applyEyes); }
+  }, { passive: true });
+
+  // Eyes glance across as you type the email, head tilts curiously along with it
+  emailInput.addEventListener('input', () => {
+    const t = Math.max(-1, Math.min(1, (emailInput.value.length / 24) * 2 - 1));
+    const dx = t * 6;
+    eyeQuickL(dx);
+    eyeQuickR(dx);
+    headTiltX(dx * 0.8);
+  });
+
+  let currentMouth = mouthSmall;
+  function crossfadeMouth(next) {
+    if (next === currentMouth) return;
+    gsap.to(currentMouth, { opacity: 0, duration: 0.2, ease: 'power1.out' });
+    gsap.to(next, { opacity: 1, duration: 0.25, ease: 'power1.out' });
+    currentMouth = next;
+  }
+  function updateMouth() {
+    const len = passwordInput.value.length;
+    if (len === 0) crossfadeMouth(mouthSmall);
+    else if (len < 6) crossfadeMouth(mouthMedium);
+    else crossfadeMouth(mouthLarge);
+  }
+  gsap.set(mouthSmall, { opacity: 1 });
+
+  gsap.set(armL, { y: 95, rotation: -6, transformOrigin: '50% 100%' });
+  gsap.set(armR, { y: 95, rotation: 6, transformOrigin: '50% 100%' });
+
+  let bothHandsTl;
+
+  // The arms travel along real curved paths (MotionPathPlugin) instead of
+  // faking an arc out of separate x/y/rotation tweens — the paw genuinely
+  // sweeps up and inward on a bezier curve, same technique used for
+  // realistic character-rig limb motion.
+  const armLUpPath  = [{ x: 0, y: 95 }, { x: 14, y: 46 }, { x: 0, y: 0 }];
+  const armRUpPath   = [{ x: 0, y: 95 }, { x: -14, y: 46 }, { x: 0, y: 0 }];
+  const armLDownPath = [{ x: 0, y: 0 }, { x: 18, y: 40 }, { x: 0, y: 95 }];
+  const armRDownPath = [{ x: 0, y: 0 }, { x: -18, y: 40 }, { x: 0, y: 95 }];
+
+  function coverEyes() {
+    bothHandsTl = gsap.timeline({ defaults: { overwrite: 'auto' } });
+    bothHandsTl
+      // 1. Anticipation — a tiny pull-back before the real motion, like a
+      //    real arm loading up energy before it moves.
+      .to(armL, { y: '+=10', rotation: -16, duration: 0.08, ease: 'power1.out' }, 0)
+      .to(armR, { y: '+=10', rotation: 16, duration: 0.08, ease: 'power1.out' }, 0.03)
+      // 2. Real curved swing along the motion path, autoRotate lets the
+      //    paw's own angle track the tangent of the curve as it travels.
+      .to(armL, { motionPath: { path: armLUpPath, autoRotate: false }, rotation: 0, duration: 0.4, ease: 'handSwing' }, 0.08)
+      .to(armR, { motionPath: { path: armRUpPath, autoRotate: false }, rotation: 0, duration: 0.4, ease: 'handSwing' }, 0.12)
+      // 3. Soft settle — one gentle ease into place, no repeating wobble
+      //    so the hands come to rest smoothly instead of shaking.
+      .to(armL, { skewX: 0, rotation: 0, duration: 0.35, ease: 'power2.out' }, 0.48)
+      .to(armR, { skewX: 0, rotation: 0, duration: 0.35, ease: 'power2.out' }, 0.5)
+      // 4. The head tucks in bashfully once the eyes are hidden.
+      .to(head, { rotation: 3, y: 4, duration: 0.4, ease: 'power3.out', overwrite: 'auto' }, 0.12);
+  }
+
+  function uncoverEyes() {
+    bothHandsTl = gsap.timeline({ defaults: { overwrite: 'auto' } });
+    bothHandsTl
+      // 1. A shy little peek outward before pulling away.
+      .to(armL, { rotation: -10, skewX: 0, duration: 0.12, ease: 'power1.inOut' }, 0)
+      .to(armR, { rotation: 10, skewX: 0, duration: 0.12, ease: 'power1.inOut' }, 0.02)
+      // 2. Curved drop away, left hand leading slightly.
+      .to(armL, { motionPath: { path: armLDownPath, autoRotate: false }, rotation: -6, duration: 0.42, ease: 'handDrop' }, 0.12)
+      .to(armR, { motionPath: { path: armRDownPath, autoRotate: false }, rotation: 6, duration: 0.42, ease: 'handDrop' }, 0.16)
+      // 3. Head lifts back up out of its bashful tuck.
+      .to(head, { rotation: 0, y: 0, duration: 0.55, ease: 'elastic.out(1, 0.65)', overwrite: 'auto' }, 0.14);
+  }
+
+  // ── Peek game: both hands cover on focus, the right hand lifts to
+  //    peek once the password is 5-7 characters, then both hands clamp
+  //    back down once it reaches 8+. This uses its own timeline (armRTl)
+  //    that only ever touches armR — it never kills bothHandsTl, so a fast
+  //    typist can't interrupt the initial cover-eyes animation mid-flight
+  //    and leave the left arm or head frozen partway through a move. Every
+  //    individual tween below carries its own overwrite:'auto', so GSAP
+  //    still cleanly resolves conflicts on armR specifically without
+  //    touching anything else. ──
+  let armRTl;
+  let handState = 'open'; // 'open' | 'closed' | 'peek'
+
+  function peekOneHand() {
+    armRTl = gsap.timeline({ defaults: { overwrite: 'auto' } });
+    armRTl
+      .to(armR, { rotation: 12, duration: 0.1, ease: 'power1.inOut' }, 0)
+      .to(armR, { y: 95, rotation: 6, duration: 0.3, ease: 'power2.in' }, 0.1);
+  }
+
+  function closeBothHands() {
+    armRTl = gsap.timeline({ defaults: { overwrite: 'auto' } });
+    armRTl
+      .to(armR, { y: 108, rotation: 16, duration: 0.08, ease: 'power1.out' }, 0)
+      .to(armR, { y: -6, rotation: 3, duration: 0.22, ease: 'power3.out' }, 0.08)
+      .to(armR, { y: 0, rotation: 0, skewX: 0, duration: 0.28, ease: 'power2.out' }, 0.3);
+  }
+
+  function updatePeekState() {
+    const len = passwordInput.value.length;
+    const desired = (len >= 5 && len <= 7) ? 'peek' : 'closed';
+    if (desired === handState) return;
+    if (desired === 'peek') peekOneHand();
+    else closeBothHands();
+    handState = desired;
+  }
+
+  passwordInput.addEventListener('focus', () => { handState = 'closed'; });
+  passwordInput.addEventListener('blur', () => { handState = 'open'; });
+  passwordInput.addEventListener('input', updatePeekState);
+
+  // ── Idle breathing on the body while nothing is focused ──
+  gsap.to('.body', { y: -2, duration: 2.2, ease: 'sine.inOut', yoyo: true, repeat: -1, transformOrigin: '50% 100%' });
+
+  passwordInput.addEventListener('focus', coverEyes);
+  passwordInput.addEventListener('blur', uncoverEyes);
+  passwordInput.addEventListener('input', updateMouth);
+
+  function setLoading(isLoading, label) {
+    loginBtn.disabled = isLoading;
+    spinner.classList.toggle('active', isLoading);
+    btnText.textContent = label || (isLoading ? 'Logging in…' : 'Log in');
+    if (!isLoading && window.gsap) gsap.fromTo(loginBtn, { scale: 0.97 }, { scale: 1, duration: 0.25, ease: 'back.out(2)' });
+  }
+
+  function shakeForm() {
+    if (!window.gsap) return;
+    gsap.fromTo('form',
+      { x: 0 },
+      { x: 10, duration: 0.06, repeat: 5, yoyo: true, ease: 'power1.inOut',
+        onComplete: () => gsap.set('form', { x: 0 }) }
+    );
+  }
+
+  function successPulse() {
+    if (!window.gsap) return Promise.resolve();
+    return gsap.timeline()
+      .to(head, { rotation: -7, duration: 0.16, ease: 'power2.out', overwrite: 'auto' })
+      .to(head, { rotation: 5, duration: 0.18, ease: 'power1.inOut' })
+      .to(head, { rotation: 0, duration: 0.35, ease: 'elastic.out(1, 0.7)' })
+      .to('form', { scale: 1.02, duration: 0.15, ease: 'power2.out' }, 0)
+      .to('form', { opacity: 0, y: -16, duration: 0.35, ease: 'power2.in' }, '+=0.1');
+  }
+
+  const withTimeout = (promise, ms, timeoutErr) => {
+    let timer;
+    const timeout = new Promise((_, reject) => {
+      timer = setTimeout(() => reject(timeoutErr), ms);
+    });
+    return Promise.race([promise, timeout]).finally(() => clearTimeout(timer));
+  };
+  const TIMEOUT_ERR = Object.assign(new Error('timeout'), { code: 'app/timeout' });
+
+  // ── Single-device login: friendly device label for the doc we stamp ──
+  function detectDeviceLabel() {
+    const ua = navigator.userAgent || '';
+    if (/iPhone/i.test(ua)) return 'an iPhone';
+    if (/iPad/i.test(ua)) return 'an iPad';
+    if (/Android/i.test(ua)) return 'an Android device';
+    if (/Macintosh/i.test(ua)) return 'a Mac';
+    if (/Windows/i.test(ua)) return 'a Windows PC';
+    if (/Linux/i.test(ua)) return 'a Linux device';
+    return 'another device';
+  }
+
+  const MASCOT_DURATION_MS = 12 * 60 * 60 * 1000;
+
+  function timestampMillis(value) {
+    return value && typeof value.toMillis === 'function' ? value.toMillis() : 0;
+  }
+
+  function pickNextMascot(names, previous) {
+    const values = new Uint32Array(1);
+    if (window.crypto && typeof window.crypto.getRandomValues === 'function') {
+      window.crypto.getRandomValues(values);
+    } else {
+      values[0] = Math.floor(Math.random() * 0x100000000);
+    }
+    let index = values[0] % names.length;
+    if (names.length > 1 && names[index] === previous) {
+      index = (index + 1) % names.length;
+    }
+    return names[index];
+  }
+
+  async function syncAccountMascot(user) {
+    const mascotApi = window.CloudInitMascot;
+    const names = mascotApi && Array.isArray(mascotApi.names)
+      ? mascotApi.names.filter(name => typeof name === 'string' && name)
+      : [];
+    if (!names.length || !mascotApi || typeof mascotApi.show !== 'function') {
+      throw Object.assign(new Error('Mascot display is unavailable.'), { code: 'app/mascot-unavailable' });
+    }
+
+    const userRef = doc(db, 'veeraUsers', user.uid);
+    const mascotId = await runTransaction(db, async transaction => {
+      const snapshot = await transaction.get(userRef);
+      const data = snapshot.exists() ? snapshot.data() : {};
+
+      // activeSessionAt was committed with serverTimestamp immediately above,
+      // so assignment and expiry are based on Firebase server time, not device time.
+      const loginTimestamp = data.activeSessionAt;
+      const loginAtMs = timestampMillis(loginTimestamp) || Date.now();
+      const assignedAtMs = timestampMillis(data.loginMascotAssignedAt);
+      const storedExpiryMs = timestampMillis(data.loginMascotExpiresAt);
+      const expiresAtMs = storedExpiryMs || (assignedAtMs ? assignedAtMs + MASCOT_DURATION_MS : 0);
+      const previous = names.includes(data.loginMascotId) ? data.loginMascotId : '';
+      const stillValid = previous && expiresAtMs > loginAtMs;
+      const nextMascot = stillValid ? previous : pickNextMascot(names, previous);
+
+      const update = {
+        loginMascotId: nextMascot,
+        loginMascotLastLoginAt: loginTimestamp || serverTimestamp()
+      };
+      if (!stillValid) {
+        update.loginMascotAssignedAt = loginTimestamp || serverTimestamp();
+        update.loginMascotExpiresAt = Timestamp.fromMillis(loginAtMs + MASCOT_DURATION_MS);
+      }
+      transaction.set(userRef, update, { merge: true });
+      return nextMascot;
+    });
+
+    mascotApi.show(mascotId);
+    return mascotId;
+  }
+
+  loginForm.addEventListener('submit', async (e) => {
+    e.preventDefault();
+
+    const rawEmail = emailInput.value.trim();
+    const pass = passwordInput.value;
+
+    if (!rawEmail || !pass) {
+      shakeForm();
+      uiToast('Please enter your email and password.');
+      return;
+    }
+    if (pass.length < 6) {
+      shakeForm();
+      uiToast('Password must be at least 6 characters.');
+      return;
+    }
+
+    setLoading(true, 'Checking…');
+
+    try {
+      // Persistence: sessions stay signed in across browser restarts.
+      await withTimeout(setPersistence(auth, browserLocalPersistence), 15000, TIMEOUT_ERR);
+
+      const userCred = await withTimeout(
+        signInWithEmailAndPassword(auth, rawEmail, pass),
+        15000, TIMEOUT_ERR
+      );
+
+      await completeSignIn(userCred.user);
+    } catch (err) {
+      console.error('Login failed:', err);
+      setLoading(false);
+      shakeForm();
+      const code = (err && err.code) || (err && err.message) || 'unknown';
+
+      // 1) Network / connection trouble -> run a speed test and auto-refresh.
+      if (isNetworkError(err)) {
+        handleNetworkTrouble(code);
+        return;
+      }
+
+      // 2) Credential errors -> tell them whether the EMAIL exists in THIS batch.
+      if (code === 'auth/user-not-found' ||
+          code === 'auth/wrong-password' ||
+          code === 'auth/invalid-credential' ||
+          code === 'auth/invalid-login-credentials') {
+        // This project keeps email-enumeration protection on, so Firebase returns
+        // the same error whether the email is unknown or the password is wrong.
+        // Show one honest message rather than guess (and possibly mislead).
+        uiAlert('Please check your email and password and try again. [' + code + ']',
+                { title: 'Check your details', tone: 'danger' });
+        return;
+      }
+
+      // 3) Anything else -> friendly message plus the raw error name.
+      uiAlert(friendlyLoginError(err) + ' [' + code + ']', { title: "Couldn’t sign in", tone: 'danger' });
+    }
+  });
+
+
+  // Shared by email and Google sign-in: one-device session stamp, mascot, then the dashboard.
+  async function completeSignIn(user) {
+    // ── Single-device login enforcement ──
+    // Every fresh login mints a brand-new session id and stamps it onto
+    // the user's Firestore doc. That doc is the single source of truth
+    // for "which device is currently allowed to be logged in." Any other
+    // page running sessionGuard.js watches this doc live and force-signs
+    // itself out the moment it sees a session id that isn't its own —
+    // so the previous device gets kicked automatically, and if a third
+    // device logs in next, whichever device was active gets kicked too.
+    const sessionId = (window.crypto && crypto.randomUUID)
+      ? crypto.randomUUID()
+      : `${Date.now().toString(36)}-${Math.random().toString(36).slice(2)}`;
+
+    await withTimeout(
+      setDoc(doc(db, 'veeraUsers', user.uid), {
+        activeSessionId: sessionId,
+        activeSessionAt: serverTimestamp(),
+        activeDeviceLabel: detectDeviceLabel(),
+        lastLogin: serverTimestamp()
+      }, { merge: true }),
+      15000, TIMEOUT_ERR
+    ).catch(err => console.warn('session stamp failed (non-fatal):', err));
+
+    await withTimeout(
+      syncAccountMascot(user),
+      15000, TIMEOUT_ERR
+    );
+
+    localStorage.setItem('veeraSessionId', sessionId);
+
+    setLoading(false, 'Success');
+    btnText.textContent = 'Success ✓';
+    await successPulse();
+    window.location.href = 'dashboard.html';
+  }
+
+  // ── Google sign-in (existing Vins Cloud accounts only) ──
+  const googleBtn = document.getElementById('google-login');
+  const googleText = googleBtn ? googleBtn.querySelector('.li-google-text') : null;
+  function setGoogleBusy(busy){
+    if (!googleBtn) return;
+    googleBtn.disabled = busy;
+    googleBtn.setAttribute('aria-busy', busy ? 'true' : 'false');
+    if (googleText) googleText.textContent = busy ? 'Connecting…' : 'Continue with Google';
+  }
+  if (googleBtn) googleBtn.addEventListener('click', async () => {
+    setGoogleBusy(true);
+    try {
+      await withTimeout(setPersistence(auth, browserLocalPersistence), 15000, TIMEOUT_ERR);
+      const provider = new GoogleAuthProvider();
+      provider.setCustomParameters({ prompt: 'select_account' });
+      const cred = await signInWithPopup(auth, provider);
+      const info = getAdditionalUserInfo(cred);
+      if (info && info.isNewUser) {
+        // Google created a brand-new account: Vins Cloud accounts are issued with a plan,
+        // so remove it again and explain instead of letting a stranger into the dashboard.
+        const email = cred.user.email || 'this Google account';
+        try { await cred.user.delete(); } catch (e) { await signOut(auth).catch(() => {}); }
+        uiAlert('There is no Vins Cloud account for ' + email + '. Sign in with the email your account was created with, or pick a plan to get access.',
+                { title: 'No account found', tone: 'danger' });
+        return;
+      }
+      setLoading(true, 'Signing in…');
+      await completeSignIn(cred.user);
+    } catch (err) {
+      setLoading(false);
+      const code = (err && err.code) || (err && err.message) || 'unknown';
+      if (code === 'auth/popup-closed-by-user' || code === 'auth/cancelled-popup-request') return;
+      console.error('Google sign-in failed:', err);
+      if (isNetworkError(err)) { handleNetworkTrouble(code); return; }
+      if (code === 'auth/operation-not-allowed' || code === 'auth/unauthorized-domain' || code === 'auth/configuration-not-found') {
+        uiAlert('Google sign-in is not switched on yet. Please use your email and password for now. [' + code + ']',
+                { title: 'Google sign-in unavailable', tone: 'danger' });
+        return;
+      }
+      if (code === 'auth/popup-blocked') {
+        uiAlert('Your browser blocked the Google window. Allow pop-ups for this site and try again.', { title: 'Pop-up blocked', tone: 'danger' });
+        return;
+      }
+      uiAlert(friendlyLoginError(err) + ' [' + code + ']', { title: "Couldn’t sign in with Google", tone: 'danger' });
+    } finally {
+      setGoogleBusy(false);
+    }
+  });
+
+  // -- Network trouble: run an in-page speed test, then auto-refresh --
+  function isNetworkError(err){
+    const c = err && err.code;
+    return c === 'auth/network-request-failed' || c === 'app/timeout' ||
+           c === 'unavailable' || navigator.onLine === false;
+  }
+
+  async function runSpeedTest(){
+    const bytes = 2000000;
+    const url = 'https://speed.cloudflare.com/__down?bytes=' + bytes + '&t=' + Date.now();
+    const t0 = performance.now();
+    try {
+      const res = await fetch(url, { cache: 'no-store' });
+      const buf = await res.arrayBuffer();
+      const secs = (performance.now() - t0) / 1000;
+      const got = buf.byteLength || bytes;
+      const mbps = (got * 8 / 1e6) / Math.max(secs, 0.001);
+      return { ok: true, mbps: mbps, secs: secs };
+    } catch (e) {
+      return { ok: false, error: (e && e.message) || 'failed' };
+    }
+  }
+
+  // Full-screen "signal lost" screen for connection trouble, styles injected once.
+  function ensureNetStyles(){
+    if (document.getElementById('nt-styles')) return;
+    const s = document.createElement('style');
+    s.id = 'nt-styles';
+    s.textContent = `
+      #net-trouble,#net-trouble *{box-sizing:border-box}
+      #net-trouble{--a:#ff4d6d;position:fixed;inset:0;z-index:99999;overflow:auto;display:flex;flex-direction:column;
+        font-family:inherit;color:#211d4f;background:#f6f6fd;animation:ns-in .4s ease-out}
+      #net-trouble[data-state="checking"]{--a:#f5b83d}
+      #net-trouble[data-state="slow"]{--a:#ff8a3d}
+      #net-trouble[data-state="hold"]{--a:#7c6cff}
+      #net-trouble[data-state="online"]{--a:#2ee6a6}
+      #net-trouble .ns-bg{position:fixed;inset:0;pointer-events:none;
+        background:radial-gradient(60vmax 60vmax at 50% 38%,color-mix(in srgb,var(--a) 22%,transparent),transparent 60%),
+          linear-gradient(rgba(79,70,229,0.019) 1px,transparent 1px) 0 0/44px 44px,
+          linear-gradient(90deg,rgba(79,70,229,0.019) 1px,transparent 1px) 0 0/44px 44px;
+        -webkit-mask:radial-gradient(circle at 50% 40%,#f4f4fc 30%,transparent 80%);mask:radial-gradient(circle at 50% 40%,#f4f4fc 30%,transparent 80%);
+        transition:background .6s}
+      #net-trouble .ns-top{position:relative;display:flex;justify-content:space-between;align-items:center;padding:20px clamp(16px,4vw,40px)}
+      #net-trouble .ns-brand{font-weight:800;font-size:15px;letter-spacing:.4px;opacity:.9}
+      #net-trouble .ns-brand span{color:var(--a)}
+      #net-trouble .ns-live{display:flex;align-items:center;gap:8px;font-size:12px;font-weight:600;letter-spacing:1.4px;text-transform:uppercase;color:var(--a)}
+      #net-trouble .ns-live i{width:8px;height:8px;border-radius:50%;background:var(--a);box-shadow:0 0 12px var(--a);animation:ns-blink 1s steps(2) infinite}
+      #net-trouble .ns-main{position:relative;flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;
+        padding:8px 16px 28px;text-align:center}
+      #net-trouble .ns-radar{position:relative;width:min(230px,58vw);aspect-ratio:1;margin-bottom:26px}
+      #net-trouble .ns-radar .ring{position:absolute;inset:0;border-radius:50%;border:1px solid color-mix(in srgb,var(--a) 30%,transparent)}
+      #net-trouble .ns-radar .ring.r2{inset:17%}
+      #net-trouble .ns-radar .ring.r3{inset:34%;background:color-mix(in srgb,var(--a) 10%,transparent)}
+      #net-trouble .ns-radar .sweep{position:absolute;inset:0;border-radius:50%;
+        background:conic-gradient(from 0deg,color-mix(in srgb,var(--a) 55%,transparent),transparent 70deg);animation:ns-spin 2.4s linear infinite}
+      #net-trouble[data-state="hold"] .sweep,#net-trouble[data-state="online"] .sweep{animation:none;opacity:0}
+      #net-trouble .ns-radar .blip{position:absolute;width:7px;height:7px;border-radius:50%;background:var(--a);box-shadow:0 0 10px var(--a);
+        animation:ns-blip 2.4s ease-out infinite}
+      #net-trouble .ns-radar .count{position:absolute;inset:-9px;width:calc(100% + 18px);height:calc(100% + 18px);transform:rotate(-90deg)}
+      #net-trouble .ns-radar .count circle{fill:none;stroke:var(--a);stroke-width:2.5;stroke-linecap:round;transition:stroke-dashoffset 1s linear}
+      #net-trouble .ns-glyph{position:absolute;inset:34%;display:grid;place-items:center;color:var(--a)}
+      #net-trouble .ns-glyph svg{width:46%;height:46%;filter:drop-shadow(0 0 10px var(--a))}
+      #net-trouble .ns-kicker{font-size:12px;font-weight:700;letter-spacing:3px;text-transform:uppercase;color:var(--a);margin-bottom:10px}
+      #net-trouble h3{margin:0;font-size:clamp(28px,6vw,46px);line-height:1.05;font-weight:800;letter-spacing:-1px;max-width:14ch}
+      #net-trouble .ns-sub{margin:14px 0 0;max-width:46ch;font-size:15px;line-height:1.6;color:#4f46e5}
+      #net-trouble .ns-checks{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;width:100%;max-width:640px;margin:28px 0 0}
+      #net-trouble .ns-check{padding:14px 14px 13px;border-radius:14px;text-align:left;background:rgba(79,70,229,0.022);border:1px solid rgba(79,70,229,0.039)}
+      #net-trouble .ns-check .k{display:flex;align-items:center;gap:8px;font-size:11.5px;letter-spacing:.6px;text-transform:uppercase;color:#4f46e5}
+      #net-trouble .ns-check .k b{width:9px;height:9px;border-radius:50%;background:#3730a3}
+      #net-trouble .ns-check[data-s="ok"] .k b{background:#2ee6a6;box-shadow:0 0 10px #2ee6a6}
+      #net-trouble .ns-check[data-s="bad"] .k b{background:#ff4d6d;box-shadow:0 0 10px #ff4d6d}
+      #net-trouble .ns-check[data-s="warn"] .k b{background:#ff8a3d;box-shadow:0 0 10px #ff8a3d}
+      #net-trouble .ns-check[data-s="wait"] .k b{background:#f5b83d;animation:ns-blink .8s steps(2) infinite}
+      #net-trouble .ns-check .v{margin-top:7px;font-size:15px;font-weight:700;font-variant-numeric:tabular-nums}
+      #net-trouble .ns-actions{display:flex;flex-wrap:wrap;gap:12px;justify-content:center;margin-top:28px}
+      #net-trouble .ns-btn{min-width:150px;padding:13px 24px;border-radius:999px;border:0;font:inherit;font-size:15px;font-weight:700;cursor:pointer;
+        color:#f6f6fd;background:var(--a);box-shadow:0 10px 30px color-mix(in srgb,var(--a) 40%,transparent);transition:transform .15s,filter .15s}
+      #net-trouble .ns-btn:hover{filter:brightness(1.1)}
+      #net-trouble .ns-btn:active{transform:scale(.96)}
+      #net-trouble .ns-btn:focus{outline:none}
+      #net-trouble .ns-btn:focus-visible{outline:2px solid #fff;outline-offset:3px}
+      #net-trouble .ns-btn.ghost{color:#211d4f;background:transparent;box-shadow:inset 0 0 0 1.5px rgba(79,70,229,0.099)}
+      #net-trouble .ns-foot{position:relative;display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;
+        padding:16px clamp(16px,4vw,40px) 22px;font-size:12px;color:#4f46e5;border-top:1px solid rgba(79,70,229,0.033)}
+      #net-trouble .ns-foot #nt-refresh{color:#c4b5fd}
+      #net-trouble .ns-link{display:flex;align-items:center;gap:12px;width:min(340px,82vw);margin:-4px 0 24px}
+      #net-trouble .ns-node{flex:none;width:42px;height:42px;border-radius:13px;display:grid;place-items:center;color:#c4b5fd;
+        background:rgba(79,70,229,0.028);border:1px solid rgba(79,70,229,0.055);transition:color .4s,border-color .4s,box-shadow .4s}
+      #net-trouble .ns-node svg{width:22px;height:22px}
+      #net-trouble[data-state="online"] .ns-node{color:var(--a);border-color:color-mix(in srgb,var(--a) 60%,transparent);
+        box-shadow:0 0 18px color-mix(in srgb,var(--a) 45%,transparent)}
+      #net-trouble[data-state="offline"] .ns-node.cloud{opacity:.45}
+      #net-trouble .ns-wire{position:relative;flex:1;height:26px}
+      #net-trouble .ns-wire .half{position:absolute;top:12px;height:2px;width:50%;border-radius:2px;
+        background:linear-gradient(90deg,rgba(79,70,229,0.099),color-mix(in srgb,var(--a) 70%,transparent));
+        transition:transform .55s cubic-bezier(.3,1.6,.5,1),background .4s}
+      #net-trouble .ns-wire .half.l{left:0}
+      #net-trouble .ns-wire .half.r{right:0;background:linear-gradient(270deg,rgba(79,70,229,0.099),color-mix(in srgb,var(--a) 70%,transparent))}
+      #net-trouble[data-state="offline"] .ns-wire .half.l{transform:translateX(-14px) rotate(-6deg);transform-origin:left}
+      #net-trouble[data-state="offline"] .ns-wire .half.r{transform:translateX(14px) rotate(6deg);transform-origin:right}
+      #net-trouble[data-state="slow"] .ns-wire .half{background:repeating-linear-gradient(90deg,color-mix(in srgb,var(--a) 70%,transparent) 0 6px,transparent 6px 11px)}
+      #net-trouble .ns-wire .mid{position:absolute;left:50%;top:13px;width:20px;height:20px;margin:-10px 0 0 -10px;border-radius:50%;
+        display:grid;place-items:center;font-size:12px;font-weight:900;color:#f6f6fd;background:var(--a);opacity:0;transform:scale(.3)}
+      #net-trouble[data-state="offline"] .ns-wire .mid{opacity:1;transform:none;animation:ns-shake 1.6s ease-in-out infinite}
+      #net-trouble[data-state="online"] .ns-wire .mid{animation:ns-burst .9s ease-out both}
+      #net-trouble .ns-wire .pkt{position:absolute;top:9px;left:0;width:8px;height:8px;border-radius:50%;background:var(--a);
+        box-shadow:0 0 10px var(--a);opacity:0}
+      #net-trouble[data-state="checking"] .pkt{animation:ns-ping-pong 1.6s ease-in-out infinite}
+      #net-trouble[data-state="checking"] .pkt.p2{animation-delay:.8s}
+      #net-trouble[data-state="offline"] .pkt{animation:ns-drop 1.8s ease-in infinite}
+      #net-trouble[data-state="offline"] .pkt.p2{animation-delay:.6s}
+      #net-trouble[data-state="offline"] .pkt.p3{animation-delay:1.2s}
+      #net-trouble[data-state="slow"] .pkt{animation:ns-crawl 4.2s steps(14) infinite}
+      #net-trouble[data-state="slow"] .pkt.p2{animation-delay:2.1s}
+      #net-trouble[data-state="online"] .pkt{animation:ns-flow .9s linear infinite}
+      #net-trouble[data-state="online"] .pkt.p2{animation-delay:.3s}
+      #net-trouble[data-state="online"] .pkt.p3{animation:ns-flow-back .9s linear infinite .15s}
+      #net-trouble[data-state="hold"] .pkt{display:none}
+      #net-trouble .ns-main>*{animation:ns-up .6s cubic-bezier(.2,.8,.2,1) both}
+      #net-trouble .ns-main>:nth-child(2){animation-delay:.08s}
+      #net-trouble .ns-main>:nth-child(3){animation-delay:.14s}
+      #net-trouble .ns-main>:nth-child(4){animation-delay:.2s}
+      #net-trouble .ns-main>:nth-child(5){animation-delay:.26s}
+      #net-trouble .ns-main>:nth-child(6){animation-delay:.32s}
+      #net-trouble .ns-main>:nth-child(7){animation-delay:.38s}
+      #net-trouble .ns-check{animation:ns-up .5s cubic-bezier(.2,.8,.2,1) both}
+      #net-trouble .ns-check:nth-child(2){animation-delay:.08s}
+      #net-trouble .ns-check:nth-child(3){animation-delay:.16s}
+      #net-trouble .ns-check .k b{transition:background .3s,box-shadow .3s}
+      #net-trouble .ns-swap{animation:ns-swap .5s cubic-bezier(.2,.8,.2,1) both}
+      #net-trouble .ns-glyph.ns-swap svg{animation:ns-pop .55s cubic-bezier(.3,1.7,.5,1) both}
+      #net-trouble[data-state="online"] .ns-radar{animation:ns-beat .8s ease-out}
+      @keyframes ns-up{from{opacity:0;transform:translateY(18px)}}
+      @keyframes ns-swap{from{opacity:0;transform:translateY(10px);filter:blur(4px)}}
+      @keyframes ns-pop{from{transform:scale(.2) rotate(-25deg);opacity:0}}
+      @keyframes ns-beat{30%{transform:scale(1.07)}}
+      @keyframes ns-shake{0%,70%,100%{transform:none}75%{transform:translateX(-3px) rotate(-10deg)}85%{transform:translateX(3px) rotate(10deg)}92%{transform:translateX(-2px)}}
+      @keyframes ns-burst{0%{opacity:1;transform:scale(.3);box-shadow:0 0 0 0 var(--a)}60%{opacity:1;transform:scale(1.2)}100%{opacity:0;transform:scale(1.6);box-shadow:0 0 0 22px transparent}}
+      @keyframes ns-ping-pong{0%{left:0;opacity:0}15%{opacity:1}50%{left:calc(50% - 4px);opacity:1}85%{opacity:.6}100%{left:0;opacity:0}}
+      @keyframes ns-drop{0%{left:0;opacity:0;transform:none}10%{opacity:1}42%{left:calc(50% - 22px);opacity:1;transform:none}
+        60%{left:calc(50% - 16px);opacity:0;transform:translateY(16px) scale(.5)}100%{left:calc(50% - 16px);opacity:0}}
+      @keyframes ns-crawl{0%{left:0;opacity:0}8%{opacity:1}92%{opacity:1}100%{left:calc(100% - 8px);opacity:0}}
+      @keyframes ns-flow{0%{left:0;opacity:0}12%{opacity:1}88%{opacity:1}100%{left:calc(100% - 8px);opacity:0}}
+      @keyframes ns-flow-back{0%{left:calc(100% - 8px);opacity:0}12%{opacity:1}88%{opacity:1}100%{left:0;opacity:0}}
+      @media (max-width:560px){#net-trouble .ns-checks{grid-template-columns:1fr}#net-trouble .ns-btn{flex:1}}
+      @keyframes ns-in{from{opacity:0}}
+      @keyframes ns-spin{to{transform:rotate(360deg)}}
+      @keyframes ns-blink{50%{opacity:.25}}
+      @keyframes ns-blip{0%,60%{opacity:0;transform:scale(.4)}70%{opacity:1;transform:scale(1.3)}100%{opacity:0;transform:scale(1)}}
+      @media (prefers-reduced-motion:reduce){#net-trouble,#net-trouble *{animation:none!important;transition:none!important}}
+    `;
+    document.head.appendChild(s);
+  }
+
+  const NS_GLYPH = {
+    off: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M12 19.5h.01M8.5 16a5 5 0 0 1 7 0M5 12.5a10 10 0 0 1 4.2-2.4M14.8 10.1A10 10 0 0 1 19 12.5M1.8 9a15 15 0 0 1 4.6-2.9M11 5.1a15 15 0 0 1 11.2 3.9M3 3l18 18"/></svg>',
+    scan: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M12 19.5h.01M8.5 16a5 5 0 0 1 7 0M5 12.5a10 10 0 0 1 14 0M1.8 9a15 15 0 0 1 20.4 0"/></svg>',
+    slow: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M4 18h2M9 18v-3M14 18v-7M19 18V6" /><path d="M19 18V6" opacity=".3"/></svg>',
+    lock: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="4.5" y="10.5" width="15" height="10" rx="2.5"/><path d="M8 10.5V7.8a4 4 0 0 1 8 0v2.7"/></svg>',
+    ok: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>',
+  };
+  const NS_LIVE = { checking: 'Scanning', offline: 'Signal lost', slow: 'Weak signal', hold: 'Account protected', online: 'Connected' };
+  const NS_RING = 2 * Math.PI * 49;
+
+  let ntTimer = null;
+
+  function netBox(){
+    ensureNetStyles();
+    let box = document.getElementById('net-trouble');
+    if (box) return box;
+    box = document.createElement('div');
+    box.id = 'net-trouble';
+    box.setAttribute('role', 'alertdialog');
+    box.setAttribute('aria-live', 'polite');
+    box.innerHTML =
+      '<div class="ns-bg"></div>' +
+      '<div class="ns-top"><div class="ns-brand">☁ Cloud<span>init</span></div>' +
+        '<div class="ns-live"><i></i><span id="nt-live"></span></div></div>' +
+      '<div class="ns-main">' +
+        '<div class="ns-radar">' +
+          '<div class="ring"></div><div class="ring r2"></div><div class="ring r3"></div><div class="sweep"></div>' +
+          '<span class="blip" style="top:22%;left:68%"></span><span class="blip" style="top:64%;left:18%;animation-delay:1.1s"></span>' +
+          '<svg class="count" viewBox="0 0 102 102"><circle id="nt-ring" cx="51" cy="51" r="49" stroke-dasharray="' + NS_RING + '" stroke-dashoffset="' + NS_RING + '"/></svg>' +
+          '<div class="ns-glyph" id="nt-icon"></div>' +
+        '</div>' +
+        '<div class="ns-link" aria-hidden="true">' +
+          '<div class="ns-node"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="3.5" y="5" width="17" height="11" rx="2"/><path d="M2 19h20"/></svg></div>' +
+          '<div class="ns-wire"><span class="half l"></span><span class="half r"></span>' +
+            '<span class="pkt p1"></span><span class="pkt p2"></span><span class="pkt p3"></span><span class="mid">✕</span></div>' +
+          '<div class="ns-node cloud"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M7 18.5h10.5a4 4 0 0 0 .6-7.95A6 6 0 0 0 6.6 9.3 4.6 4.6 0 0 0 7 18.5z"/></svg></div>' +
+        '</div>' +
+        '<div class="ns-kicker" id="nt-kicker"></div>' +
+        '<h3 id="nt-title"></h3>' +
+        '<p class="ns-sub" id="nt-sub"></p>' +
+        '<div class="ns-checks">' +
+          '<div class="ns-check" id="nc-device"><div class="k"><b></b>Device network</div><div class="v">—</div></div>' +
+          '<div class="ns-check" id="nc-speed"><div class="k"><b></b>Internet speed</div><div class="v" id="nt-mbps">—</div></div>' +
+          '<div class="ns-check" id="nc-server"><div class="k"><b></b>Sign-in server</div><div class="v">—</div></div>' +
+        '</div>' +
+        '<div class="ns-actions" id="nt-actions"></div>' +
+      '</div>' +
+      '<div class="ns-foot"><span id="nt-refresh"></span><span id="nt-err"></span></div>' +
+      '<div id="nt-speed" hidden></div>';
+    document.body.appendChild(box);
+    return box;
+  }
+
+  function netCheck(id, s, value){
+    const el = document.getElementById(id);
+    el.dataset.s = s;
+    el.querySelector('.v').textContent = value;
+  }
+
+  function netState(state, kicker, title, sub){
+    const box = netBox();
+    box.dataset.state = state;
+    document.getElementById('nt-icon').innerHTML =
+      { checking: NS_GLYPH.scan, offline: NS_GLYPH.off, slow: NS_GLYPH.slow, hold: NS_GLYPH.lock, online: NS_GLYPH.ok }[state];
+    document.getElementById('nt-live').textContent = NS_LIVE[state];
+    document.getElementById('nt-kicker').textContent = kicker;
+    document.getElementById('nt-title').textContent = title;
+    document.getElementById('nt-sub').textContent = sub;
+    ['nt-icon', 'nt-kicker', 'nt-title', 'nt-sub'].forEach(function(id){
+      const el = document.getElementById(id);
+      el.classList.remove('ns-swap');
+      void el.offsetWidth;   // restart the animation
+      el.classList.add('ns-swap');
+    });
+    netRing(0);
+    return box;
+  }
+
+  function netRing(fraction){
+    document.getElementById('nt-ring').style.strokeDashoffset = String(NS_RING * (1 - fraction));
+  }
+
+  function netButtons(list){
+    const wrap = document.getElementById('nt-actions');
+    wrap.innerHTML = '';
+    list.forEach(function(b){
+      const btn = document.createElement('button');
+      btn.type = 'button';
+      btn.className = 'ns-btn' + (b.ghost ? ' ghost' : '');
+      btn.textContent = b.label;
+      btn.addEventListener('click', b.onClick);
+      wrap.appendChild(btn);
+    });
+    const first = wrap.querySelector('.ns-btn');
+    if (first) first.focus();
+  }
+
+  function closeNetBox(){
+    clearInterval(ntTimer);
+    const box = document.getElementById('net-trouble');
+    if (box) box.remove();
+  }
+
+  // Counts down on the radar ring, then reloads. Reconnecting reloads straight away.
+  function startAutoRefresh(){
+    const refEl = document.getElementById('nt-refresh');
+    const total = 10;
+    let secs = total;
+    netRing(1);
+    refEl.textContent = 'Auto retry in ' + secs + 's';
+    clearInterval(ntTimer);
+    ntTimer = setInterval(function(){
+      secs--;
+      netRing(Math.max(0, secs / total));
+      refEl.textContent = 'Auto retry in ' + Math.max(0, secs) + 's';
+      if (secs <= 0) { clearInterval(ntTimer); location.reload(); }
+    }, 1000);
+    netButtons([
+      { label: 'Try again', onClick: function(){ location.reload(); } },
+      { label: 'Dismiss', ghost: true, onClick: closeNetBox },
+    ]);
+  }
+
+  async function handleNetworkTrouble(code){
+    clearInterval(ntTimer);
+    netState('checking', 'Running diagnostics', 'Checking your connection', 'Sign-in couldn’t reach our servers. Give us a second to find out why.');
+    document.getElementById('nt-err').textContent = code ? 'Code · ' + code : '';
+    document.getElementById('nt-refresh').textContent = '';
+    netCheck('nc-device', navigator.onLine === false ? 'bad' : 'ok', navigator.onLine === false ? 'Disconnected' : 'Connected');
+    netCheck('nc-speed', 'wait', 'Testing…');
+    netCheck('nc-server', 'wait', 'Waiting…');
+    netButtons([{ label: 'Dismiss', ghost: true, onClick: closeNetBox }]);
+
+    const r = await runSpeedTest();
+    const speedEl = document.getElementById('nt-speed');
+    const refEl = document.getElementById('nt-refresh');
+    if (r.ok && r.mbps >= 1.5) {
+      // The internet is fine, so the sign-in was blocked for another reason
+      // (usually too many login attempts). Don't auto-refresh - that would just retry.
+      showSecurityHoldMessage(speedEl, refEl, r.mbps);
+      return;
+    }
+    if (r.ok) {
+      netState('slow', 'Weak signal', 'Your internet is too slow', 'Sign-in timed out on a slow connection. Move closer to your router or switch networks, and we’ll retry.');
+      netCheck('nc-speed', 'warn', r.mbps.toFixed(2) + ' Mbps');
+      netCheck('nc-server', 'warn', 'Timed out');
+    } else {
+      netState('offline', 'Signal lost', 'You’re offline', 'Your device has no internet right now. Turn on Wi-Fi or mobile data — we’ll reconnect the moment it’s back.');
+      netCheck('nc-device', 'bad', 'Disconnected');
+      netCheck('nc-speed', 'bad', 'No signal');
+      netCheck('nc-server', 'bad', 'Unreachable');
+    }
+    startAutoRefresh();
+    window.addEventListener('online', function(){ location.reload(); }, { once: true });
+  }
+
+  // Shown when the network is good but sign-in still fails (too many login attempts).
+  const SECURITY_HOLD_TEXT =
+    'Please restart your system once, or try again later. ' +
+    'You have tried to log in many times. Due to security reasons, our agent will verify your account.';
+
+  function showSecurityHoldMessage(speedEl, refEl, mbps){
+    netState('hold', 'Your network is fine', 'Too many login attempts', SECURITY_HOLD_TEXT);
+    netCheck('nc-device', 'ok', 'Connected');
+    netCheck('nc-speed', mbps ? 'ok' : 'wait', mbps ? mbps.toFixed(2) + ' Mbps' : '—');
+    netCheck('nc-server', 'warn', 'On hold');
+    refEl.textContent = '';
+    netButtons([{ label: 'OK, got it', onClick: closeNetBox }]);
+  }
+
+  // Losing the connection on this page brings the screen up right away, and it
+  // clears itself once the device is back online.
+  window.addEventListener('offline', function(){
+    clearInterval(ntTimer);
+    netState('offline', 'Signal lost', 'You’re offline', 'Your device just lost its internet connection. Stay on this page — we’ll pick up where you left off.');
+    netCheck('nc-device', 'bad', 'Disconnected');
+    netCheck('nc-speed', 'bad', 'No signal');
+    netCheck('nc-server', 'wait', 'Waiting…');
+    document.getElementById('nt-err').textContent = '';
+    document.getElementById('nt-refresh').textContent = 'Listening for a connection…';
+    netButtons([{ label: 'Dismiss', ghost: true, onClick: closeNetBox }]);
+  });
+  window.addEventListener('online', function(){
+    const box = document.getElementById('net-trouble');
+    if (!box || box.dataset.state !== 'offline') return;
+    netState('online', 'Signal found', 'You’re back online', 'Connection restored. You can sign in now.');
+    netCheck('nc-device', 'ok', 'Connected');
+    netCheck('nc-speed', 'ok', 'Restored');
+    netCheck('nc-server', 'ok', 'Reachable');
+    document.getElementById('nt-refresh').textContent = '';
+    netButtons([{ label: 'Continue', onClick: closeNetBox }]);
+    clearInterval(ntTimer);
+    ntTimer = setTimeout(closeNetBox, 2800);
+  });
+
+  function friendlyLoginError(err) {
+    const code = err && err.code;
+    switch (code) {
+      case 'app/timeout':
+        return 'This is taking too long. Please check your internet connection and try again.';
+      case 'auth/user-not-found':
+        return 'This Vins Cloud account does not exist. Please check your email or sign up.';
+      case 'auth/wrong-password':
+      case 'auth/invalid-credential':
+      case 'auth/invalid-login-credentials':
+        return 'Wrong username or password. Please try again.';
+      case 'auth/invalid-email':
+        return 'That email address doesn\'t look right. Please check and try again.';
+      case 'auth/user-disabled':
+        return 'This account has been disabled. Please contact Vins Cloud support.';
+      case 'auth/too-many-requests':
+        return 'Too many attempts. Please wait a moment and try again.';
+      case 'auth/network-request-failed':
+        return 'Network error. Please check your internet connection and try again.';
+      case 'auth/operation-not-allowed':
+        return 'Email/password sign-in isn\'t enabled for this app yet. Please contact Vins Cloud support.';
+      case 'auth/unauthorized-domain':
+        return 'This website isn\'t authorized for login yet. Please contact Vins Cloud support.';
+      case 'permission-denied':
+      case 'unavailable':
+      case 'not-found':
+        return 'Login succeeded, but we couldn\'t reach Vins Cloud\'s database. Please try again shortly.';
+      default:
+        return 'Login failed. Please try again.';
+    }
+  }
+</script>
+
+<script type="module">
+  // Analytics kept fully isolated — if blocked, fails silently, zero effect on login.
+  import { initializeApp, getApps } from "https://www.gstatic.com/firebasejs/12.15.0/firebase-app.js";
+  import { getAnalytics } from "https://www.gstatic.com/firebasejs/12.15.0/firebase-analytics.js";
+  try {
+    const firebaseConfig = {
+      apiKey: "AIzaSyCnuw9gryQYmk3SXVyJyw9piH5VpuapDj4",
+      authDomain: "veera730pmoffline.firebaseapp.com",
+      projectId: "veera730pmoffline",
+      storageBucket: "veera730pmoffline.firebasestorage.app",
+      messagingSenderId: "302438121216",
+      appId: "1:302438121216:web:bb010db38d4225d656bde5",
+      measurementId: "G-624V2DN4F8"
+    };
+    const apps = getApps();
+    const app = apps.length ? apps[0] : initializeApp(firebaseConfig);
+    getAnalytics(app);
+  } catch (e) {
+    console.warn('Analytics not loaded (safe to ignore):', e);
+  }
+</script>
+
+<script defer src="ui-dialog.js"></script>
+<!-- motion-primitives-static:runtime -->
+<script src="motion-primitives.js" defer data-motion-primitives-static></script>
+<script>
+(function(){ var b=document.getElementById('li-eye'), i=document.getElementById('password'); if(!b||!i) return;
+  b.addEventListener('click', function(){ var show = i.type === 'password'; i.type = show ? 'text' : 'password';
+    b.setAttribute('aria-pressed', show); b.setAttribute('aria-label', show ? 'Hide password' : 'Show password'); i.focus(); }); })();
+</script>
+</body>
+</html>

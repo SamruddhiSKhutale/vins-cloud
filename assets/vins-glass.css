@@ -1,0 +1,123 @@
+/* ==================================================================
+   Vins Cloud — Apple-style frosted glass layer
+   Light frosted panels (macOS style) over a soft lilac / indigo mesh.
+   Linked LAST in <head> on each page; remove the <link> to turn it off.
+   ================================================================== */
+:root{
+  --g-bg:   rgba(255,255,255,.55);
+  --g-bg-2: rgba(255,255,255,.72);
+  --g-edge: rgba(255,255,255,.75);
+  --g-line: rgba(124,108,230,.16);
+  --g-blur: blur(22px) saturate(180%);
+  --g-shadow: 0 10px 34px -12px rgba(49,40,140,.22), 0 2px 6px rgba(49,40,140,.06),
+              inset 0 1px 0 rgba(255,255,255,.95), inset 0 -1px 0 rgba(255,255,255,.35);
+  --g-shadow-hi: 0 22px 50px -18px rgba(49,40,140,.32), 0 3px 8px rgba(49,40,140,.08),
+              inset 0 1px 0 rgba(255,255,255,1), inset 0 -1px 0 rgba(255,255,255,.4);
+}
+
+/* ---------- colourful mesh background (glass needs colour behind it) ---------- */
+html body{
+  background-color:#eef0ff !important;
+  background-image:
+    radial-gradient(40vw 40vw at 8% 6%,  rgba(167,139,250,.55), transparent 60%),
+    radial-gradient(38vw 38vw at 92% 12%, rgba(129,140,248,.45), transparent 60%),
+    radial-gradient(42vw 42vw at 85% 88%, rgba(240,171,252,.35), transparent 62%),
+    radial-gradient(40vw 40vw at 12% 92%, rgba(165,243,252,.35), transparent 62%) !important;
+  background-attachment:fixed !important;
+}
+
+/* ---------- shared glass recipe ---------- */
+html body .navbar, html body .nav, html body header.nav,
+html body .vc-plan, html body .vc-compare, html body .vc-why, html body .vc-final,
+html body .vx-cert, html body .vx-mock, html body .vx-row, html body .vx-track li,
+html body .model-card, html body .input-container, html body .tag-btn, html body .footer-container,
+html body .plan, html body .benefit, html body .table-wrap, html body .faq details, html body .sheet,
+html body .providers span, html body footer,
+html body .auth-main form,
+html body .sidebar, html body .main-container > header, html body .card, html body .dw-btn:not(.primary), html body .brand-card, html body .user-chip,
+html body .seg-control, html body .seg-clock, html body #usage-notice, html body .clock-display,
+html body .gate, html body .panel, html body .stat-tile, html body .bulletin, html body #profile-panel{
+  background:var(--g-bg) !important;
+  -webkit-backdrop-filter:var(--g-blur) !important;
+  backdrop-filter:var(--g-blur) !important;
+  border-color:var(--g-edge) !important;
+  box-shadow:var(--g-shadow) !important;
+}
+/* top bars a little more opaque so text stays crisp while scrolling */
+html body .navbar, html body .nav, html body .main-container > header{
+  background:rgba(255,255,255,.62) !important;
+  border-bottom:1px solid var(--g-edge) !important;
+  box-shadow:0 1px 0 rgba(255,255,255,.9) inset, 0 8px 24px -18px rgba(49,40,140,.35) !important;
+}
+html body .footer-container, html body footer{ border-top:1px solid var(--g-edge) !important; box-shadow:none !important; }
+
+/* lift on hover for interactive glass cards */
+html body .vc-plan:hover, html body .plan:hover, html body .vx-cert:hover, html body .model-card:hover,
+html body .card:hover, html body .benefit:hover{
+  background:var(--g-bg-2) !important; box-shadow:var(--g-shadow-hi) !important;
+}
+
+/* inner surfaces: subtler glass */
+html body .vc-cmp-paid, html body .vc-br-card, html body thead th, html body tr.group td,
+html body .summary, html body .hours-chip, html body .btn-ghost, html body .meta-row{
+  border-color:var(--g-line) !important;
+}
+html body .summary, html body .hours-chip, html body .btn-ghost{
+  background:rgba(255,255,255,.45) !important; -webkit-backdrop-filter:blur(10px); backdrop-filter:blur(10px);
+}
+html body table, html body tbody tr td{ background:transparent; }
+html body td.hl, html body th.hl{ background:rgba(124,108,230,.08) !important; }
+html body .vc-cmp-paid{ background:rgba(237,233,254,.55) !important; }
+
+/* featured plan keeps its gradient ring, on glass */
+html body .plan.featured{
+  background:linear-gradient(rgba(255,255,255,.7),rgba(255,255,255,.7)) padding-box,
+             linear-gradient(135deg,#a78bfa,#4f46e5 55%,#3730a3) border-box !important;
+  border:2px solid transparent !important;
+}
+html body .vc-plan.vc-featured{
+  background:linear-gradient(rgba(255,255,255,.7),rgba(255,255,255,.7)) padding-box,
+             linear-gradient(135deg,#a78bfa,#4f46e5 55%,#3730a3) border-box !important;
+  border:1.5px solid transparent !important;
+}
+
+/* glass inputs */
+html body .auth-main input[type="email"], html body .auth-main input[type="password"],
+html body .input-container input, html body .search-wrap input{
+  background:rgba(255,255,255,.6) !important;
+  border-color:rgba(124,108,230,.25) !important;
+  -webkit-backdrop-filter:blur(8px); backdrop-filter:blur(8px);
+}
+
+/* plans page: let the mesh show through the hero band (no seam) */
+html body .hero-band{ background:transparent !important; }
+
+/* login: right side shows the mesh, form is glass */
+html body .auth-main{ background:transparent !important; }
+
+/* dashboard: active menu item + sidebar edge */
+html body .sidebar{ border-right:1px solid var(--g-edge) !important; }
+html body .nav-item:hover{ background:rgba(255,255,255,.55) !important; }
+
+/* hands-on: banners become frosted tint */
+html body .card .banner{ background:linear-gradient(135deg,rgba(237,233,254,.75),rgba(224,231,255,.6)) !important; border-bottom:1px solid var(--g-line); }
+html body .card .banner-logo{ background:rgba(255,255,255,.85) !important; border-color:var(--g-edge) !important; }
+
+/* sandbox access gate (aws main pages) */
+html body .backdrop, html body .bg-scene{ background:transparent !important; }
+html body .bg-scene::before, html body .bg-scene::after{ opacity:.35; }
+html body .gate{ border-radius:24px !important; }
+
+/* reduce cost on small / low-power screens */
+@media (max-width:640px){
+  :root{ --g-blur: blur(14px) saturate(160%); }
+}
+@media (prefers-reduced-transparency: reduce){
+  html body .navbar, html body .nav, html body .card, html body .plan, html body .vc-plan, html body .sidebar,
+  html body .auth-main form, html body .gate, html body .panel{ background:rgba(255,255,255,.95) !important; -webkit-backdrop-filter:none !important; backdrop-filter:none !important; }
+}
+
+/* ---------- crisper, darker text rendering (all pages) ---------- */
+html body{ -webkit-font-smoothing:auto !important; -moz-osx-font-smoothing:auto !important; text-rendering:optimizeLegibility; }
+html body .mp-pressable:not(:active), html body button:not(:active){ will-change:auto !important; }
+html body .auth-main form .subtitle{ color:#4b4880 !important; }

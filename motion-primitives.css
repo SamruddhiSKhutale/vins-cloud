@@ -1,0 +1,195 @@
+/*
+ * Motion Primitives Static Adapter
+ * Interaction patterns adapted from https://github.com/ibelick/motion-primitives
+ * Copyright (c) 2024 ibelick — MIT License; see MOTION_PRIMITIVES_LICENSE.txt.
+ *
+ * Tuned to Emil Kowalski's design-engineering rules: strong ease-out curves,
+ * UI motion under 300ms, press feedback at scale(.97), hover effects only on
+ * real pointers, no decorative motion that loops forever or chases the cursor.
+ */
+
+html[data-mp-ready] {
+  --mp-accent: #8b5cf6;
+  --mp-accent-2: #22d3ee;
+  --mp-ease-out: cubic-bezier(.23, 1, .32, 1);
+  --mp-duration: 460ms;
+  /* Page-defined colour/lift transitions that the shared rules below must keep */
+  --mp-ui-transitions:
+    transform 200ms var(--mp-ease-out),
+    background-color 200ms ease,
+    color 200ms ease,
+    border-color 200ms ease,
+    box-shadow 200ms ease,
+    opacity 200ms ease;
+}
+
+/* ── Global polish (zero specificity, so every page's own rules still win) ── */
+
+:where(html[data-mp-ready]) :where(body) {
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+:where(html[data-mp-ready]) :where(h1, h2, h3) { text-wrap: balance; }
+:where(html[data-mp-ready]) :where(p, li) { text-wrap: pretty; }
+
+:where(html[data-mp-ready]) :where([class*="timer"], [id*="timer"], [class*="score"], [id*="score"], [class*="countdown"]) {
+  font-variant-numeric: tabular-nums;
+}
+
+:where(html[data-mp-ready]) :where(a, button, [role="button"], label, summary, input, select, textarea) {
+  -webkit-tap-highlight-color: transparent;
+}
+
+:where(html[data-mp-ready]) :where(a, button, [role="button"], summary, input, select, textarea, [tabindex]):focus-visible {
+  outline: 2px solid color-mix(in srgb, var(--mp-accent-2) 78%, white);
+  outline-offset: 2px;
+}
+
+/* ── Scroll progress: functional, so it stays — but no looping gradient ── */
+
+html[data-mp-ready] .mp-scroll-progress {
+  position: fixed;
+  inset: 0 0 auto;
+  z-index: 2147483000;
+  height: 3px;
+  pointer-events: none;
+  transform: scaleX(var(--mp-scroll, 0));
+  transform-origin: 0 50%;
+  background: linear-gradient(90deg, var(--mp-accent), var(--mp-accent-2));
+}
+
+/* ── Reveal on first view ── */
+
+html[data-mp-ready] .mp-reveal {
+  opacity: 0;
+  translate: 0 10px;
+  transition:
+    opacity var(--mp-duration) var(--mp-ease-out) var(--mp-delay, 0ms),
+    translate var(--mp-duration) var(--mp-ease-out) var(--mp-delay, 0ms);
+}
+
+html[data-mp-ready] .mp-reveal.mp-in-view {
+  opacity: 1;
+  translate: 0 0;
+}
+
+html[data-mp-ready] .mp-heading-reveal {
+  text-wrap: balance;
+}
+
+/* ── Cards / panels ── */
+
+html[data-mp-ready] .mp-surface {
+  position: relative;
+  isolation: isolate;
+  transition:
+    translate 200ms var(--mp-ease-out),
+    filter 200ms ease,
+    var(--mp-ui-transitions);
+}
+
+/* A card that is also revealing keeps both sets of transitions */
+html[data-mp-ready] .mp-surface.mp-reveal {
+  transition:
+    opacity var(--mp-duration) var(--mp-ease-out) var(--mp-delay, 0ms),
+    translate var(--mp-duration) var(--mp-ease-out) var(--mp-delay, 0ms),
+    filter 200ms ease,
+    transform 200ms var(--mp-ease-out),
+    background-color 200ms ease,
+    color 200ms ease,
+    border-color 200ms ease,
+    box-shadow 200ms ease;
+}
+
+/* Once revealed, hover lift responds at UI speed rather than reveal speed */
+html[data-mp-ready] .mp-surface.mp-reveal.mp-in-view {
+  transition:
+    opacity 200ms ease,
+    translate 200ms var(--mp-ease-out),
+    filter 200ms ease,
+    var(--mp-ui-transitions);
+}
+
+html[data-mp-ready] .mp-spotlight-layer {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  border-radius: inherit;
+  pointer-events: none;
+  opacity: 0;
+  background: radial-gradient(
+    260px circle at var(--mp-spot-x, 50%) var(--mp-spot-y, 50%),
+    color-mix(in srgb, var(--mp-accent) 16%, transparent),
+    transparent 72%
+  );
+  transition: opacity 200ms ease;
+}
+
+/* ── Buttons and other pressables ── */
+
+html[data-mp-ready] .mp-pressable {
+  touch-action: manipulation;
+  transition:
+    scale 160ms var(--mp-ease-out),
+    filter 200ms ease,
+    var(--mp-ui-transitions);
+}
+
+html[data-mp-ready] button.mp-pressable {
+  -webkit-user-select: none;
+  user-select: none;
+}
+
+html[data-mp-ready] .mp-pressable:active:not(:disabled):not([aria-disabled='true']) {
+  scale: .97;
+}
+
+/* Hover only where a real mouse exists — touch taps would leave it stuck on */
+@media (hover: hover) and (pointer: fine) {
+  html[data-mp-ready] .mp-surface:hover {
+    translate: 0 -2px;
+    filter: brightness(1.03);
+  }
+
+  html[data-mp-ready] .mp-spotlight-active > .mp-spotlight-layer {
+    opacity: 1;
+  }
+
+  html[data-mp-ready] .mp-pressable:hover:not(:disabled):not([aria-disabled='true']) {
+    filter: brightness(1.06);
+  }
+}
+
+html[data-mp-ready] .mp-stagger-1 { --mp-delay: 40ms; }
+html[data-mp-ready] .mp-stagger-2 { --mp-delay: 80ms; }
+html[data-mp-ready] .mp-stagger-3 { --mp-delay: 120ms; }
+html[data-mp-ready] .mp-stagger-4 { --mp-delay: 160ms; }
+html[data-mp-ready] .mp-stagger-5 { --mp-delay: 200ms; }
+html[data-mp-ready] .mp-stagger-6 { --mp-delay: 240ms; }
+
+/* Reduced motion: no movement and no looping page animations; colour and
+   opacity changes stay so state changes are still visible. */
+@media (prefers-reduced-motion: reduce) {
+  html[data-mp-ready] .mp-reveal,
+  html[data-mp-ready] .mp-reveal.mp-in-view {
+    opacity: 1 !important;
+    translate: 0 0 !important;
+  }
+
+  html[data-mp-ready] .mp-surface,
+  html[data-mp-ready] .mp-surface:hover,
+  html[data-mp-ready] .mp-pressable,
+  html[data-mp-ready] .mp-pressable:active {
+    translate: 0 0 !important;
+    scale: 1 !important;
+  }
+
+  :where(html[data-mp-ready]) *,
+  :where(html[data-mp-ready]) *::before,
+  :where(html[data-mp-ready]) *::after {
+    animation-duration: .001ms !important;
+    animation-iteration-count: 1 !important;
+    scroll-behavior: auto !important;
+  }
+}

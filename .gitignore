@@ -1,0 +1,7 @@
+.wrangler/
+node_modules/
+*.rej
+*.orig
+.env*
+.DS_Store
+Thumbs.db

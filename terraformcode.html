@@ -1,0 +1,87 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Terraform Code Generator — Coming Soon</title>
+<meta name="description" content="Terraform Code Generator is under development and will be available soon." />
+<style>
+:root{
+  --bg:#08080f; --surface:rgba(255,255,255,.045); --border:rgba(255,255,255,.1);
+  --text:#f2f3f7; --text-muted:#9ba1b0; --accent:#a5b4fc; --focus:#7c8cff;
+}
+*,*::before,*::after{box-sizing:border-box;}
+html{color-scheme:dark;}
+body{
+  margin:0;min-height:100vh;display:flex;align-items:center;justify-content:center;
+  padding:2rem 1.2rem;font-family:"Inter",-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;
+  color:var(--text);background:var(--bg);-webkit-font-smoothing:antialiased;text-align:center;
+}
+.bg-orbs{position:fixed;inset:0;overflow:hidden;pointer-events:none;z-index:-1;}
+.orb{position:absolute;border-radius:50%;filter:blur(90px);opacity:.4;}
+.orb-1{width:34rem;height:34rem;top:-12rem;left:-8rem;background:#4c3bd1;}
+.orb-2{width:28rem;height:28rem;bottom:-12rem;right:-10rem;background:#0f6f8c;}
+:focus-visible{outline:2px solid var(--focus);outline-offset:3px;}
+.card{
+  position:relative;max-width:30rem;width:100%;padding:2.6rem 2rem 2.2rem;
+  border:1px solid var(--border);border-radius:22px;background:var(--surface);
+  backdrop-filter:blur(14px);box-shadow:0 24px 60px -30px rgba(0,0,0,.9);
+}
+.icon{
+  width:4rem;height:4rem;margin:0 auto 1.3rem;border-radius:16px;display:grid;place-items:center;
+  background:rgba(129,140,248,.14);border:1px solid var(--border);
+}
+.icon svg{width:2rem;height:2rem;fill:none;stroke:var(--accent);stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round;}
+.badge{
+  display:inline-flex;align-items:center;gap:.5rem;margin-bottom:1rem;padding:.35rem .85rem;
+  font-size:.72rem;font-weight:700;letter-spacing:.12em;text-transform:uppercase;
+  color:var(--accent);background:rgba(129,140,248,.1);border:1px solid rgba(129,140,248,.28);border-radius:999px;
+}
+.badge .dot{width:.45rem;height:.45rem;border-radius:50%;background:var(--accent);animation:pulse 1.4s ease-in-out infinite;}
+@keyframes pulse{0%,100%{opacity:1;}50%{opacity:.3;}}
+h1{margin:0 0 .6rem;font-size:1.8rem;letter-spacing:-.02em;font-weight:700;}
+p{margin:0 0 1.8rem;font-size:1rem;line-height:1.65;color:var(--text-muted);}
+.back{
+  display:inline-flex;align-items:center;gap:.5rem;padding:.8rem 1.3rem;border-radius:12px;
+  font-size:.9rem;font-weight:600;text-decoration:none;color:var(--text);
+  background:rgba(255,255,255,.06);border:1px solid var(--border);transition:background .18s,border-color .18s;
+}
+.back:hover{background:rgba(255,255,255,.12);border-color:rgba(255,255,255,.24);}
+.back svg{width:1rem;height:1rem;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;}
+@media (prefers-reduced-motion:reduce){.badge .dot{animation:none;}}
+</style>
+<!-- motion-primitives-static:start -->
+<link rel="stylesheet" href="motion-primitives.css" data-motion-primitives-static>
+<!-- motion-primitives-static:end -->
+<link rel="stylesheet" href="assets/vins-apple.css" data-vins-apple>
+</head>
+<body>
+  <div class="bg-orbs" aria-hidden="true"><span class="orb orb-1"></span><span class="orb orb-2"></span></div>
+  <main class="card">
+    <div class="icon" aria-hidden="true">
+      <svg viewBox="0 0 24 24"><path d="M12 3l8 4.5-8 4.5-8-4.5z"/><path d="M4 12l8 4.5 8-4.5"/><path d="M4 16.5L12 21l8-4.5"/></svg>
+    </div>
+    <span class="badge"><span class="dot"></span> Under development</span>
+    <h1>Terraform Code Generator</h1>
+    <p>This tool is still being built. It will appear here soon — coming in an upcoming release. Thanks for your patience!</p>
+    <a class="back" href="aitools.html"><svg viewBox="0 0 24 24"><path d="M19 12H5"/><path d="M11 18l-6-6 6-6"/></svg> Back to AI Tools</a>
+  </main>
+<!-- motion-primitives-static:runtime -->
+<script src="motion-primitives.js" defer data-motion-primitives-static></script>
+<style data-vins-light>
+/* Vins Cloud light theme (matches dashboard) */
+html{ background:#eef0ff !important; color-scheme:light !important; }
+html body{ background-color:#eef0ff !important;
+  background-image:
+    radial-gradient(40vw 40vw at 8% 6%, rgba(167,139,250,.45), transparent 60%),
+    radial-gradient(38vw 38vw at 92% 12%, rgba(129,140,248,.35), transparent 60%),
+    radial-gradient(42vw 42vw at 85% 88%, rgba(240,171,252,.28), transparent 62%),
+    radial-gradient(40vw 40vw at 12% 92%, rgba(165,243,252,.30), transparent 62%) !important;
+  background-attachment:fixed !important; }
+:root{ --bg:#eef0ff; --surface:rgba(255,255,255,.72); --surface-hover:#ffffff; --border:rgba(79,70,229,.14); --border-hover:rgba(79,70,229,.32);
+  --text:#1e1b4b; --text-muted:#4b4880; --focus:#4f46e5; }
+.orb{ opacity:.28 !important; filter:blur(70px) !important; }
+:root{ --accent:#4f46e5; }
+</style>
+</body>
+</html>

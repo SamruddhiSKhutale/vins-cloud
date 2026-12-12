@@ -1,0 +1,383 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Vins Cloud | Game Zone</title>
+<link rel="icon" type="image/png" href="assets/vins-cloud-logo.png">
+<style>
+  /* ═══════════════════════════════════════════════════════════════════════
+     GAME ZONE — hands-on practice playgrounds
+     Uses the night palette shared with dashboard.html, analytics.html and
+     test.html so this reads as the same product.
+     ═══════════════════════════════════════════════════════════════════════ */
+  :root{
+    --bg:#06060d;
+    --bg-2:#0a0b16;
+    --ink:#f4f2fc;
+    --ink-2:#a9a7c8;
+    --ink-3:#8b88ad;
+    --glass:rgba(255,255,255,0.045);
+    --line:rgba(255,255,255,0.09);
+    --line-2:rgba(255,255,255,0.16);
+    --cy:#35e0ff;
+    --vi:#9a5cff;
+    --ok:#2fe093;
+    --r-lg:24px;
+    --r-md:16px;
+    --shadow:0 30px 80px -20px rgba(0,0,0,0.85);
+  }
+
+  *{margin:0;padding:0;box-sizing:border-box;}
+  html{scroll-behavior:smooth;}
+  body{
+    min-height:100vh;
+    font-family:'Inter',-apple-system,BlinkMacSystemFont,'Segoe UI',system-ui,sans-serif;
+    color:var(--ink);
+    background:var(--bg);
+    overflow-x:hidden;
+    -webkit-font-smoothing:antialiased;
+  }
+  ::selection{background:rgba(53,224,255,0.28);}
+
+  /* ─── AMBIENT LAYERS ──────────────────────────────────────────────────── */
+  .bg-layer{
+    position:fixed; inset:0; z-index:-3; contain:strict;
+    background:
+      radial-gradient(ellipse 70% 55% at 10% -8%,  rgba(154,92,255,0.16), transparent 60%),
+      radial-gradient(ellipse 60% 50% at 92% 6%,   rgba(53,224,255,0.10), transparent 58%),
+      radial-gradient(ellipse 80% 60% at 50% 110%, rgba(124,77,255,0.13), transparent 62%),
+      linear-gradient(180deg, var(--bg) 0%, var(--bg-2) 55%, var(--bg) 100%);
+  }
+  .bg-grid{
+    position:fixed; inset:0; z-index:-2; contain:strict; pointer-events:none;
+    background-image:
+      linear-gradient(to right,  rgba(255,255,255,0.030) 1px, transparent 1px),
+      linear-gradient(to bottom, rgba(255,255,255,0.030) 1px, transparent 1px);
+    background-size:58px 58px;
+    -webkit-mask-image:radial-gradient(ellipse 64% 56% at 50% 34%, #000 30%, transparent 78%);
+            mask-image:radial-gradient(ellipse 64% 56% at 50% 34%, #000 30%, transparent 78%);
+  }
+  .bg-noise{
+    position:fixed; inset:0; z-index:-1; contain:strict; pointer-events:none;
+    opacity:0.035; mix-blend-mode:overlay;
+    background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='140' height='140'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='3'/%3E%3C/filter%3E%3Crect width='140' height='140' filter='url(%23n)'/%3E%3C/svg%3E");
+  }
+
+  /* ─── TOP BAR ─────────────────────────────────────────────────────────── */
+  .topbar{
+    position:sticky; top:0; z-index:30;
+    display:flex; align-items:center; justify-content:space-between; gap:16px;
+    padding:16px clamp(16px,4vw,34px);
+    background:linear-gradient(180deg, rgba(6,6,13,0.9), rgba(6,6,13,0.4) 70%, transparent);
+    backdrop-filter:blur(18px); -webkit-backdrop-filter:blur(18px);
+  }
+  .brand{display:flex; align-items:center; gap:12px; min-width:0;}
+  .brand-logo{
+    width:42px; height:42px; border-radius:13px; flex:none;
+    box-shadow:0 0 0 1px var(--line), 0 8px 26px -8px rgba(154,92,255,0.55);
+  }
+  .brand-txt{display:flex; flex-direction:column; line-height:1.2;}
+  .brand-top{
+    font-size:9.5px; font-weight:700; letter-spacing:0.16em;
+    text-transform:uppercase; color:var(--ink-3);
+  }
+  .brand-name{font-size:15px; font-weight:650; letter-spacing:-0.01em;}
+
+  .back-btn{
+    display:inline-flex; align-items:center; gap:8px;
+    padding:9px 16px 9px 12px; border-radius:999px;
+    background:var(--glass); border:0.5px solid var(--line);
+    backdrop-filter:blur(24px); -webkit-backdrop-filter:blur(24px);
+    color:var(--ink-2); font-size:13px; font-weight:600;
+    text-decoration:none; white-space:nowrap;
+    transition:color .2s ease, border-color .2s ease, transform .2s ease;
+  }
+  .back-btn:hover{color:var(--ink); border-color:var(--line-2); transform:translateX(-2px);}
+  .back-btn:focus-visible{outline:2px solid var(--cy); outline-offset:3px;}
+
+  /* ─── HERO ────────────────────────────────────────────────────────────── */
+  .wrap{
+    max-width:1180px; margin:0 auto;
+    padding:clamp(18px,4vw,44px) clamp(16px,4vw,34px) 72px;
+  }
+  .hero{text-align:center; margin-bottom:clamp(30px,5vw,48px);}
+  .eyebrow{
+    display:inline-flex; align-items:center; gap:8px;
+    font-size:10.5px; font-weight:700; letter-spacing:0.2em;
+    text-transform:uppercase; color:var(--ink-3); margin-bottom:15px;
+  }
+  .eyebrow i{width:22px; height:1px; background:linear-gradient(90deg,transparent,var(--line-2));}
+  .eyebrow i:last-child{background:linear-gradient(90deg,var(--line-2),transparent);}
+  h1{
+    font-size:clamp(31px,5.2vw,52px);
+    font-weight:750; letter-spacing:-0.035em; line-height:1.05;
+    background:linear-gradient(102deg,var(--ink) 6%,var(--cy) 48%,var(--vi) 96%);
+    -webkit-background-clip:text; background-clip:text; color:transparent;
+    margin-bottom:14px;
+  }
+  .lede{
+    color:var(--ink-2); font-size:15.5px; line-height:1.6;
+    max-width:56ch; margin:0 auto;
+  }
+
+  /* ─── GAME GRID ───────────────────────────────────────────────────────── */
+  .grid{
+    display:grid;
+    grid-template-columns:repeat(auto-fit, minmax(288px,1fr));
+    gap:clamp(14px,2vw,20px);
+  }
+
+  /* Each card is a real <a>, so it is keyboard focusable and can be opened in a
+     new tab with the usual modifier keys — no JS click handler involved. */
+  .game{
+    position:relative; display:flex; flex-direction:column;
+    padding:24px 22px 20px;
+    border-radius:var(--r-lg);
+    background:linear-gradient(180deg, rgba(255,255,255,0.055), rgba(255,255,255,0.022));
+    backdrop-filter:blur(40px) saturate(175%); -webkit-backdrop-filter:blur(40px) saturate(175%);
+    box-shadow:var(--shadow);
+    text-decoration:none; color:inherit; overflow:hidden;
+    transition:transform .3s cubic-bezier(.2,.8,.2,1), box-shadow .3s ease;
+  }
+  /* Gradient hairline border, per-card accent via --a1/--a2. */
+  .game::before{
+    content:''; position:absolute; inset:0; border-radius:inherit; padding:1px;
+    background:linear-gradient(140deg,
+      rgba(255,255,255,0.24) 0%, var(--a1) 34%,
+      rgba(255,255,255,0.05) 60%, var(--a2) 92%, rgba(255,255,255,0.12) 100%);
+    -webkit-mask:linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+            mask:linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+    -webkit-mask-composite:xor; mask-composite:exclude;
+    pointer-events:none;
+  }
+  /* Accent bloom that fades in on hover. */
+  .game::after{
+    content:''; position:absolute; top:-40%; right:-30%;
+    width:260px; height:260px; border-radius:50%;
+    background:var(--a1); filter:blur(80px);
+    opacity:0; transition:opacity .35s ease; pointer-events:none;
+  }
+  .game:hover{transform:translateY(-5px); box-shadow:0 38px 90px -22px rgba(0,0,0,0.92);}
+  .game:hover::after{opacity:0.30;}
+  .game:focus-visible{outline:2px solid var(--cy); outline-offset:3px;}
+
+  .g-top{display:flex; align-items:center; justify-content:space-between; gap:12px; margin-bottom:16px;}
+  .g-icon{
+    width:50px; height:50px; border-radius:15px; flex:none;
+    display:grid; place-items:center; font-size:24px;
+    background:var(--i-bg); border:0.5px solid var(--i-bd);
+    position:relative; z-index:1;
+  }
+  .g-tag{
+    position:relative; z-index:1;
+    font-size:9px; font-weight:750; letter-spacing:0.12em; text-transform:uppercase;
+    padding:5px 10px; border-radius:999px;
+    background:rgba(255,255,255,0.05); border:0.5px solid var(--line);
+    color:var(--ink-3); white-space:nowrap;
+  }
+  .g-title{
+    position:relative; z-index:1;
+    font-size:19px; font-weight:700; letter-spacing:-0.02em; margin-bottom:7px;
+  }
+  .g-desc{
+    position:relative; z-index:1;
+    font-size:13.2px; line-height:1.6; color:var(--ink-2);
+    flex:1; margin-bottom:18px;
+  }
+  .g-foot{
+    position:relative; z-index:1;
+    display:flex; align-items:center; justify-content:space-between; gap:10px;
+    padding-top:14px; border-top:1px solid var(--line);
+  }
+  .g-host{
+    font-size:11px; color:var(--ink-3);
+    overflow:hidden; text-overflow:ellipsis; white-space:nowrap;
+  }
+  .g-open{
+    display:inline-flex; align-items:center; gap:6px;
+    font-size:12.5px; font-weight:650; color:var(--cy); white-space:nowrap;
+  }
+  .g-open svg{transition:transform .25s ease;}
+  .game:hover .g-open svg{transform:translate(2px,-2px);}
+
+  .note{
+    margin-top:clamp(26px,4vw,38px);
+    display:flex; align-items:flex-start; gap:10px;
+    padding:15px 18px; border-radius:var(--r-md);
+    background:var(--glass); border:0.5px solid var(--line);
+    font-size:12.8px; line-height:1.6; color:var(--ink-3);
+  }
+  .note svg{flex:none; margin-top:2px; opacity:0.8;}
+
+  @media (max-width:680px){
+    .topbar{padding:12px 16px;}
+    .brand-txt{display:none;}
+    .grid{grid-template-columns:1fr;}
+  }
+  @media (prefers-reduced-motion:reduce){
+    html{scroll-behavior:auto;}
+    *,*::before,*::after{animation-duration:0.001s !important; transition-duration:0.001s !important;}
+    .game:hover{transform:none;}
+  }
+</style>
+<!-- motion-primitives-static:start -->
+<link rel="stylesheet" href="motion-primitives.css" data-motion-primitives-static>
+<!-- motion-primitives-static:end -->
+<link rel="stylesheet" href="assets/vins-apple.css" data-vins-apple>
+</head>
+<body>
+
+  <div class="bg-layer"></div>
+  <div class="bg-grid"></div>
+  <div class="bg-noise"></div>
+
+  <header class="topbar">
+    <div class="brand">
+      <img class="brand-logo" src="assets/vins-cloud-logo.png" alt="Vins Cloud logo">
+      <span class="brand-txt">
+        <span class="brand-top">Vins Cloud</span>
+        <span class="brand-name">Game Zone</span>
+      </span>
+    </div>
+    <a class="back-btn" href="dashboard.html">
+      <svg width="15" height="15" viewBox="0 0 16 16" fill="none" aria-hidden="true">
+        <path d="M10 3.5 5.5 8l4.5 4.5" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/>
+      </svg>
+      Dashboard
+    </a>
+  </header>
+
+  <main class="wrap">
+    <div class="hero">
+      <span class="eyebrow"><i></i>Learn by playing<i></i></span>
+      <h1>Game Zone</h1>
+      <p class="lede">Hands-on playgrounds for the tools you are learning. Every box below opens a live sandbox in a new tab — break things freely, nothing here touches your real environments.</p>
+    </div>
+
+    <div class="grid">
+
+      <!-- Kubernetes -->
+      <a class="game" href="https://veera-kubernetes.pages.dev/" target="_blank" rel="noopener noreferrer"
+         style="--a1:rgba(53,224,255,0.34); --a2:rgba(53,224,255,0.20); --i-bg:rgba(53,224,255,0.11); --i-bd:rgba(53,224,255,0.26);">
+        <div class="g-top">
+          <span class="g-icon" aria-hidden="true">☸️</span>
+          <span class="g-tag">Orchestration</span>
+        </div>
+        <div class="g-title">Kubernetes Game</div>
+        <p class="g-desc">Practise pods, deployments and services in an interactive cluster built for the batch. Start here before the certification labs.</p>
+        <div class="g-foot">
+          <span class="g-host">veera-kubernetes.pages.dev</span>
+          <span class="g-open">Play
+            <svg width="12" height="12" viewBox="0 0 14 14" fill="none" aria-hidden="true">
+              <path d="M4 10 10 4M10 4H5.4M10 4v4.6" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/>
+            </svg>
+          </span>
+        </div>
+      </a>
+
+      <!-- Docker -->
+      <a class="game" href="https://labs.iximiuz.com/playgrounds/docker" target="_blank" rel="noopener noreferrer"
+         style="--a1:rgba(56,150,255,0.34); --a2:rgba(56,150,255,0.20); --i-bg:rgba(56,150,255,0.11); --i-bd:rgba(56,150,255,0.26);">
+        <div class="g-top">
+          <span class="g-icon" aria-hidden="true">🐳</span>
+          <span class="g-tag">Containers</span>
+        </div>
+        <div class="g-title">Docker Game</div>
+        <p class="g-desc">A throwaway Docker host in your browser. Build images, run containers and inspect networks without installing anything locally.</p>
+        <div class="g-foot">
+          <span class="g-host">labs.iximiuz.com</span>
+          <span class="g-open">Play
+            <svg width="12" height="12" viewBox="0 0 14 14" fill="none" aria-hidden="true">
+              <path d="M4 10 10 4M10 4H5.4M10 4v4.6" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/>
+            </svg>
+          </span>
+        </div>
+      </a>
+
+      <!-- Terraform -->
+      <a class="game" href="https://developer.hashicorp.com/terraform/tutorials/sandbox/sandbox" target="_blank" rel="noopener noreferrer"
+         style="--a1:rgba(154,92,255,0.34); --a2:rgba(124,77,255,0.20); --i-bg:rgba(154,92,255,0.11); --i-bd:rgba(154,92,255,0.26);">
+        <div class="g-top">
+          <span class="g-icon" aria-hidden="true">🏗️</span>
+          <span class="g-tag">Infra as code</span>
+        </div>
+        <div class="g-title">Terraform Game</div>
+        <p class="g-desc">HashiCorp's own sandbox. Write real HCL, run plan and apply, and watch state change — all against disposable infrastructure.</p>
+        <div class="g-foot">
+          <span class="g-host">developer.hashicorp.com</span>
+          <span class="g-open">Play
+            <svg width="12" height="12" viewBox="0 0 14 14" fill="none" aria-hidden="true">
+              <path d="M4 10 10 4M10 4H5.4M10 4v4.6" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/>
+            </svg>
+          </span>
+        </div>
+      </a>
+
+      <!-- Git -->
+      <a class="game" href="https://www.codedex.io/git-github" target="_blank" rel="noopener noreferrer"
+         style="--a1:rgba(255,122,69,0.34); --a2:rgba(255,122,69,0.20); --i-bg:rgba(255,122,69,0.11); --i-bd:rgba(255,122,69,0.26);">
+        <div class="g-top">
+          <span class="g-icon" aria-hidden="true">🌿</span>
+          <span class="g-tag">Version control</span>
+        </div>
+        <div class="g-title">Git &amp; GitHub Game</div>
+        <p class="g-desc">Work through branching, commits and pull requests as guided challenges. The fastest way to make Git muscle memory stick.</p>
+        <div class="g-foot">
+          <span class="g-host">codedex.io/git-github</span>
+          <span class="g-open">Play
+            <svg width="12" height="12" viewBox="0 0 14 14" fill="none" aria-hidden="true">
+              <path d="M4 10 10 4M10 4H5.4M10 4v4.6" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/>
+            </svg>
+          </span>
+        </div>
+      </a>
+
+      <!-- SQL -->
+      <a class="game" href="https://www.codedex.io/" target="_blank" rel="noopener noreferrer"
+         style="--a1:rgba(47,224,147,0.34); --a2:rgba(47,224,147,0.20); --i-bg:rgba(47,224,147,0.11); --i-bd:rgba(47,224,147,0.26);">
+        <div class="g-top">
+          <span class="g-icon" aria-hidden="true">🗄️</span>
+          <span class="g-tag">Databases</span>
+        </div>
+        <div class="g-title">SQL Game</div>
+        <p class="g-desc">Gamified SQL practice — queries, joins and aggregates solved as levels rather than exercises. Good for daily reps.</p>
+        <div class="g-foot">
+          <span class="g-host">codedex.io</span>
+          <span class="g-open">Play
+            <svg width="12" height="12" viewBox="0 0 14 14" fill="none" aria-hidden="true">
+              <path d="M4 10 10 4M10 4H5.4M10 4v4.6" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/>
+            </svg>
+          </span>
+        </div>
+      </a>
+
+    </div>
+
+    <div class="note">
+      <svg width="15" height="15" viewBox="0 0 16 16" fill="none" aria-hidden="true">
+        <circle cx="8" cy="8" r="6.6" stroke="currentColor" stroke-width="1.3"/>
+        <path d="M8 5v.5M8 7.4v3.4" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"/>
+      </svg>
+      <span>Each box opens in a new tab, so this page stays where it is. Some playgrounds are run by third parties and may ask you to sign in on their own site — Vins Cloud never sees those credentials.</span>
+    </div>
+  </main>
+
+<!-- motion-primitives-static:runtime -->
+<script src="motion-primitives.js" defer data-motion-primitives-static></script>
+<style data-vins-light>
+/* Vins Cloud light theme (matches dashboard) */
+html{ background:#eef0ff !important; color-scheme:light !important; }
+html body{ background-color:#eef0ff !important;
+  background-image:
+    radial-gradient(40vw 40vw at 8% 6%, rgba(167,139,250,.45), transparent 60%),
+    radial-gradient(38vw 38vw at 92% 12%, rgba(129,140,248,.35), transparent 60%),
+    radial-gradient(42vw 42vw at 85% 88%, rgba(240,171,252,.28), transparent 62%),
+    radial-gradient(40vw 40vw at 12% 92%, rgba(165,243,252,.30), transparent 62%) !important;
+  background-attachment:fixed !important; }
+:root{ --bg:#eef0ff; --bg-2:#f7f6ff; --ink:#1e1b4b; --ink-2:#4b4880; --ink-3:#625f8d; --glass:rgba(255,255,255,.72);
+  --line:rgba(79,70,229,.12); --line-2:rgba(79,70,229,.22); --cy:#0e7490; --vi:#7c3aed; --shadow:0 30px 60px -28px rgba(49,40,140,.35); }
+.bg-layer{ opacity:.25 !important; }
+.topbar{ background:linear-gradient(180deg, rgba(255,255,255,.85), rgba(255,255,255,.4) 70%, transparent) !important; } </style>
+</body>
+</html>

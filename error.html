@@ -1,0 +1,431 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Access denied · Network not authorised</title>
+
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600;700&family=Inter:wght@400;450;500;600&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+
+<style>
+:root{
+    --bg:#070A12; --bg-2:#0B0F1C; --panel:#0E1422; --panel-2:#121A2C;
+    --surface:#161F33; --line:#212C45; --line-soft:#1A2338;
+    --ink:#EEF2FB; --ink-soft:#8E9CBE; --ink-faint:#556487; --ink-ghost:#3A4665;
+    --accent:#FF9900; --accent-soft:rgba(255,153,0,.14);
+    --ok:#37D39A; --err:#FB6E84; --err-soft:rgba(251,110,132,.12); --err-line:rgba(251,110,132,.32);
+    --mono:'JetBrains Mono',ui-monospace,SFMono-Regular,Menlo,monospace;
+    --radius:18px;
+}
+*{margin:0;padding:0;box-sizing:border-box;}
+html,body{height:100%;}
+body{
+    font-family:'Inter',system-ui,sans-serif;
+    background:var(--bg); color:var(--ink);
+    min-height:100vh; display:flex; align-items:center; justify-content:center;
+    padding:28px; position:relative; overflow-x:hidden;
+    -webkit-font-smoothing:antialiased;
+}
+
+/* ── ambient backdrop ── */
+.bg{position:fixed; inset:0; z-index:0; pointer-events:none;}
+.bg .glow{
+    position:absolute; inset:0;
+    background:
+        radial-gradient(760px 520px at 15% -5%, rgba(251,110,132,.10), transparent 60%),
+        radial-gradient(820px 620px at 108% 112%, rgba(77,139,255,.07), transparent 58%),
+        var(--bg);
+}
+.bg .grid{
+    position:absolute; inset:0; opacity:.42;
+    background-image:
+        linear-gradient(rgba(255,255,255,.022) 1px,transparent 1px),
+        linear-gradient(90deg,rgba(255,255,255,.022) 1px,transparent 1px);
+    background-size:46px 46px;
+    mask-image:radial-gradient(ellipse 75% 70% at 50% 42%,#000 35%,transparent 100%);
+    -webkit-mask-image:radial-gradient(ellipse 75% 70% at 50% 42%,#000 35%,transparent 100%);
+}
+/* a faint routing sweep line drifting across the backdrop */
+.bg .scan{
+    position:absolute; left:-40%; top:0; width:40%; height:100%;
+    background:linear-gradient(90deg,transparent,rgba(251,110,132,.05),transparent);
+    animation:sweep 9s linear infinite;
+}
+@keyframes sweep{from{transform:translateX(0);}to{transform:translateX(360%);}}
+
+/* ── card ── */
+.card{
+    position:relative; z-index:2; width:720px; max-width:100%;
+    background:linear-gradient(180deg,var(--panel) 0%,var(--bg-2) 100%);
+    border:1px solid var(--line);
+    border-radius:var(--radius);
+    box-shadow:0 40px 120px rgba(0,0,0,.6), inset 0 1px 0 rgba(255,255,255,.03);
+    overflow:hidden;
+    opacity:0; transform:translateY(14px);
+    animation:rise .6s cubic-bezier(.16,1,.3,1) .05s forwards;
+}
+@keyframes rise{to{opacity:1; transform:none;}}
+
+/* window chrome bar */
+.chrome{
+    display:flex; align-items:center; gap:10px;
+    padding:13px 18px; border-bottom:1px solid var(--line-soft);
+    background:rgba(255,255,255,.012);
+}
+.dots{display:flex; gap:7px;}
+.dots i{width:11px; height:11px; border-radius:50%; display:block;}
+.dots i:nth-child(1){background:#FB6E84;}
+.dots i:nth-child(2){background:#FBBF3E;}
+.dots i:nth-child(3){background:#37D39A;}
+.chrome .path{
+    font-family:var(--mono); font-size:.78rem; color:var(--ink-faint);
+    letter-spacing:.01em; margin-left:6px;
+}
+.chrome .status{
+    margin-left:auto; display:inline-flex; align-items:center; gap:7px;
+    font-family:var(--mono); font-size:.72rem; font-weight:600;
+    color:var(--err); letter-spacing:.05em; text-transform:uppercase;
+}
+.chrome .status .pip{
+    width:7px; height:7px; border-radius:50%; background:var(--err);
+    box-shadow:0 0 0 0 rgba(251,110,132,.5); animation:beat 1.8s ease-out infinite;
+}
+@keyframes beat{
+    0%{box-shadow:0 0 0 0 rgba(251,110,132,.45);}
+    70%{box-shadow:0 0 0 9px rgba(251,110,132,0);}
+    100%{box-shadow:0 0 0 0 rgba(251,110,132,0);}
+}
+
+.body{padding:34px 40px 30px;}
+
+/* header row: signal mark + heading */
+.head{display:flex; gap:22px; align-items:flex-start;}
+.mark{flex:0 0 auto; width:74px; height:74px;}
+.mark svg{width:100%; height:100%; display:block;}
+.mark .arc{fill:none; stroke:var(--err); stroke-width:6; stroke-linecap:round;}
+.mark .arc.a1{animation:flick 2.6s ease-in-out infinite;}
+.mark .arc.a2{animation:flick 2.6s ease-in-out .22s infinite;}
+.mark .arc.a3{animation:flick 2.6s ease-in-out .44s infinite;}
+.mark .dot{fill:var(--err);}
+.mark .slash{stroke:var(--err); stroke-width:6; stroke-linecap:round;}
+@keyframes flick{0%,100%{opacity:.9;}50%{opacity:.25;}}
+
+.eyebrow{
+    font-family:var(--mono); font-size:.72rem; font-weight:600;
+    letter-spacing:.16em; text-transform:uppercase; color:var(--err);
+    margin-bottom:9px;
+}
+h1{
+    font-family:'Space Grotesk',sans-serif; font-weight:700;
+    font-size:1.72rem; line-height:1.12; letter-spacing:-.015em; margin-bottom:11px;
+}
+.lede{font-size:.98rem; line-height:1.6; color:var(--ink-soft); max-width:46ch;}
+
+/* diagnostic trace block */
+.trace{
+    margin:26px 0 4px;
+    border:1px solid var(--line-soft); border-radius:12px;
+    background:var(--bg); overflow:hidden;
+}
+.trace-head{
+    display:flex; align-items:center; gap:8px;
+    padding:10px 16px; border-bottom:1px solid var(--line-soft);
+    font-family:var(--mono); font-size:.73rem; letter-spacing:.04em;
+    color:var(--ink-faint); text-transform:uppercase;
+}
+.trace-head .lbl{margin-left:auto; color:var(--ink-ghost);}
+.trace-body{padding:6px 0;}
+.row{
+    display:grid; grid-template-columns:22px 1fr auto;
+    align-items:center; gap:12px;
+    padding:9px 18px; font-family:var(--mono); font-size:.84rem;
+}
+.row .glyph{color:var(--ink-faint); text-align:center;}
+.row .k{color:var(--ink-soft);}
+.row .v{color:var(--ink); font-weight:500;}
+.row.ok  .glyph{color:var(--ok);}
+.row.bad .glyph{color:var(--err);}
+.row.bad .v{color:var(--err);}
+.row .v.mut{color:var(--ink-faint); font-weight:400;}
+.row .tag{
+    font-size:.68rem; padding:2px 8px; border-radius:999px; font-weight:600;
+    letter-spacing:.03em; text-transform:uppercase;
+}
+.tag.pass{color:var(--ok); background:rgba(55,211,154,.1); border:1px solid rgba(55,211,154,.28);}
+.tag.fail{color:var(--err); background:var(--err-soft); border:1px solid var(--err-line);}
+.tag.wait{color:var(--ink-faint); background:rgba(255,255,255,.03); border:1px solid var(--line);}
+.row + .row{border-top:1px solid rgba(255,255,255,.02);}
+
+/* verdict strip */
+.verdict{
+    display:flex; align-items:flex-start; gap:12px;
+    margin-top:18px; padding:14px 16px;
+    border:1px solid var(--err-line); border-radius:12px;
+    background:var(--err-soft);
+}
+.verdict .vico{color:var(--err); flex:0 0 auto; margin-top:1px;}
+.verdict .vtxt{font-size:.9rem; line-height:1.55; color:var(--ink);}
+.verdict .vtxt b{color:var(--err); font-weight:600;}
+
+/* allowed networks */
+.allow{
+    margin-top:22px; display:flex; flex-wrap:wrap; gap:10px; align-items:center;
+}
+.allow .cap{
+    font-family:var(--mono); font-size:.72rem; letter-spacing:.05em;
+    text-transform:uppercase; color:var(--ink-faint); margin-right:2px;
+}
+.ssid{
+    display:inline-flex; align-items:center; gap:8px;
+    font-family:var(--mono); font-size:.82rem; font-weight:500;
+    padding:7px 13px; border-radius:9px;
+    background:var(--surface); border:1px solid var(--line); color:var(--ink);
+}
+.ssid .sig{color:var(--ok); font-size:.9em;}
+
+/* actions */
+.actions{display:flex; gap:12px; flex-wrap:wrap; margin-top:28px;}
+.btn{
+    position:relative; overflow:hidden;
+    display:inline-flex; align-items:center; justify-content:center; gap:9px;
+    height:50px; padding:0 22px; border-radius:12px; text-decoration:none;
+    font-weight:600; font-size:.94rem; letter-spacing:.005em;
+    border:1px solid transparent; cursor:pointer;
+    transition:transform .12s ease, background .2s ease, border-color .2s ease;
+}
+.btn:active{transform:translateY(1px);}
+.btn.primary{background:var(--accent); color:#1a1200;}
+.btn.primary:hover{background:#ffab2e;}
+.btn.retry{background:transparent; color:var(--ink); border-color:var(--line);}
+.btn.retry:hover{border-color:var(--ink-faint); background:rgba(255,255,255,.02);}
+.btn.ghost{background:transparent; color:var(--ink-soft); border-color:var(--line-soft);}
+.btn.ghost:hover{color:var(--ink); border-color:var(--ink-faint);}
+.btn svg{width:16px; height:16px;}
+
+/* footer / developer contact */
+.foot{
+    display:flex; align-items:center; gap:14px; flex-wrap:wrap;
+    margin-top:26px; padding-top:20px; border-top:1px solid var(--line-soft);
+}
+.dev{display:flex; align-items:center; gap:12px;}
+.dev .badge{
+    width:40px; height:40px; border-radius:11px; flex:0 0 auto;
+    display:grid; place-items:center;
+    font-family:'Space Grotesk',sans-serif; font-weight:700; font-size:.98rem;
+    color:#1a1200; background:linear-gradient(135deg,var(--accent),#ffbf5c);
+}
+.dev .meta{display:flex; flex-direction:column; line-height:1.35;}
+.dev .meta .role{font-family:var(--mono); font-size:.68rem; letter-spacing:.08em; text-transform:uppercase; color:var(--ink-faint);}
+.dev .meta .name{font-size:.95rem; font-weight:600; color:var(--ink);}
+.ref{
+    margin-left:auto; font-family:var(--mono); font-size:.72rem;
+    color:var(--ink-ghost); letter-spacing:.03em;
+}
+.ref b{color:var(--ink-faint); font-weight:500;}
+
+@media (max-width:640px){
+    body{padding:16px;}
+    .body{padding:26px 22px 24px;}
+    .head{gap:16px;}
+    .mark{width:58px; height:58px;}
+    h1{font-size:1.42rem;}
+    .row{grid-template-columns:20px 1fr auto; font-size:.78rem; padding:9px 14px; gap:9px;}
+    .actions .btn{flex:1 1 auto;}
+    .ref{margin-left:0; width:100%;}
+}
+@media (prefers-reduced-motion:reduce){
+    .card{animation:none; opacity:1; transform:none;}
+    .mark .arc,.bg .scan,.chrome .status .pip{animation:none !important;}
+}
+</style>
+<!-- motion-primitives-static:start -->
+<link rel="stylesheet" href="motion-primitives.css" data-motion-primitives-static>
+<!-- motion-primitives-static:end -->
+<link rel="stylesheet" href="assets/vins-apple.css" data-vins-apple>
+</head>
+<body>
+<div class="bg"><div class="glow"></div><div class="grid"></div><div class="scan"></div></div>
+
+<main class="card" role="alert" aria-live="polite">
+    <div class="chrome">
+        <span class="dots"><i></i><i></i><i></i></span>
+        <span class="path">access-control · aws-console</span>
+        <span class="status"><span class="pip"></span>Blocked</span>
+    </div>
+
+    <div class="body">
+        <div class="head">
+            <div class="mark" aria-hidden="true">
+                <svg viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg">
+                    <path class="arc a1" d="M16 44 a48 48 0 0 1 68 0"/>
+                    <path class="arc a2" d="M28 58 a32 32 0 0 1 44 0"/>
+                    <path class="arc a3" d="M39 71 a17 17 0 0 1 22 0"/>
+                    <circle class="dot" cx="50" cy="83" r="5"/>
+                    <line class="slash" x1="20" y1="20" x2="80" y2="84"/>
+                </svg>
+            </div>
+            <div>
+                <div class="eyebrow">Access denied · 403</div>
+                <h1>This network isn't authorised</h1>
+                <p class="lede">The AWS console only opens from the approved lab WiFi. Your connection didn't pass the network check, so access was stopped before the console loaded.</p>
+            </div>
+        </div>
+
+        <section class="trace" aria-label="Network diagnostic">
+            <div class="trace-head">
+                <span>network diagnostic</span>
+                <span class="lbl">ip allowlist</span>
+            </div>
+            <div class="trace-body">
+                <div class="row ok">
+                    <span class="glyph">✓</span>
+                    <span class="k">Session</span>
+                    <span class="v"><span class="tag pass">Signed in</span></span>
+                </div>
+                <div class="row bad">
+                    <span class="glyph">→</span>
+                    <span class="k">Your public IP</span>
+                    <span class="v" id="ip">resolving…</span>
+                </div>
+                <div class="row" id="netRow">
+                    <span class="glyph">·</span>
+                    <span class="k">Network</span>
+                    <span class="v mut" id="net">looking up…</span>
+                </div>
+                <div class="row bad">
+                    <span class="glyph">✕</span>
+                    <span class="k">Allowlist check</span>
+                    <span class="v"><span class="tag fail">Not authorised</span></span>
+                </div>
+            </div>
+        </section>
+
+        <div class="verdict">
+            <svg class="vico" width="18" height="18" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+                <path d="M12 8v5" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
+                <circle cx="12" cy="16.5" r="1.2" fill="currentColor"/>
+                <path d="M10.3 3.9 2.5 18a2 2 0 0 0 1.7 3h15.6a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0Z" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/>
+            </svg>
+            <p class="vtxt">Access is restricted to the lab network for security. Connect to an approved WiFi below and reopen the console. If you're already on lab WiFi and still see this, it may be a <b>changed public IP</b> — flag it to the developer.</p>
+        </div>
+
+        <div class="allow">
+            <span class="cap">Approved WiFi</span>
+            <span class="ssid"><span class="sig">▟</span>Lab WiFi 1</span>
+            <span class="ssid"><span class="sig">▟</span>Lab WiFi 2</span>
+        </div>
+
+        <div class="actions">
+            <a class="btn primary" href="hand-on.html">
+                <svg viewBox="0 0 24 24" fill="none"><path d="M5 12h14M13 6l6 6-6 6" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+                Back to Playground
+            </a>
+            <a class="btn retry" href="#" id="retry">
+                <svg viewBox="0 0 24 24" fill="none"><path d="M20 11a8 8 0 1 0-.9 4M20 5v6h-6" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+                Recheck network
+            </a>
+        </div>
+
+        <div class="foot">
+            <div class="dev">
+                <span class="badge">HT</span>
+                <span class="meta">
+                    <span class="role">Contact developer</span>
+                    <span class="name">Havins Technology</span>
+                </span>
+            </div>
+            <span class="ref">ref · <b id="ref">—</b></span>
+        </div>
+    </div>
+</main>
+
+<script>
+(function(){
+    var ipEl  = document.getElementById('ip');
+    var netEl = document.getElementById('net');
+    var refEl = document.getElementById('ref');
+
+    // short, human-readable incident ref so a student can quote it to the developer
+    (function(){
+        var t = Date.now().toString(36).toUpperCase().slice(-5);
+        var r = Math.floor(Math.random()*46656).toString(36).toUpperCase().padStart(3,'0');
+        refEl.textContent = 'BLK-' + t + r;
+    })();
+
+    function paintNet(ip, org, city, country){
+        ipEl.textContent = ip || 'unavailable';
+        var place = [city, country].filter(Boolean).join(', ');
+        var line  = [org, place].filter(Boolean).join(' · ');
+        netEl.textContent = line || 'unknown';
+    }
+
+    // IP passed in the URL (?ip=…) shows instantly; still enrich with a lookup for network name
+    var passed = null;
+    try { passed = new URLSearchParams(location.search).get('ip'); } catch(e){}
+    if (passed) ipEl.textContent = passed;
+
+    function lookup(){
+        netEl.textContent = 'looking up…';
+        fetch('https://ipwho.is/', {cache:'no-store'})
+            .then(function(r){ return r.ok ? r.json() : null; })
+            .then(function(d){
+                if (d && d.ip){
+                    paintNet(passed || d.ip,
+                             (d.connection && d.connection.isp) || d.connection && d.connection.org || '',
+                             d.city || '', d.country || '');
+                } else {
+                    if (!passed) ipEl.textContent = 'unavailable';
+                    netEl.textContent = 'unavailable';
+                }
+            })
+            .catch(function(){
+                if (!passed) ipEl.textContent = 'unavailable';
+                netEl.textContent = 'unavailable';
+            });
+    }
+    lookup();
+
+    // "Recheck network" — re-runs the lookup; if the IP is now approved, bounce back to the console
+    var ALLOWED = ['183.82.125.5','115.98.36.199'];
+    document.getElementById('retry').addEventListener('click', function(e){
+        e.preventDefault();
+        var self = this; self.style.pointerEvents='none'; self.querySelector('svg').style.animation='spin .7s linear infinite';
+        fetch('https://ipwho.is/', {cache:'no-store'})
+            .then(function(r){ return r.ok ? r.json() : null; })
+            .then(function(d){
+                var ip = d && d.ip;
+                if (ip){
+                    passed = ip;
+                    paintNet(ip, (d.connection && d.connection.isp) || '', d.city||'', d.country||'');
+                }
+                if (ip && ALLOWED.indexOf(String(ip).trim()) !== -1){
+                    history.back(); // return to the launcher, which will re-check and let them through
+                } else {
+                    self.style.pointerEvents=''; self.querySelector('svg').style.animation='';
+                }
+            })
+            .catch(function(){ self.style.pointerEvents=''; self.querySelector('svg').style.animation=''; });
+    });
+})();
+var _s=document.createElement('style');_s.textContent='@keyframes spin{to{transform:rotate(360deg);}}';document.head.appendChild(_s);
+</script>
+<!-- motion-primitives-static:runtime -->
+<script src="motion-primitives.js" defer data-motion-primitives-static></script>
+<style data-vins-light>
+/* Vins Cloud light theme (matches dashboard) */
+html{ background:#eef0ff !important; color-scheme:light !important; }
+html body{ background-color:#eef0ff !important;
+  background-image:
+    radial-gradient(40vw 40vw at 8% 6%, rgba(167,139,250,.45), transparent 60%),
+    radial-gradient(38vw 38vw at 92% 12%, rgba(129,140,248,.35), transparent 60%),
+    radial-gradient(42vw 42vw at 85% 88%, rgba(240,171,252,.28), transparent 62%),
+    radial-gradient(40vw 40vw at 12% 92%, rgba(165,243,252,.30), transparent 62%) !important;
+  background-attachment:fixed !important; }
+:root{ --bg:#eef0ff; --bg-2:#f7f6ff; --panel:#ffffff; --panel-2:#f7f6ff; --surface:#f1effc; --line:#e3e0f7; --line-soft:#ece9fb;
+  --ink:#1e1b4b; --ink-soft:#4b4880; --ink-faint:#625f8d; --ink-ghost:#b8b5d6; }
+.glow{ background:transparent !important; }
+</style>
+</body>
+</html>

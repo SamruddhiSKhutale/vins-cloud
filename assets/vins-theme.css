@@ -1,0 +1,43 @@
+/* ==================================================================
+   Vins Cloud — Cloud White + Indigo + Soft Lilac theme layer for the sandbox pages.
+   Loaded last in <head>, so it only re-points the design tokens the
+   pages already use (colours, fonts, radii, shadows). Remove the
+   <link> to get the original look back.
+   ================================================================== */
+:root,
+html[data-crew],
+html[data-crew="girls"],
+html[data-crew="boys"]{
+  /* Cloud White surfaces with a soft lilac wash */
+  --sky-1:#f8f9ff; --sky-2:#f3f0ff; --sky-3:#f8f9ff;
+  --card:#ffffff; --card-2:#f7f5ff; --sunk:#f1effc;
+  --line:#e7e4f8; --line-2:#d6cff7;
+  --ink:#1e1b4b; --ink-2:#4b4880; --ink-3:#8b88b0;
+
+  /* Indigo + Soft Lilac accent */
+  --a:#4f46e5; --a-2:#a78bfa; --a-deep:#3730a3; --a-soft:#ede9fe; --a-line:#c4b5fd;
+  --grad:linear-gradient(135deg,#a78bfa 0%,#4f46e5 60%,#3730a3 100%);
+  --grape:#7c3aed; --grape-soft:#ede9fe;
+
+  /* calmer geometry */
+  --r-xl:18px; --r-lg:14px; --r-md:12px; --r-sm:8px;
+  --bounce:cubic-bezier(.22,1,.36,1);
+  --sticker:0 1px 2px rgba(30,27,75,.05), 0 10px 28px -14px rgba(30,27,75,.18);
+  --sticker-hi:0 2px 4px rgba(30,27,75,.06), 0 16px 36px -14px rgba(30,27,75,.24);
+
+  --f-display:'Inter',-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif;
+  --f-body:'Inter',-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif;
+}
+
+body{ -webkit-font-smoothing:antialiased; letter-spacing:-.005em; }
+h1,h2,h3{ letter-spacing:-.02em; }
+
+/* drop the cartoon drifting clouds behind the access gate */
+.grid-lines{ display:none !important; }
+
+/* access gate card: flat, crisp shadow instead of the "sticker" offset */
+.gate{
+  border:1px solid var(--line) !important;
+  border-radius:20px !important;
+  box-shadow:0 1px 3px rgba(30,27,75,.06), 0 30px 70px -30px rgba(79,70,229,.28) !important;
+}

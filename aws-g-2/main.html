@@ -1,0 +1,727 @@
+<!DOCTYPE html>
+<html lang="en" data-crew="girls">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AWS Girls-2 · Access</title>
+
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Nunito:wght@500;600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css">
+
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/animejs/3.2.2/anime.min.js"></script>
+
+    <style>
+        /* ══════════════════════════════════════════════════════════════
+           ACCESS GATE — "CLOUD BUDDY" UI (v6), matching the lab console.
+           The mascot acts out the check: busy while checking, cheering
+           when access is granted, sad when no session is found.
+           ══════════════════════════════════════════════════════════════ */
+        :root {
+            --sky-1:#dff0ff; --sky-2:#f3e9ff; --sky-3:#fff6e9;
+            --card-2:#f7f5ff; --sunk:#f1eefb; --line:#e6e1f7; --line-2:#d6cfee;
+            --ink:#231f45; --ink-2:#5a5682; --ink-3:#9893b8;
+            --a:#4f7cff; --a-2:#22c1ee; --a-deep:#2f56d6; --a-soft:#e8eeff; --a-line:#bccbff;
+            --sun:#ffc93c; --sun-deep:#e6a400; --mint:#20c387; --mint-deep:#139466; --mint-soft:#dcf8ec;
+            --red:#ff5c6c; --red-deep:#d63445; --red-soft:#ffe4e7; --grape:#8b6cff;
+            --grad:linear-gradient(135deg,var(--a-2),var(--a));
+            --bounce:cubic-bezier(.34,1.56,.64,1); --ease:cubic-bezier(.22,1,.36,1);
+            --f-display:'Fredoka','Nunito',system-ui,sans-serif;
+            --f-body:'Nunito',system-ui,sans-serif;
+        }
+        html[data-crew="girls"] {
+            --sky-1:#ffe6f2; --sky-2:#f0e8ff; --sky-3:#fff3e6;
+            --a:#ff4f9a; --a-2:#b07cff; --a-deep:#d92c78; --a-soft:#ffe8f3; --a-line:#ffc2dc;
+        }
+        * { margin:0; padding:0; box-sizing:border-box; }
+        html, body { height:100%; }
+        body {
+            font-family:var(--f-body); min-height:100vh; font-size:15px;
+            display:flex; justify-content:center; align-items:center; padding:16px;
+            background:var(--sky-1); color:var(--ink); overflow-x:hidden; position:relative;
+        }
+        .backdrop { position:fixed; inset:0; z-index:0; background:linear-gradient(170deg,var(--sky-1) 0%,var(--sky-2) 55%,var(--sky-3) 100%); }
+        .grid-lines { position:fixed; inset:0; z-index:0; pointer-events:none; overflow:hidden; }
+        .grid-lines::before, .grid-lines::after {
+            content:''; position:absolute; left:-200px; width:120px; height:42px; border-radius:42px; background:#fff;
+            box-shadow:34px -22px 0 6px #fff, 74px -6px 0 0 #fff; opacity:.9;
+        }
+        .grid-lines::before { top:12vh; animation:drift 70s linear infinite; }
+        .grid-lines::after { top:70vh; transform:scale(.7); animation:drift 95s linear infinite -45s; }
+        @keyframes drift { to { translate:calc(100vw + 400px) 0; } }
+
+        .gate {
+            position:relative; z-index:2; display:flex;
+            width:900px; max-width:100%; min-height:560px;
+            background:#fff; border:2px solid var(--line); border-radius:32px;
+            box-shadow:0 8px 0 var(--line-2), 0 40px 90px -30px rgba(70,50,160,.4);
+            overflow:hidden; opacity:0;
+        }
+
+        /* ══ LEFT: the mascot on a little hill of sky ══ */
+        .visual-panel {
+            flex:1; position:relative; overflow:hidden; display:grid; place-items:center; padding:30px 20px 120px;
+            background:radial-gradient(120% 80% at 50% 0%,#fff 0%,transparent 60%), linear-gradient(180deg,var(--a-soft),var(--sky-2));
+        }
+        .visual-panel::after {
+            content:''; position:absolute; left:-10%; right:-10%; bottom:-60px; height:150px; border-radius:50%;
+            background:var(--grad); opacity:.18;
+        }
+        .panel-caption { position:absolute; z-index:3; left:30px; right:30px; bottom:28px; }
+        .brand-row { display:flex; align-items:center; gap:11px; margin-bottom:10px; }
+        .brand-mark {
+            width:38px; height:38px; border-radius:13px; background:var(--grad); box-shadow:0 4px 0 var(--a-deep);
+            display:grid; place-items:center; transform:rotate(-6deg);
+            font-family:var(--f-display); font-weight:700; color:#fff; font-size:1.05em;
+        }
+        .brand-name { font-family:var(--f-display); font-weight:600; font-size:1.05em; }
+        .brand-name span { color:var(--a); }
+        .panel-caption p { font-family:var(--f-display); font-weight:600; font-size:1.15em; line-height:1.4; color:var(--ink); }
+
+        /* ══ RIGHT: access flow ══ */
+        .gate-panel { flex:1; padding:40px 44px; display:flex; flex-direction:column; justify-content:center; }
+        .view { display:none; }
+        .view.on { display:block; }
+        h2 { font-family:var(--f-display); font-weight:700; font-size:1.9em; line-height:1.1; margin-bottom:8px; }
+        .subtitle { color:var(--ink-2); font-size:.95em; line-height:1.6; margin-bottom:26px; }
+
+        .step {
+            display:flex; align-items:center; gap:13px; padding:13px 14px; margin-bottom:10px;
+            border-radius:16px; background:var(--card-2); border:2px solid var(--line);
+            transition:border-color .3s, background .3s, transform .45s var(--bounce);
+        }
+        .step-dot {
+            width:30px; height:30px; border-radius:10px; flex:0 0 auto; display:grid; place-items:center;
+            background:#fff; border:3px solid var(--line-2); transition:background .3s, border-color .3s, transform .45s var(--bounce);
+        }
+        .step-dot::after { content:''; width:8px; height:8px; border-radius:50%; background:var(--line-2); transition:background .3s; }
+        .step.active { border-color:var(--a-line); background:var(--a-soft); transform:translateX(4px); }
+        .step.active .step-dot { border-color:var(--a); }
+        .step.active .step-dot::after { background:var(--a); animation:boing .9s var(--bounce) infinite; }
+        .step.done { border-color:#a6efcf; background:var(--mint-soft); }
+        .step.done .step-dot { background:var(--mint); border-color:var(--mint); transform:rotate(-8deg); box-shadow:0 3px 0 var(--mint-deep); }
+        .step.done .step-dot::after { content:'✓'; width:auto; height:auto; background:none; color:#fff; font:800 14px var(--f-body); }
+        .step.fail { border-color:#ffc7cd; background:var(--red-soft); }
+        .step.fail .step-dot { background:var(--red); border-color:var(--red); box-shadow:0 3px 0 var(--red-deep); }
+        .step.fail .step-dot::after { content:'✕'; width:auto; height:auto; background:none; color:#fff; font:800 13px var(--f-body); }
+        @keyframes boing { 0%,100% { transform:scale(1); } 40% { transform:scale(1.6); } }
+        .step-label { font-size:.95em; font-weight:700; color:var(--ink-2); flex:1; }
+        .step.active .step-label, .step.done .step-label { color:var(--ink); }
+        .step-state { font:600 .8em var(--f-display); color:var(--ink-3); }
+        .step.active .step-state { color:var(--a-deep); }
+        .step.done .step-state { color:var(--mint-deep); }
+        .step.fail .step-state { color:var(--red-deep); }
+
+        .who {
+            display:flex; align-items:center; gap:14px; padding:14px; border-radius:18px;
+            background:var(--card-2); border:2px solid var(--line); margin-bottom:18px;
+        }
+        .who-avatar {
+            width:50px; height:50px; border-radius:50%; flex:0 0 auto; background:var(--grad);
+            box-shadow:0 0 0 3px #fff, 0 0 0 5px var(--a-line);
+            display:grid; place-items:center; font-family:var(--f-display); font-weight:700; font-size:1.2em; color:#fff;
+            background-size:cover; background-position:center;
+        }
+        .who-avatar.photo { color:transparent; font-size:0; }
+        .who-meta { min-width:0; }
+        .who-name { font-family:var(--f-display); font-weight:600; font-size:1.08em; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+        .who-mail { font-size:.84em; color:var(--ink-3); margin-top:2px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+        .badge-ok {
+            display:inline-flex; align-items:center; gap:7px; font:600 .82em var(--f-display);
+            color:var(--mint-deep); background:var(--mint-soft); border:2px solid #a6efcf;
+            padding:5px 13px; border-radius:999px; margin-bottom:14px;
+        }
+        .badge-ok::before { content:''; width:7px; height:7px; border-radius:50%; background:var(--mint); }
+        .badge-ok--lg::before { display:none; }
+
+        .bar { height:14px; border-radius:14px; background:var(--sunk); border:2px solid var(--line); overflow:hidden; }
+        .bar > i { display:block; height:100%; width:0; border-radius:14px; background:repeating-linear-gradient(-45deg,var(--a) 0 10px,var(--a-2) 10px 20px); background-size:28px 28px; animation:candy 1s linear infinite; }
+        @keyframes candy { to { background-position:28px 0; } }
+        .bar-note { font:600 .82em var(--f-display); color:var(--ink-3); margin-top:10px; }
+
+        .btn {
+            width:100%; padding:15px; border:0; border-radius:18px; cursor:pointer;
+            font:600 1.02em var(--f-display); color:#fff; background:var(--grad); box-shadow:0 6px 0 var(--a-deep);
+            position:relative; overflow:hidden; transition:transform .4s var(--bounce), box-shadow .1s;
+            display:inline-flex; align-items:center; justify-content:center; gap:8px; text-decoration:none;
+        }
+        .btn:hover { transform:translateY(-3px) rotate(-1deg); }
+        .btn:active { transform:translateY(5px); box-shadow:0 1px 0 var(--a-deep); }
+        .btn.ghost { background:var(--card-2); color:var(--ink-2); box-shadow:0 6px 0 var(--line-2); margin-top:14px; }
+        .btn.ghost:active { box-shadow:0 1px 0 var(--line-2); }
+        .btn .sheen { position:absolute; top:0; left:-60%; width:40%; height:100%; background:linear-gradient(90deg,transparent,rgba(255,255,255,.5),transparent); pointer-events:none; }
+        .btn:hover .sheen { animation:sheen .9s var(--ease); }
+        @keyframes sheen { to { left:140%; } }
+        .notice-icon { display:none; }
+
+        .loc-card { background:var(--card-2); border:2px solid var(--line); border-radius:18px; padding:8px; margin:0 0 20px; }
+        .loc-map { position:relative; height:150px; border-radius:12px; overflow:hidden; background:var(--sunk); }
+        .loc-map iframe { width:100%; height:100%; border:0; display:block; }
+        .loc-map-skeleton {
+            position:absolute; inset:0; display:flex; gap:9px; align-items:center; justify-content:center;
+            font:600 13px var(--f-display); color:var(--ink-2); background:var(--sunk);
+            transition:opacity .45s ease, visibility .45s ease;
+        }
+        .loc-map-skeleton i { color:var(--a); }
+        .loc-map.loaded .loc-map-skeleton { opacity:0; visibility:hidden; }
+
+        /* the mascot reacts to the check (states set by _gate.show) */
+        html body #hero[data-state] .buddy-say::before { content:'Checking your pass…'; }
+        html body #hero[data-state="running"] .buddy-say::before { content:'Welcome in! 🎉'; }
+        html body #hero[data-state="deleted"] .buddy-say::before { content:'Sign in first, friend 🔑'; }
+
+        @media (max-width:900px) {
+            .gate { flex-direction:column; min-height:0; }
+            .visual-panel { padding:20px 20px 110px; }
+            .visual-panel .buddy { max-width:200px; }
+            .gate-panel { padding:30px 24px 34px; }
+        }
+/* the mascot */
+.buddy{ position:relative; width:100%; max-width:320px; justify-self:center; aspect-ratio:1; }
+.buddy svg{ width:100%; height:100%; overflow:visible; }
+.buddy .b-body{ transform-origin:160px 200px; animation:float 4s ease-in-out infinite; }
+@keyframes float{ 50%{ transform:translateY(-10px); } }
+.buddy .b-shadow{ transform-origin:160px 292px; animation:shadow 4s ease-in-out infinite; }
+@keyframes shadow{ 50%{ transform:scaleX(.8); opacity:.5; } }
+.buddy .b-cloud{ fill:#fff; stroke:var(--ink); stroke-width:5; stroke-linejoin:round; }
+.buddy .b-cheek{ fill:var(--a); opacity:.28; }
+.buddy .b-line{ fill:none; stroke:var(--ink); stroke-width:5; stroke-linecap:round; stroke-linejoin:round; }
+.buddy .b-fill{ fill:var(--ink); }
+.buddy .b-laptop{ fill:var(--a-soft); stroke:var(--ink); stroke-width:5; stroke-linejoin:round; }
+.buddy .b-screen{ fill:var(--a); transition:fill .5s; }
+.buddy .b-acc-a{ fill:var(--a); stroke:var(--ink); stroke-width:5; stroke-linejoin:round; }
+.buddy .b-acc-b{ fill:var(--a-2); stroke:var(--ink); stroke-width:5; stroke-linejoin:round; }
+.buddy .b-bow,.buddy .b-cap{ display:none; }
+html[data-crew="girls"] .buddy .b-bow{ display:inline; }
+html[data-crew="boys"] .buddy .b-cap{ display:inline; }
+.buddy .b-face > g,.buddy .b-fx > g{ display:none; }
+.buddy .b-zz text{ font:700 26px var(--f-display); fill:var(--a); }
+.buddy .b-zz text{ animation:zz 2.6s ease-in-out infinite; opacity:0; }
+.buddy .b-zz text:nth-child(2){ animation-delay:.9s; } .buddy .b-zz text:nth-child(3){ animation-delay:1.8s; }
+@keyframes zz{ 0%{ opacity:0; transform:translate(0,0) scale(.6); } 30%{ opacity:1; } 100%{ opacity:0; transform:translate(26px,-50px) scale(1.2); } }
+.buddy .b-gear{ transform-box:fill-box; transform-origin:center; animation:spin 2.2s linear infinite; fill:var(--sun); stroke:var(--ink); stroke-width:4; }
+.buddy .b-dots circle{ fill:#fff; animation:boing .9s var(--bounce) infinite; transform-box:fill-box; transform-origin:center; }
+.buddy .b-dots circle:nth-child(2){ animation-delay:.15s; } .buddy .b-dots circle:nth-child(3){ animation-delay:.3s; }
+.buddy .b-confetti rect,.buddy .b-confetti circle{ transform-box:fill-box; transform-origin:center; animation:pop 1.8s var(--bounce) infinite; }
+.buddy .b-confetti :nth-child(2n){ animation-delay:.3s; } .buddy .b-confetti :nth-child(3n){ animation-delay:.6s; }
+@keyframes pop{ 0%{ transform:scale(.5) rotate(0); opacity:0; } 30%{ transform:scale(1.1) rotate(90deg); opacity:1; } 100%{ transform:scale(.8) rotate(200deg) translateY(-14px); opacity:0; } }
+.buddy .b-tear{ fill:var(--a-2); animation:tear 2s ease-in infinite; transform-box:fill-box; }
+@keyframes tear{ 0%{ transform:translateY(0); opacity:0; } 20%{ opacity:1; } 100%{ transform:translateY(26px); opacity:0; } }
+.buddy .b-arm{ transform-box:fill-box; }
+.buddy .b-arm-l{ transform-origin:100% 50%; } .buddy .b-arm-r{ transform-origin:0% 50%; }
+/* stopped: asleep on the laptop */
+#hero[data-state="stopped"] .b-face .f-sleep, #hero:not([data-state]) .b-face .f-sleep,
+#hero[data-state="stopped"] .b-fx .fx-zz, #hero:not([data-state]) .b-fx .fx-zz{ display:inline; }
+#hero[data-state="stopped"] .b-body,#hero:not([data-state]) .b-body{ animation:snore 3.4s ease-in-out infinite; }
+@keyframes snore{ 50%{ transform:translateY(4px) scale(1.03,.97); } }
+#hero[data-state="stopped"] .b-screen{ fill:#c9c3e6; }
+/* starting: busy typing */
+#hero[data-state="starting"] .b-face .f-focus, #hero[data-state="starting"] .b-fx .fx-work{ display:inline; }
+#hero[data-state="starting"] .b-screen{ fill:var(--sun); }
+#hero[data-state="starting"] .b-arm-l{ animation:type .25s ease-in-out infinite alternate; }
+#hero[data-state="starting"] .b-arm-r{ animation:type .25s ease-in-out infinite alternate-reverse; }
+@keyframes type{ to{ transform:translateY(-6px) rotate(-8deg); } }
+/* running: cheering */
+#hero[data-state="running"] .b-face .f-happy, #hero[data-state="running"] .b-fx .fx-party{ display:inline; }
+#hero[data-state="running"] .b-screen{ fill:var(--mint); }
+#hero[data-state="running"] .b-body{ animation:hop 1.4s var(--bounce) infinite; }
+@keyframes hop{ 0%,100%{ transform:translateY(0); } 30%{ transform:translateY(-22px) rotate(-3deg); } 55%{ transform:translateY(0) scale(1.04,.96); } }
+#hero[data-state="running"] .b-arm-l{ animation:wave .5s ease-in-out infinite alternate; }
+#hero[data-state="running"] .b-arm-r{ animation:wave .5s ease-in-out infinite alternate-reverse; }
+@keyframes wave{ from{ transform:rotate(-30deg) translateY(-20px); } to{ transform:rotate(10deg) translateY(-26px); } }
+/* deleted: sad */
+#hero[data-state="deleted"] .b-face .f-sad, #hero[data-state="deleted"] .b-fx .fx-sad{ display:inline; }
+#hero[data-state="deleted"] .b-screen{ fill:var(--red); }
+#hero[data-state="deleted"] .b-body{ animation:droop 3s ease-in-out infinite; }
+@keyframes droop{ 50%{ transform:translateY(6px) rotate(2deg); } }
+.buddy-say{ position:absolute; top:4%; right:2%; max-width:150px; padding:9px 13px; border-radius:16px 16px 16px 4px; font:600 13px/1.3 var(--f-display); color:var(--ink); background:#fff; border:2px solid var(--line);
+  box-shadow:0 4px 0 var(--line-2); animation:bob 3s ease-in-out infinite; }
+.buddy-say::before{ content:'Zzz… start me up!'; }
+#hero[data-state="starting"] .buddy-say::before{ content:'Setting up your cloud…'; }
+#hero[data-state="running"] .buddy-say::before{ content:'Yay! You\2019re live 🎉'; }
+#hero[data-state="deleted"] .buddy-say::before{ content:'Sandbox deleted…'; }
+
+@keyframes bob{ 50%{ transform:translateY(-6px); } }
+@keyframes spin{ to{ transform:rotate(360deg); } }
+@media (prefers-reduced-motion:reduce){ *,*::before,*::after{ animation-duration:.001ms !important; animation-iteration-count:1 !important; } }
+    </style>
+<!-- motion-primitives-static:start -->
+<link rel="stylesheet" href="../motion-primitives.css" data-motion-primitives-static>
+<!-- motion-primitives-static:end -->
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../assets/vins-theme.css" data-vins-theme>
+<link rel="stylesheet" href="../assets/vins-glass.css" data-vins-glass>
+<link rel="stylesheet" href="../assets/vins-apple.css" data-vins-apple>
+</head>
+<body>
+
+<div class="backdrop"></div>
+<div class="grid-lines"></div>
+
+<div class="gate" id="card">
+
+    <div class="visual-panel">
+        <div class="buddy" id="hero" data-state="starting" aria-hidden="true">
+            <div class="buddy-say"></div>
+            <svg viewBox="0 0 320 320" aria-hidden="true">
+              <ellipse class="b-shadow" cx="160" cy="292" rx="92" ry="12" fill="rgba(35,31,69,.12)"/>
+              <g class="b-body">
+                <!-- outline layer, then fill layer: a puffy cloud with one clean edge -->
+                <g fill="#231f45">
+                  <circle cx="104" cy="178" r="53"/><circle cx="160" cy="140" r="67"/><circle cx="220" cy="172" r="55"/>
+                  <ellipse cx="160" cy="214" rx="96" ry="45"/>
+                </g>
+                <g fill="#fff">
+                  <circle cx="104" cy="178" r="48"/><circle cx="160" cy="140" r="62"/><circle cx="220" cy="172" r="50"/>
+                  <ellipse cx="160" cy="214" rx="91" ry="40"/>
+                </g>
+                <ellipse cx="138" cy="112" rx="22" ry="11" fill="#eef2ff" transform="rotate(-20 138 112)"/>
+                <ellipse class="b-cheek" cx="112" cy="178" rx="13" ry="8"/>
+                <ellipse class="b-cheek" cx="208" cy="178" rx="13" ry="8"/>
+                <g class="b-face">
+                  <g class="f-sleep">
+                    <path class="b-line" d="M122 158q12 11 24 0M174 158q12 11 24 0"/>
+                    <ellipse class="b-fill" cx="160" cy="184" rx="6" ry="5"/>
+                  </g>
+                  <g class="f-focus">
+                    <circle class="b-fill" cx="136" cy="162" r="7"/><circle class="b-fill" cx="184" cy="162" r="7"/>
+                    <circle cx="138" cy="159" r="2.4" fill="#fff"/><circle cx="186" cy="159" r="2.4" fill="#fff"/>
+                    <path class="b-line" d="M122 142l20 6M198 142l-20 6M150 184q10 5 20 0"/>
+                  </g>
+                  <g class="f-happy">
+                    <path class="b-line" d="M122 164q12-16 24 0M174 164q12-16 24 0"/>
+                    <path d="M140 176q20 30 40 0z" fill="#231f45" stroke="#231f45" stroke-width="5" stroke-linejoin="round"/>
+                    <path d="M150 188q10 8 20 0q-10-6-20 0z" fill="#ff7a93"/>
+                  </g>
+                  <g class="f-sad">
+                    <circle class="b-fill" cx="136" cy="164" r="6.5"/><circle class="b-fill" cx="184" cy="164" r="6.5"/>
+                    <path class="b-line" d="M124 146l18-6M196 146l-18-6M144 192q16-14 32 0"/>
+                  </g>
+                </g>
+                <!-- girls: a bow -->
+                <g class="b-bow">
+                  <path class="b-acc-a" d="M196 86l-34-18v40zM196 86l34-18v40z"/>
+                  <circle class="b-acc-b" cx="196" cy="87" r="11"/>
+                </g>
+                <!-- boys: a cap -->
+                <g class="b-cap">
+                  <path class="b-acc-a" d="M108 98a56 46 0 0 1 104 0z"/>
+                  <path class="b-acc-b" d="M200 96h52q8 0 6 8q-2 6-12 6h-46z"/>
+                  <circle class="b-acc-b" cx="160" cy="54" r="7"/>
+                </g>
+                <!-- laptop -->
+                <rect class="b-laptop" x="108" y="198" width="104" height="58" rx="10"/>
+                <circle class="b-screen" cx="160" cy="226" r="11"/>
+                <rect class="b-laptop" x="94" y="252" width="132" height="14" rx="7"/>
+                <ellipse class="b-arm b-arm-l b-laptop" cx="104" cy="236" rx="15" ry="11" style="fill:#fff"/>
+                <ellipse class="b-arm b-arm-r b-laptop" cx="216" cy="236" rx="15" ry="11" style="fill:#fff"/>
+              </g>
+              <g class="b-fx">
+                <g class="fx-zz b-zz"><text x="226" y="96">z</text><text x="244" y="76">Z</text><text x="264" y="52">Z</text></g>
+                <g class="fx-work">
+                  <path class="b-gear" d="M262 70l6 0 2 7 6 3 6-4 4 4-4 6 3 6 7 2v6l-7 2-3 6 4 6-4 4-6-4-6 3-2 7h-6l-2-7-6-3-6 4-4-4 4-6-3-6-7-2v-6l7-2 3-6-4-6 4-4 6 4 6-3z"/>
+                  <circle cx="265" cy="93" r="7" fill="#fff" stroke="#231f45" stroke-width="4"/>
+                  <g class="b-dots"><circle cx="58" cy="120" r="6" stroke="#231f45" stroke-width="3"/><circle cx="78" cy="108" r="6" stroke="#231f45" stroke-width="3"/><circle cx="98" cy="100" r="6" stroke="#231f45" stroke-width="3"/></g>
+                </g>
+                <g class="fx-party b-confetti">
+                  <rect x="54" y="80" width="12" height="7" rx="2" fill="#ffc93c"/>
+                  <circle cx="270" cy="70" r="6" fill="#20c387"/>
+                  <rect x="250" y="130" width="12" height="7" rx="2" fill="#8b6cff"/>
+                  <circle cx="70" cy="132" r="6" fill="#ff5c6c"/>
+                  <rect x="96" y="52" width="10" height="7" rx="2" fill="#22c1ee"/>
+                  <circle cx="230" cy="40" r="5" fill="#ffc93c"/>
+                  <rect x="40" y="170" width="11" height="7" rx="2" fill="#20c387"/>
+                  <circle cx="286" cy="160" r="5" fill="#ff4f9a"/>
+                </g>
+                <g class="fx-sad"><path class="b-tear" d="M190 172q6 10 0 14q-6-4 0-14z" stroke="#231f45" stroke-width="2.5"/></g>
+              </g>
+            </svg>
+        </div>
+        <div class="panel-caption">
+            <div class="brand-row">
+                <div class="brand-mark">V</div>
+                <div class="brand-name">Vins <span>Cloud</span></div>
+            </div>
+            <p>Secure access to your AWS Girls console-2.</p>
+        </div>
+    </div>
+
+    <div class="gate-panel">
+
+        <div class="view on" id="viewChecking">
+            <h2>Checking access</h2>
+            <p class="subtitle">One moment while we pick up your existing session.</p>
+            <div class="step active" id="stepAuth">
+                <span class="step-dot"></span>
+                <span class="step-label">Detecting your session</span>
+                <span class="step-state">Checking...</span>
+            </div>
+            <div class="step" id="stepWifi">
+                <span class="step-dot"></span>
+                <span class="step-label">Checking network / WiFi</span>
+                <span class="step-state">Waiting</span>
+            </div>
+            <div class="step" id="stepOpen">
+                <span class="step-dot"></span>
+                <span class="step-label">Opening the console</span>
+                <span class="step-state">Waiting</span>
+            </div>
+        </div>
+
+        <div class="view" id="viewGranted">
+            <span class="badge-ok badge-ok--lg"><i class="fas fa-shield-halved"></i> Access granted</span>
+            <h2>Welcome back</h2>
+            <p class="subtitle">Signed in automatically from the Hands-On Playground.</p>
+            <div class="who">
+                <div class="who-avatar" id="whoAvatar">U</div>
+                <div class="who-meta">
+                    <div class="who-name" id="whoName">User</div>
+                    <div class="who-mail" id="whoMail"></div>
+                </div>
+            </div>
+            <div class="loc-card">
+                <div class="loc-map" id="locMap">
+                    <iframe id="locMapFrame" title="Sign-in location" loading="lazy" referrerpolicy="no-referrer"></iframe>
+                    <div class="loc-map-skeleton" id="locMapSkeleton"><i class="fas fa-location-crosshairs"></i> Pinpointing location&hellip;</div>
+                </div>
+            </div>
+            <div class="bar"><i id="goBar"></i></div>
+            <p class="bar-note">Opening your AWS console...</p>
+        </div>
+
+        <div class="view" id="viewNoSession">
+            <span class="notice-icon">&#128273;</span>
+            <h2>You're not signed in</h2>
+            <p class="subtitle">This console picks up the session you already have on the Hands-On Playground. Sign in there once and you'll come straight through next time.</p>
+            <a class="btn" href="../hand-on.html"><span class="sheen"></span>Go to the Playground</a>
+
+    </div>
+</div>
+
+<script>
+/* ══════════ presentation ══════════ */
+(function () {
+    const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+    window.addEventListener('load', () => {
+        if (reduce) { document.getElementById('card').style.opacity = 1; return; }
+        gsap.timeline({ defaults: { ease: 'power3.out' } })
+            .to('#card', { opacity: 1, y: 0, duration: 0.7 })
+            .from('.step', { y: 14, opacity: 0, duration: 0.5, stagger: 0.08 }, '-=0.35')
+            .from('.panel-caption', { y: 16, opacity: 0, duration: 0.55 }, '-=0.5');
+    });
+
+    window._gate = {
+        show(id) {
+            document.querySelectorAll('.view').forEach(v => v.classList.remove('on'));
+            const v = document.getElementById(id);
+            if (!v) return;
+            v.classList.add('on');
+            /* the mascot acts out each step: busy, cheering, or sad */
+            const hero = document.getElementById('hero');
+            if (hero) hero.dataset.state = { viewGranted: 'running', viewNoSession: 'deleted' }[id] || 'starting';
+            if (reduce || typeof anime === 'undefined') return;
+            anime({
+                targets: '#' + id + ' > *',
+                translateY: [12, 0], opacity: [0, 1],
+                delay: anime.stagger(60), duration: 420, easing: 'easeOutQuad'
+            });
+        },
+        step(id, state, text) {
+            const el = document.getElementById(id);
+            if (!el) return;
+            el.classList.remove('active', 'done', 'fail');
+            if (state) el.classList.add(state);
+            const s = el.querySelector('.step-state');
+            if (s && text) s.textContent = text;
+        },
+        bar(ms) {
+            const el = document.getElementById('goBar');
+            if (!el) return;
+            if (reduce || typeof anime === 'undefined') { el.style.width = '100%'; return; }
+            anime({ targets: el, width: ['0%', '100%'], duration: ms, easing: 'linear' });
+        }
+    };
+})();
+</script>
+
+
+<script type="module">
+/* ══════════════════════════════════════════════════════════════
+   AUTOMATIC SIGN-IN DETECTION
+   No login form here any more. hand-on.html, dashboard.html and this
+   page all use the same Firebase project, so the session the student
+   already has is picked up directly — nothing is re-entered.
+   ══════════════════════════════════════════════════════════════ */
+import { initializeApp }   from "https://www.gstatic.com/firebasejs/12.12.1/firebase-app.js";
+import { getAnalytics }    from "https://www.gstatic.com/firebasejs/12.12.1/firebase-analytics.js";
+import { getAuth, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/12.12.1/firebase-auth.js";
+import {
+    getFirestore, doc, getDoc, setDoc, addDoc, collection, serverTimestamp
+} from "https://www.gstatic.com/firebasejs/12.12.1/firebase-firestore.js";
+
+const firebaseConfig = {
+    apiKey: "AIzaSyCnuw9gryQYmk3SXVyJyw9piH5VpuapDj4",
+    authDomain: "veera730pmoffline.firebaseapp.com",
+    projectId: "veera730pmoffline",
+    storageBucket: "veera730pmoffline.firebasestorage.app",
+    messagingSenderId: "302438121216",
+    appId: "1:302438121216:web:bb010db38d4225d656bde5",
+    measurementId: "G-624V2DN4F8"
+};
+
+const app  = initializeApp(firebaseConfig);
+try { getAnalytics(app); } catch (e) { /* analytics is optional */ }
+const auth = getAuth(app);
+const db   = getFirestore(app);
+
+const gate = window._gate;
+const $ = id => document.getElementById(id);
+
+/* ══════════════════════════════════════════════════════════════
+   IP + LOCATION
+   Looked up from the browser against a public IP-geolocation service,
+   so there is no permission prompt. Two providers are tried in turn and
+   each is given a short timeout — if both are unreachable the access is
+   still recorded, just without the network details.
+   ══════════════════════════════════════════════════════════════ */
+const NET_TIMEOUT_MS = 6000;
+
+/* ══ IP ALLOWLIST — only the approved lab WiFi may open the console
+     183.82.125.5  → Lab WiFi 1
+     115.98.36.199 → Lab WiFi 2  ══ */
+const ALLOWED_IPS = ['183.82.125.5', '115.98.36.199'];
+function isIpAllowed(net){
+    return !!(net && net.ip && ALLOWED_IPS.includes(String(net.ip).trim()));
+}
+
+async function fetchJSON(url){
+    const ctl = new AbortController();
+    const t = setTimeout(() => ctl.abort(), NET_TIMEOUT_MS);
+    try {
+        const res = await fetch(url, { signal: ctl.signal, cache: 'no-store' });
+        if(!res.ok) return null;
+        return await res.json();
+    } catch(e){
+        return null;
+    } finally {
+        clearTimeout(t);
+    }
+}
+
+async function lookupNetwork(){
+    /* ipwho.is first, ipapi.co as the fallback — both are free and CORS-open */
+    const d1 = await fetchJSON('https://ipwho.is/');
+    if(d1 && d1.success !== false && d1.ip){
+        return {
+            ip: d1.ip,
+            city: d1.city || '',
+            region: d1.region || '',
+            country: d1.country || '',
+            countryCode: d1.country_code || '',
+            postal: d1.postal || '',
+            latitude: d1.latitude ?? null,
+            longitude: d1.longitude ?? null,
+            isp: (d1.connection && d1.connection.isp) || '',
+            org: (d1.connection && d1.connection.org) || '',
+            timezone: (d1.timezone && d1.timezone.id) || '',
+            source: 'ipwho.is'
+        };
+    }
+
+    const d2 = await fetchJSON('https://ipapi.co/json/');
+    if(d2 && !d2.error && d2.ip){
+        return {
+            ip: d2.ip,
+            city: d2.city || '',
+            region: d2.region || '',
+            country: d2.country_name || '',
+            countryCode: d2.country_code || '',
+            postal: d2.postal || '',
+            latitude: d2.latitude ?? null,
+            longitude: d2.longitude ?? null,
+            isp: d2.org || '',
+            org: d2.org || '',
+            timezone: d2.timezone || '',
+            source: 'ipapi.co'
+        };
+    }
+
+    return null;
+}
+
+function placeLabel(net){
+    if(!net) return 'Location unavailable';
+    const parts = [net.city, net.region, net.country].filter(Boolean);
+    return parts.length ? parts.join(', ') : 'Location unavailable';
+}
+
+/* Small location map on the Access-granted card. Uses the latitude/longitude
+   already returned by the IP lookup and a keyless OpenStreetMap embed - no API
+   key, no permission prompt, and nothing sent to Firebase. */
+function showLocationMap(net){
+    const wrap  = $('locMap');
+    const frame = $('locMapFrame');
+    if(!wrap || !frame) return;
+
+    const lat = net ? Number(net.latitude)  : NaN;
+    const lon = net ? Number(net.longitude) : NaN;
+    if(!isFinite(lat) || !isFinite(lon)){
+        wrap.style.display = 'none';   // no coordinates - hide the map cleanly
+        return;
+    }
+
+    const d = 0.02; // ~2km padding around the point
+    const bbox = [lon - d, lat - d, lon + d, lat + d].map(n => n.toFixed(5)).join('%2C');
+    frame.addEventListener('load', () => wrap.classList.add('loaded'), { once:true });
+    frame.src = 'https://www.openstreetmap.org/export/embed.html?bbox=' + bbox +
+                '&layer=mapnik&marker=' + lat.toFixed(5) + '%2C' + lon.toFixed(5);
+}
+
+/* Writes one immutable log entry, and a last-seen summary on the profile. */
+async function recordAccess(user, net){
+    const entry = {
+        uid: user.uid,
+        email: user.email || '',
+        name: user.displayName || '',
+        sandbox: 'aws-g-2',
+        page: (location.pathname.split('/').pop() || 'main.html'),
+
+        ip: net ? net.ip : null,
+        city: net ? net.city : '',
+        region: net ? net.region : '',
+        country: net ? net.country : '',
+        countryCode: net ? net.countryCode : '',
+        postal: net ? net.postal : '',
+        latitude: net ? net.latitude : null,
+        longitude: net ? net.longitude : null,
+        isp: net ? net.isp : '',
+        org: net ? net.org : '',
+        ipTimezone: net ? net.timezone : '',
+        lookupSource: net ? net.source : 'unavailable',
+
+        userAgent: navigator.userAgent || '',
+        language: navigator.language || '',
+        platform: (navigator.userAgentData && navigator.userAgentData.platform) || navigator.platform || '',
+        screen: (window.screen ? screen.width + 'x' + screen.height : ''),
+        deviceTimezone: (Intl.DateTimeFormat().resolvedOptions().timeZone) || '',
+        at: serverTimestamp()
+    };
+
+    /* the full history, one document per access */
+    await addDoc(collection(db, 'accessLogs'), entry);
+
+    /* and a quick-look summary on the student's own record */
+    await setDoc(doc(db, 'veeraUsers', user.uid), {
+        lastIp: entry.ip,
+        lastCity: entry.city,
+        lastRegion: entry.region,
+        lastCountry: entry.country,
+        lastIsp: entry.isp,
+        lastSandbox: entry.sandbox,
+        lastSeenAt: serverTimestamp()
+    }, { merge: true });
+}
+
+const sleep = ms => new Promise(r => setTimeout(r, ms));
+
+/* resolve the session once rather than listening forever */
+const sessionCheck = new Promise(resolve => {
+    const stop = onAuthStateChanged(auth, user => { stop(); resolve(user || null); });
+});
+
+/* start looking up the network straight away, alongside the auth check */
+const netCheck = lookupNetwork();
+
+(async () => {
+    /* 1 — who is already signed in? */
+    gate.step('stepAuth', 'active', 'Detecting...');
+    const user = await sessionCheck;
+
+    if (!user) {
+        gate.step('stepAuth', 'fail', 'None found');
+        setTimeout(() => gate.show('viewNoSession'), 380);
+        return;
+    }
+    gate.step('stepAuth', 'done', 'Detected');
+
+    /* 2 — show who we found */
+    const name  = user.displayName || (user.email ? user.email.split('@')[0] : 'User');
+    const email = user.email || '';
+    $('whoName').textContent = name;                    // textContent, never innerHTML
+    $('whoMail').textContent = email;
+    $('whoAvatar').textContent = name.trim().charAt(0).toUpperCase() || 'U';
+
+    /* the same profile photo they set on the dashboard, if there is one */
+    try {
+        const snap = await getDoc(doc(db, 'veeraUsers', user.uid));
+        const url  = snap.exists() ? snap.data().photoURL : '';
+        if (url) {
+            const av = $('whoAvatar');
+            av.style.backgroundImage = 'url("' + url + '")';
+            av.classList.add('photo');
+        }
+    } catch (e) { /* a missing profile doc is fine — the initial stands in */ }
+
+    /* 3 — check the network / WiFi (public IP) BEFORE granting access */
+    gate.step('stepWifi', 'active', 'Checking...');
+    const net = await netCheck;
+
+    /* record where this access came from (fire-and-forget) */
+    const saved = recordAccess(user, net)
+        .catch(e => console.error('Could not record this access:', e));
+
+    /* only the approved lab WiFi may open the console */
+    if (!isIpAllowed(net)) {
+        gate.step('stepWifi', 'fail', 'Not allowed');
+        gate.step('stepOpen', 'fail', 'Blocked');
+        await Promise.race([ saved, sleep(1500) ]);
+        const ipParam = (net && net.ip) ? '?ip=' + encodeURIComponent(net.ip) : '';
+        window.location.href = '../error.html' + ipParam;
+        return;
+    }
+    gate.step('stepWifi', 'done', 'Allowed');
+
+    /* 4 — network is approved: show the welcome card and go in */
+    const HOLD = 3400;
+    gate.step('stepOpen', 'active', 'Opening...');
+    gate.show('viewGranted');
+    gate.bar(HOLD);
+
+    showLocationMap(net);
+
+    /* hold the redirect until the log write lands, but never longer than 4s */
+    await Promise.all([ sleep(HOLD), Promise.race([ saved, sleep(4000) ]) ]);
+
+    window.location.href = 'veerawsg2.html';
+})();
+</script>
+
+<script type="text/javascript">
+    (function(c,l,a,r,i,t,y){
+        c[a]=c[a]||function(){(c[a].q=c[a].q||[]).push(arguments)};
+        t=l.createElement(r);t.async=1;t.src="https://www.clarity.ms/tag/"+i;
+        y=l.getElementsByTagName(r)[0];y.parentNode.insertBefore(t,y);
+    })(window, document, "clarity", "script", "wvhlpevow5");
+</script>
+
+<script type="text/javascript">
+  (function(e,c){if(!c.__SV){var l,h;window.mixpanel=c;c._i=[];c.init=function(q,r,f){function t(d,a){var g=a.split(".");2==g.length&&(d=d[g[0]],a=g[1]);d[a]=function(){d.push([a].concat(Array.prototype.slice.call(arguments,0)))}}var b=c;"undefined"!==typeof f?b=c[f]=[]:f="mixpanel";b.people=b.people||[];b.toString=function(d){var a="mixpanel";"mixpanel"!==f&&(a+="."+f);d||(a+=" (stub)");return a};b.people.toString=function(){return b.toString(1)+".people (stub)"};l="disable time_event track track_pageview track_links track_forms track_with_groups add_group set_group remove_group register register_once alias unregister identify name_tag set_config reset opt_in_tracking opt_out_tracking has_opted_in_tracking has_opted_out_tracking clear_opt_in_out_tracking start_batch_senders start_session_recording stop_session_recording people.set people.set_once people.unset people.increment people.append people.union people.track_charge people.clear_charges people.delete_user people.remove".split(" ");
+  for(h=0;h<l.length;h++)t(b,l[h]);var n="set set_once union unset remove delete".split(" ");b.get_group=function(){function d(p){a[p]=function(){b.push([g,[p].concat(Array.prototype.slice.call(arguments,0))])}}for(var a={},g=["get_group"].concat(Array.prototype.slice.call(arguments,0)),m=0;m<n.length;m++)d(n[m]);return a};c._i.push([q,r,f])};c.__SV=1.2;var k=e.createElement("script");k.type="text/javascript";k.async=!0;k.src="undefined"!==typeof MIXPANEL_CUSTOM_LIB_URL?MIXPANEL_CUSTOM_LIB_URL:"file:"===
+  e.location.protocol&&"//cdn.mxpnl.com/libs/mixpanel-2-latest.min.js".match(/^\/\//)?"https://cdn.mxpnl.com/libs/mixpanel-2-latest.min.js":"//cdn.mxpnl.com/libs/mixpanel-2-latest.min.js";e=e.getElementsByTagName("script")[0];e.parentNode.insertBefore(k,e)}})(document,window.mixpanel||[])
+
+  mixpanel.init('89c48b1d28413f9f6d544345a141e8c0', {
+    autocapture: true,
+    record_sessions_percent: 100,
+    api_host: 'https://api-eu.mixpanel.com',
+  })
+</script>
+
+<script src="../ai-agent-widget.js"></script>
+<!-- motion-primitives-static:runtime -->
+<script src="../motion-primitives.js" defer data-motion-primitives-static></script>
+</body>
+</html>

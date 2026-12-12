@@ -1,0 +1,552 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AWS Enterprise Sandbox | Admin: Havins Technology</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+
+    <style>
+        :root {
+            --aws-navy: #1a2332;
+            --aws-squid-ink: #0a0e17;
+            --aws-orange: #ff9900;
+            --aws-orange-glow: rgba(255,153,0,0.35);
+            --aws-blue: #29b6ff;
+            --success: #2ed573;
+            --danger: #ff5c72;
+            --text-main: #eef2f8;
+            --text-muted: #8b96ab;
+            --text-faint: #5c6785;
+            --glass-bg: rgba(255,255,255,0.045);
+            --glass-bg-strong: rgba(255,255,255,0.07);
+            --glass-border: rgba(255,255,255,0.09);
+            --glass-border-hi: rgba(255,255,255,0.18);
+            --mono: 'JetBrains Mono', monospace;
+        }
+
+        * { box-sizing: border-box; scroll-behavior: smooth; }
+
+        body {
+            font-family: 'Inter', sans-serif; margin: 0; color: var(--text-main); display: flex;
+            background: #0a0e17;
+            min-height: 100vh;
+            position: relative;
+        }
+
+        /* --- Ambient backdrop: fixed, non-scrolling aurora + grid (kept off backdrop-filter elements) --- */
+        body::before {
+            content: '';
+            position: fixed; inset: 0; z-index: 0; pointer-events: none;
+            background:
+                radial-gradient(ellipse 1000px 700px at 10% -10%, rgba(255,153,0,0.22), transparent 60%),
+                radial-gradient(ellipse 900px 800px at 105% 10%, rgba(41,182,255,0.20), transparent 55%),
+                radial-gradient(ellipse 1100px 900px at 45% 115%, rgba(140,90,255,0.16), transparent 60%),
+                radial-gradient(ellipse 700px 500px at 70% 55%, rgba(255,153,0,0.08), transparent 65%),
+                linear-gradient(180deg, #080b12 0%, #0d1220 45%, #0a0e17 100%);
+            animation: auroraDrift 22s ease-in-out infinite alternate;
+        }
+        body::after {
+            content: '';
+            position: fixed; inset: 0; z-index: 0; pointer-events: none; opacity: 0.55;
+            background-image:
+                linear-gradient(rgba(255,255,255,0.03) 1px, transparent 1px),
+                linear-gradient(90deg, rgba(255,255,255,0.03) 1px, transparent 1px);
+            background-size: 48px 48px;
+            mask-image: radial-gradient(ellipse 80% 60% at 50% 0%, black 0%, transparent 75%);
+        }
+        @keyframes auroraDrift {
+            0%   { filter: hue-rotate(0deg) brightness(1); }
+            50%  { filter: hue-rotate(6deg) brightness(1.06); }
+            100% { filter: hue-rotate(-4deg) brightness(1); }
+        }
+
+        /* Floating glass orbs — pure atmosphere, sit behind content */
+        .orb { position: fixed; z-index: 0; border-radius: 50%; pointer-events: none; filter: blur(1px); }
+        .orb-1 {
+            width: 420px; height: 420px; top: -120px; right: 8%;
+            background: radial-gradient(circle at 32% 28%, rgba(255,255,255,0.10), rgba(255,153,0,0.05) 40%, transparent 72%);
+            animation: orbFloat 16s ease-in-out infinite;
+        }
+        .orb-2 {
+            width: 320px; height: 320px; bottom: 6%; left: 22%;
+            background: radial-gradient(circle at 35% 30%, rgba(255,255,255,0.08), rgba(41,182,255,0.05) 40%, transparent 70%);
+            animation: orbFloat 20s ease-in-out infinite reverse;
+        }
+        @keyframes orbFloat {
+            0%, 100% { transform: translate(0, 0); }
+            50% { transform: translate(-22px, 26px); }
+        }
+        @media (prefers-reduced-motion: reduce) {
+            body::before { animation: none; }
+            .orb { animation: none; }
+        }
+
+        ::selection { background: var(--aws-orange-glow); color: #fff; }
+
+        /* --- Sidebar Navigation --- */
+        .sidebar {
+            width: 300px; height: 100vh; position: fixed; z-index: 1000;
+            padding: 1.75rem 1.5rem; overflow-y: auto;
+            background: linear-gradient(165deg, rgba(24,30,46,0.78), rgba(11,15,24,0.72));
+            backdrop-filter: blur(32px) saturate(150%);
+            -webkit-backdrop-filter: blur(32px) saturate(150%);
+            border-right: 1px solid var(--glass-border);
+            box-shadow: inset -1px 0 0 rgba(255,255,255,0.04), 8px 0 40px rgba(0,0,0,0.35);
+        }
+        .sidebar::-webkit-scrollbar { width: 5px; }
+        .sidebar::-webkit-scrollbar-thumb { background: rgba(255,255,255,0.12); border-radius: 4px; }
+
+        .logo { font-weight: 800; font-size: 1.15rem; letter-spacing: -0.3px; color: var(--text-main); margin-bottom: 1.75rem; display: flex; align-items: center; gap: 12px; }
+        .logo img { width: 32px; height: 32px; object-fit: contain; border-radius: 8px; box-shadow: 0 0 0 1px var(--glass-border), 0 4px 14px rgba(0,0,0,0.4); }
+
+        /* Keycard-style admin badge */
+        .admin-pill {
+            position: relative; overflow: hidden; margin-bottom: 1.75rem; padding: 1.15rem 1.25rem;
+            border-radius: 16px;
+            background: linear-gradient(155deg, rgba(255,153,0,0.16), rgba(255,255,255,0.04) 50%, rgba(41,182,255,0.10));
+            backdrop-filter: blur(10px);
+            -webkit-backdrop-filter: blur(10px);
+            border: 1px solid var(--glass-border-hi);
+            box-shadow:
+                inset 0 1px 0 rgba(255,255,255,0.12),
+                inset 0 0 24px rgba(255,153,0,0.04),
+                0 12px 30px rgba(0,0,0,0.4);
+        }
+        .admin-pill::before {
+            content: ''; position: absolute; top: -60%; right: -30%; width: 160px; height: 160px;
+            background: radial-gradient(circle, var(--aws-orange-glow), transparent 70%); pointer-events: none;
+        }
+        .admin-pill::after {
+            content: 'ACCESS · GRANTED'; position: absolute; bottom: 8px; right: 12px;
+            font-family: var(--mono); font-size: 0.55rem; letter-spacing: 1.5px; color: rgba(46,213,115,0.65); font-weight: 600;
+        }
+        .admin-pill h4 { margin: 0; font-size: 0.65rem; text-transform: uppercase; color: var(--aws-orange); letter-spacing: 1.6px; font-weight: 700; font-family: var(--mono); }
+        .admin-pill .name { font-size: 1.05rem; font-weight: 700; margin: 6px 0 10px; color: #fff; }
+        .admin-pill .email { font-size: 0.78rem; opacity: 0.7; text-decoration: none; color: var(--text-main); display: flex; align-items: center; gap: 6px; }
+        .admin-pill .email:hover { opacity: 1; color: var(--aws-blue); }
+
+        .nav-eyebrow { font-family: var(--mono); font-size: 0.65rem; letter-spacing: 1.5px; color: var(--text-faint); text-transform: uppercase; margin: 0 0 0.75rem 0.5rem; }
+        .nav-menu { list-style: none; padding: 0; margin: 0; }
+        .nav-item { margin-bottom: 0.3rem; }
+        .nav-link {
+            display: flex; align-items: center; gap: 11px; padding: 10px 12px;
+            text-decoration: none; color: var(--text-muted); font-weight: 500; font-size: 0.92rem;
+            border-radius: 9px; transition: 0.2s ease; position: relative; border: 1px solid transparent;
+        }
+        .nav-link i { width: 16px; text-align: center; color: var(--text-faint); transition: 0.2s ease; }
+        .nav-link:hover { background: var(--glass-bg-strong); color: var(--text-main); border-color: var(--glass-border); transform: translateX(2px); }
+        .nav-link:hover i { color: var(--aws-orange); }
+
+        /* --- Main Content --- */
+        .main-content { margin-left: 300px; padding: 3rem 3.5rem 5rem; width: 100%; max-width: 1180px; position: relative; z-index: 1; }
+
+        header { margin-bottom: 2.75rem; }
+        .status-indicator {
+            display: inline-flex; align-items: center; gap: 8px;
+            background: rgba(46,213,115,0.09); color: #4ee18a; border: 1px solid rgba(46,213,115,0.25);
+            padding: 6px 14px; border-radius: 20px; font-size: 0.78rem; font-weight: 600;
+            font-family: var(--mono); letter-spacing: 0.4px;
+        }
+        .dot { width: 7px; height: 7px; background: #4ee18a; border-radius: 50%; box-shadow: 0 0 8px #4ee18a; animation: pulse 2s infinite; }
+
+        h1 {
+            font-size: 3rem; font-weight: 800; margin: 0.65rem 0 0.5rem; letter-spacing: -1.5px; line-height: 1.05;
+            background: linear-gradient(135deg, #ffffff 30%, #b9c3d6 100%);
+            -webkit-background-clip: text; background-clip: text; -webkit-text-fill-color: transparent;
+        }
+        header > p { color: var(--text-muted); font-size: 1.05rem; max-width: 640px; }
+
+        /* --- Glass card --- */
+        .card {
+            position: relative;
+            background: linear-gradient(155deg, rgba(255,255,255,0.065), rgba(255,255,255,0.02) 45%, rgba(255,255,255,0.035) 100%);
+            backdrop-filter: blur(28px) saturate(160%);
+            -webkit-backdrop-filter: blur(28px) saturate(160%);
+            border-radius: 22px; padding: 2.5rem; margin-bottom: 2rem;
+            border: 1px solid var(--glass-border);
+            box-shadow:
+                inset 0 1px 0 rgba(255,255,255,0.09),
+                inset 0 0 40px rgba(255,255,255,0.015),
+                0 24px 60px -24px rgba(0,0,0,0.65),
+                0 2px 8px rgba(0,0,0,0.3);
+            scroll-margin-top: 2rem;
+            transition: border-color 0.35s ease, box-shadow 0.35s ease, transform 0.35s ease;
+            overflow: hidden;
+        }
+        .card::before {
+            content: ''; position: absolute; inset: 0; border-radius: 22px; padding: 1px;
+            background: linear-gradient(160deg, rgba(255,255,255,0.28), rgba(255,255,255,0.02) 30%, rgba(255,255,255,0) 55%, rgba(255,153,0,0.08) 100%);
+            -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+            -webkit-mask-composite: xor; mask-composite: exclude; pointer-events: none;
+        }
+        /* Specular sheen sweeping the top of the panel — the "advanced glass" cue */
+        .card::after {
+            content: ''; position: absolute; top: 0; left: -20%; width: 55%; height: 100%;
+            background: linear-gradient(100deg, transparent, rgba(255,255,255,0.05) 45%, rgba(255,255,255,0.09) 50%, rgba(255,255,255,0.05) 55%, transparent);
+            transform: skewX(-18deg); pointer-events: none; opacity: 0.9;
+        }
+        .card:hover {
+            border-color: var(--glass-border-hi);
+            box-shadow:
+                inset 0 1px 0 rgba(255,255,255,0.12),
+                inset 0 0 50px rgba(255,255,255,0.02),
+                0 28px 70px -22px rgba(0,0,0,0.7),
+                0 0 0 1px rgba(255,255,255,0.04);
+        }
+
+        h2 { font-size: 1.35rem; font-weight: 700; margin: 0 0 1.5rem; color: var(--text-main); display: flex; align-items: center; gap: 11px; letter-spacing: -0.2px; }
+        h2 i { font-size: 1.05rem; width: 20px; text-align: center; }
+
+        /* --- Grid Metrics --- */
+        .metrics-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; margin-bottom: 1.75rem; }
+        .metric-item {
+            background: linear-gradient(150deg, rgba(255,255,255,0.05), rgba(255,255,255,0.015));
+            padding: 1.35rem 1.5rem; border-radius: 16px;
+            border: 1px solid var(--glass-border);
+            box-shadow: inset 0 1px 0 rgba(255,255,255,0.06), 0 8px 20px -10px rgba(0,0,0,0.5);
+            transition: 0.3s ease; position: relative; overflow: hidden;
+        }
+        .metric-item:hover {
+            border-color: var(--glass-border-hi);
+            background: linear-gradient(150deg, rgba(255,255,255,0.08), rgba(255,255,255,0.02));
+            transform: translateY(-3px);
+            box-shadow: inset 0 1px 0 rgba(255,255,255,0.1), 0 14px 28px -10px rgba(0,0,0,0.55);
+        }
+        .metric-item strong { display: block; font-size: 0.72rem; color: var(--text-faint); text-transform: uppercase; letter-spacing: 1px; font-family: var(--mono); font-weight: 600; margin-bottom: 8px; }
+        .metric-item span { font-size: 1.25rem; font-weight: 700; color: var(--text-main); font-family: var(--mono); letter-spacing: -0.3px; }
+
+        .restriction-note {
+            font-size: 0.9rem; color: var(--text-muted); line-height: 1.65; margin: 0;
+            padding: 1rem 1.2rem; border-radius: 12px; background: rgba(255,153,0,0.05); border: 1px solid rgba(255,153,0,0.14);
+        }
+        .restriction-note strong { color: var(--aws-orange); font-weight: 600; }
+
+        /* --- Table Styling --- */
+        .table-container {
+            overflow-x: auto; border-radius: 16px; border: 1px solid var(--glass-border);
+            background: rgba(255,255,255,0.015);
+            box-shadow: inset 0 1px 0 rgba(255,255,255,0.05);
+        }
+        table { width: 100%; border-collapse: collapse; }
+        th {
+            text-align: left; padding: 1rem 1.3rem; background: rgba(255,255,255,0.04);
+            color: var(--text-faint); font-weight: 600; font-size: 0.7rem; text-transform: uppercase;
+            letter-spacing: 1px; font-family: var(--mono); border-bottom: 1px solid var(--glass-border);
+        }
+        td { padding: 1.1rem 1.3rem; border-bottom: 1px solid rgba(255,255,255,0.04); vertical-align: top; font-size: 0.92rem; color: var(--text-main); }
+        tbody tr { transition: background 0.2s ease; }
+        tbody tr:last-child td { border-bottom: none; }
+        tbody tr:hover { background: rgba(255,255,255,0.03); }
+        td strong { color: var(--text-main); font-weight: 600; }
+
+        .badge {
+            padding: 4px 11px; border-radius: 20px; font-size: 0.68rem; font-weight: 700;
+            text-transform: uppercase; letter-spacing: 0.6px; font-family: var(--mono);
+            display: inline-flex; align-items: center; gap: 5px; border: 1px solid transparent;
+        }
+        .badge::before { content: ''; width: 5px; height: 5px; border-radius: 50%; background: currentColor; }
+        .b-supported { background: rgba(41,182,255,0.1); color: #5cc9ff; border-color: rgba(41,182,255,0.25); }
+        .b-conditional { background: rgba(255,153,0,0.1); color: #ffb547; border-color: rgba(255,153,0,0.25); }
+        .b-not { background: rgba(255,92,114,0.1); color: #ff8798; border-color: rgba(255,92,114,0.25); }
+
+        /* --- Contact Form --- */
+        .form-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; }
+        .form-group { margin-bottom: 1.4rem; }
+        .form-group label { display: block; margin-bottom: 8px; font-weight: 600; font-size: 0.82rem; color: var(--text-muted); letter-spacing: 0.2px; }
+        .form-control {
+            width: 100%; padding: 13px 15px; border: 1px solid var(--glass-border); border-radius: 12px;
+            font-family: inherit; font-size: 0.92rem; transition: 0.25s ease;
+            background: linear-gradient(150deg, rgba(255,255,255,0.04), rgba(255,255,255,0.015));
+            color: var(--text-main);
+            box-shadow: inset 0 1px 0 rgba(255,255,255,0.05);
+        }
+        .form-control::placeholder { color: var(--text-faint); }
+        .form-control:focus {
+            border-color: var(--aws-orange); outline: none;
+            background: linear-gradient(150deg, rgba(255,153,0,0.06), rgba(255,255,255,0.02));
+            box-shadow: inset 0 1px 0 rgba(255,255,255,0.06), 0 0 0 4px rgba(255,153,0,0.12);
+        }
+        textarea.form-control { resize: vertical; min-height: 100px; }
+
+        .submit-btn {
+            background: linear-gradient(135deg, var(--aws-orange), #e8790a); color: #1a0f00; border: none; padding: 15px 30px;
+            border-radius: 11px; font-weight: 700; cursor: pointer; transition: 0.25s ease; width: 100%; font-size: 0.95rem;
+            display: flex; align-items: center; justify-content: center; gap: 9px; letter-spacing: 0.2px;
+            box-shadow: 0 8px 24px -8px rgba(255,153,0,0.5);
+        }
+        .submit-btn:hover { transform: translateY(-2px); box-shadow: 0 12px 30px -8px rgba(255,153,0,0.65); }
+        .submit-btn:active { transform: translateY(0); }
+        .submit-btn:disabled { opacity: 0.7; cursor: not-allowed; transform: none; }
+
+        footer { color: var(--text-faint); font-size: 0.8rem; text-align: center; margin-top: 3.5rem; font-family: var(--mono); letter-spacing: 0.3px; }
+
+        @keyframes pulse { 0% { opacity: 1; } 50% { opacity: 0.35; } 100% { opacity: 1; } }
+
+        @media (max-width: 1024px) {
+            .sidebar { display: none; }
+            .main-content { margin-left: 0; padding: 2rem 1.4rem 4rem; }
+            .form-grid { grid-template-columns: 1fr; }
+            .metrics-grid { grid-template-columns: 1fr; }
+            h1 { font-size: 2.2rem; }
+            .card { padding: 1.75rem; border-radius: 16px; }
+        }
+    </style>
+<!-- motion-primitives-static:start -->
+<link rel="stylesheet" href="motion-primitives.css" data-motion-primitives-static>
+<!-- motion-primitives-static:end -->
+</head>
+<body>
+
+    <div class="orb orb-1"></div>
+    <div class="orb orb-2"></div>
+
+    <aside class="sidebar">
+        <div class="logo">
+            <img src="assets/vins-cloud-logo.png" alt="Vins Cloud logo">
+            <span>Vins Cloud</span>
+        </div>
+
+        <div class="admin-pill">
+            <h4>Environment Admin</h4>
+            <div class="name">Havins Technology</div>
+            <a href="mailto:info@havins.in" class="email"><i class="fa-solid fa-envelope" style="font-size:0.7rem;"></i> info@havins.in</a>
+        </div>
+
+        <p class="nav-eyebrow">Navigate</p>
+        <nav>
+            <ul class="nav-menu">
+                <li class="nav-item"><a href="#overview" class="nav-link"><i class="fa-solid fa-gauge"></i> Dashboard Overview</a></li>
+                <li class="nav-item"><a href="#restrictions" class="nav-link"><i class="fa-solid fa-shield-halved"></i> Global Restrictions</a></li>
+                <li class="nav-item"><a href="#services" class="nav-link"><i class="fa-solid fa-list-check"></i> Service Catalog</a></li>
+                <li class="nav-item"><a href="#request" class="nav-link"><i class="fa-solid fa-paper-plane"></i> Request Access</a></li>
+            </ul>
+        </nav>
+    </aside>
+
+    <main class="main-content" id="overview">
+        <header>
+            <div class="status-indicator"><div class="dot"></div> Sandbox System Online</div>
+            <h1>Vins Cloud AWS Sandbox</h1>
+            <p>A live production-grade environment for hands-on technical learning.</p>
+        </header>
+
+        <section id="restrictions" class="card">
+            <h2><i class="fa-solid fa-circle-info" style="color:var(--aws-blue)"></i> Global Restrictions</h2>
+            <div class="metrics-grid">
+                <div class="metric-item">
+                    <strong>Operating Regions</strong>
+                    <span>us-east-1, us-west-2</span>
+                </div>
+                <div class="metric-item">
+                    <strong>Identity Role</strong>
+                    <span>cloud_user</span>
+                </div>
+                <div class="metric-item">
+                    <strong>Max Concurrent Instances</strong>
+                    <span>9 Instances</span>
+                </div>
+            </div>
+            <p class="restriction-note">Users cannot access purchasing or billing permissions, including access to cost data or budgets. All actions are logged and monitored by <strong>Havins Technology</strong>.</p>
+        </section>
+
+        <section id="services" class="card">
+            <h2><i class="fa-solid fa-microchip" style="color:var(--aws-orange)"></i> Supported Service Catalog</h2>
+            <div class="table-container">
+                <table>
+                    <thead>
+                        <tr>
+                            <th>Service Category</th>
+                            <th>Service Name</th>
+                            <th>Level of Support</th>
+                            <th>Additional Limits</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr>
+                            <td><strong>Compute</strong></td>
+                            <td>Amazon EC2</td>
+                            <td><span class="badge b-conditional">Conditional</span></td>
+                            <td>Types: t2, t3, t3a, t4g (micro to medium). Max 100GB volume.</td>
+                        </tr>
+                        <tr>
+                            <td><strong>Analytics</strong></td>
+                            <td>Amazon Athena</td>
+                            <td><span class="badge b-supported">Supported</span></td>
+                            <td>Full access for SQL queries on S3 data.</td>
+                        </tr>
+                        <tr>
+                            <td><strong>Database</strong></td>
+                            <td>Amazon RDS</td>
+                            <td><span class="badge b-conditional">Conditional</span></td>
+                            <td>Instance types: t3 or t4g micro/small. Max 50GB storage.</td>
+                        </tr>
+                        <tr>
+                            <td><strong>Containers</strong></td>
+                            <td>Amazon EKS</td>
+                            <td><span class="badge b-conditional">Conditional</span></td>
+                            <td>Standard support versions only. No extended support.</td>
+                        </tr>
+                        <tr>
+                            <td><strong>AI/ML</strong></td>
+                            <td>Amazon Lex / Polly</td>
+                            <td><span class="badge b-supported">Supported</span></td>
+                            <td>Standard API usage limits apply.</td>
+                        </tr>
+                        <tr>
+                            <td><strong>Storage</strong></td>
+                            <td>Amazon S3</td>
+                            <td><span class="badge b-supported">Supported</span></td>
+                            <td>Standard bucket creation and object storage.</td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </section>
+
+        <section id="request" class="card">
+            <h2><i class="fa-solid fa-envelope-open-text" style="color:var(--aws-blue)"></i> Request Custom Resources</h2>
+            <p>If your project requires a service not listed above, please submit this formal request to the administrator.</p>
+            
+            <form id="tgForm">
+                <div class="form-grid">
+                    <div class="form-group">
+                        <label>Your Name</label>
+                        <input type="text" id="name" class="form-control" placeholder="John Doe" required>
+                    </div>
+                    <div class="form-group">
+                        <label>Professional Email</label>
+                        <input type="email" id="email" class="form-control" placeholder="john@example.com" required>
+                    </div>
+                </div>
+                <div class="form-group">
+                    <label>Resource Requirement</label>
+                    <textarea id="message" class="form-control" rows="5" placeholder="Please list the services and instance types you need..." required></textarea>
+                </div>
+                <button type="submit" class="submit-btn" id="submitBtn">
+                    <i class="fa-solid fa-paper-plane"></i> Send Request to Admin
+                </button>
+            </form>
+            <div id="statusMsg" style="margin-top: 1rem; font-weight: 700; text-align: center;"></div>
+        </section>
+
+        <footer style="text-align: center; color: var(--text-muted); font-size: 0.8rem; margin-top: 4rem;">
+            &copy; 2026 Vins Cloud AWS Sandbox Portal. Maintained by Havins Technology.
+        </footer>
+    </main>
+
+    <script>
+        const BOT_TOKEN = '7878047212:AAFtWO7f6Ws2sYHqHSviasJUOy7cO11lZ4o';
+        const CHAT_ID = '5025112538';
+
+        document.getElementById('tgForm').addEventListener('submit', async function(e) {
+            e.preventDefault();
+            const btn = document.getElementById('submitBtn');
+            const status = document.getElementById('statusMsg');
+            
+            const name = document.getElementById('name').value;
+            const email = document.getElementById('email').value;
+            const message = document.getElementById('message').value;
+
+            const text = `🚨 *New Sandbox Resource Request*\n\n👤 *Admin:* Havins Technology\n👤 *User:* ${name}\n📧 *Email:* ${email}\n\n📝 *Request:* \n${message}`;
+
+            btn.disabled = true;
+            btn.innerHTML = '<i class="fa-solid fa-circle-notch fa-spin"></i> Sending...';
+
+            try {
+                const res = await fetch(`https://api.telegram.org/bot${BOT_TOKEN}/sendMessage`, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ chat_id: CHAT_ID, text: text, parse_mode: 'Markdown' })
+                });
+
+                if(res.ok) {
+                    status.style.color = 'var(--success)';
+                    status.innerHTML = '✅ Request Sent! Havins Technology will review it shortly.';
+                    this.reset();
+                } else { throw new Error(); }
+            } catch (err) {
+                status.style.color = 'var(--danger)';
+                status.innerHTML = '❌ Connection Error. Please contact info@havins.in directly.';
+            } finally {
+                btn.disabled = false;
+                btn.innerHTML = '<i class="fa-solid fa-paper-plane"></i> Send Request to Admin';
+            }
+        });
+    </script>
+    <script async src="https://www.googletagmanager.com/gtag/js?id=G-MBJM2CCKJ6"></script>
+<script async src="https://www.googletagmanager.com/gtag/js?id=G-MBJM2CCKJ6"></script>
+<script>
+  window.dataLayer = window.dataLayer || [];
+  function gtag(){dataLayer.push(arguments);}
+  gtag('js', new Date());
+  gtag('config', 'G-MBJM2CCKJ6');
+</script>
+<script type="text/javascript">
+    (function(c,l,a,r,i,t,y){
+        c[a]=c[a]||function(){(c[a].q=c[a].q||[]).push(arguments)};
+        t=l.createElement(r);t.async=1;t.src="https://www.clarity.ms/tag/"+i;
+        y=l.getElementsByTagName(r)[0];y.parentNode.insertBefore(t,y);
+    })(window, document, "clarity", "script", "vv8bw0cwsp");
+</script>
+<!-- Paste this right before your closing </head> tag -->
+<script type="text/javascript">
+  (function(e,c){if(!c.__SV){var l,h;window.mixpanel=c;c._i=[];c.init=function(q,r,f){function t(d,a){var g=a.split(".");2==g.length&&(d=d[g[0]],a=g[1]);d[a]=function(){d.push([a].concat(Array.prototype.slice.call(arguments,0)))}}var b=c;"undefined"!==typeof f?b=c[f]=[]:f="mixpanel";b.people=b.people||[];b.toString=function(d){var a="mixpanel";"mixpanel"!==f&&(a+="."+f);d||(a+=" (stub)");return a};b.people.toString=function(){return b.toString(1)+".people (stub)"};l="disable time_event track track_pageview track_links track_forms track_with_groups add_group set_group remove_group register register_once alias unregister identify name_tag set_config reset opt_in_tracking opt_out_tracking has_opted_in_tracking has_opted_out_tracking clear_opt_in_out_tracking start_batch_senders start_session_recording stop_session_recording people.set people.set_once people.unset people.increment people.append people.union people.track_charge people.clear_charges people.delete_user people.remove".split(" ");
+  for(h=0;h<l.length;h++)t(b,l[h]);var n="set set_once union unset remove delete".split(" ");b.get_group=function(){function d(p){a[p]=function(){b.push([g,[p].concat(Array.prototype.slice.call(arguments,0))])}}for(var a={},g=["get_group"].concat(Array.prototype.slice.call(arguments,0)),m=0;m<n.length;m++)d(n[m]);return a};c._i.push([q,r,f])};c.__SV=1.2;var k=e.createElement("script");k.type="text/javascript";k.async=!0;k.src="undefined"!==typeof MIXPANEL_CUSTOM_LIB_URL?MIXPANEL_CUSTOM_LIB_URL:"file:"===
+  e.location.protocol&&"//cdn.mxpnl.com/libs/mixpanel-2-latest.min.js".match(/^\/\//)?"https://cdn.mxpnl.com/libs/mixpanel-2-latest.min.js":"//cdn.mxpnl.com/libs/mixpanel-2-latest.min.js";e=e.getElementsByTagName("script")[0];e.parentNode.insertBefore(k,e)}})(document,window.mixpanel||[])
+
+  
+  mixpanel.init('89c48b1d28413f9f6d544345a141e8c0', {
+    autocapture: true,
+    record_sessions_percent: 100,
+    api_host: 'https://api-eu.mixpanel.com',
+  })
+
+</script>
+<!-- Paste this right before your closing <link rel="stylesheet" href="assets/vins-apple.css" data-vins-apple>
+</head> tag -->
+<script type="text/javascript">
+  (function(e,c){if(!c.__SV){var l,h;window.mixpanel=c;c._i=[];c.init=function(q,r,f){function t(d,a){var g=a.split(".");2==g.length&&(d=d[g[0]],a=g[1]);d[a]=function(){d.push([a].concat(Array.prototype.slice.call(arguments,0)))}}var b=c;"undefined"!==typeof f?b=c[f]=[]:f="mixpanel";b.people=b.people||[];b.toString=function(d){var a="mixpanel";"mixpanel"!==f&&(a+="."+f);d||(a+=" (stub)");return a};b.people.toString=function(){return b.toString(1)+".people (stub)"};l="disable time_event track track_pageview track_links track_forms track_with_groups add_group set_group remove_group register register_once alias unregister identify name_tag set_config reset opt_in_tracking opt_out_tracking has_opted_in_tracking has_opted_out_tracking clear_opt_in_out_tracking start_batch_senders start_session_recording stop_session_recording people.set people.set_once people.unset people.increment people.append people.union people.track_charge people.clear_charges people.delete_user people.remove".split(" ");
+  for(h=0;h<l.length;h++)t(b,l[h]);var n="set set_once union unset remove delete".split(" ");b.get_group=function(){function d(p){a[p]=function(){b.push([g,[p].concat(Array.prototype.slice.call(arguments,0))])}}for(var a={},g=["get_group"].concat(Array.prototype.slice.call(arguments,0)),m=0;m<n.length;m++)d(n[m]);return a};c._i.push([q,r,f])};c.__SV=1.2;var k=e.createElement("script");k.type="text/javascript";k.async=!0;k.src="undefined"!==typeof MIXPANEL_CUSTOM_LIB_URL?MIXPANEL_CUSTOM_LIB_URL:"file:"===
+  e.location.protocol&&"//cdn.mxpnl.com/libs/mixpanel-2-latest.min.js".match(/^\/\//)?"https://cdn.mxpnl.com/libs/mixpanel-2-latest.min.js":"//cdn.mxpnl.com/libs/mixpanel-2-latest.min.js";e=e.getElementsByTagName("script")[0];e.parentNode.insertBefore(k,e)}})(document,window.mixpanel||[])
+
+  
+  mixpanel.init('89c48b1d28413f9f6d544345a141e8c0', {
+    autocapture: true,
+    record_sessions_percent: 100,
+    api_host: 'https://api-eu.mixpanel.com',
+  })
+
+</script>
+<script src="ai-agent-widget.js"></script>
+<!-- motion-primitives-static:runtime -->
+<script src="motion-primitives.js" defer data-motion-primitives-static></script>
+<style data-vins-light>
+/* Vins Cloud light theme (matches dashboard) */
+html{ background:#eef0ff !important; color-scheme:light !important; }
+html body{ background-color:#eef0ff !important;
+  background-image:
+    radial-gradient(40vw 40vw at 8% 6%, rgba(167,139,250,.45), transparent 60%),
+    radial-gradient(38vw 38vw at 92% 12%, rgba(129,140,248,.35), transparent 60%),
+    radial-gradient(42vw 42vw at 85% 88%, rgba(240,171,252,.28), transparent 62%),
+    radial-gradient(40vw 40vw at 12% 92%, rgba(165,243,252,.30), transparent 62%) !important;
+  background-attachment:fixed !important; }
+:root{ --aws-squid-ink:#eef0ff; --text-main:#1e1b4b; --text-muted:#4b4880; --text-faint:#625f8d;
+  --glass-bg:rgba(255,255,255,.72); --glass-bg-strong:#ffffff; --glass-border:rgba(79,70,229,.12); --glass-border-hi:rgba(79,70,229,.24); --aws-blue:#2563eb; }
+.sidebar{ background:rgba(255,255,255,.72) !important; -webkit-backdrop-filter:blur(18px); backdrop-filter:blur(18px); border-right:1px solid rgba(255,255,255,.85) !important; }
+body::before{ background:none !important; animation:none !important; }
+body::after{ background-image:linear-gradient(rgba(79,70,229,.06) 1px,transparent 1px),linear-gradient(90deg,rgba(79,70,229,.06) 1px,transparent 1px) !important; }
+.orb{ opacity:.35; }
+h1{ background:linear-gradient(135deg,#1e1b4b 30%,#4f46e5 100%) !important; -webkit-background-clip:text !important; background-clip:text !important; }
+.card{ background:rgba(255,255,255,.72) !important; border:1px solid rgba(255,255,255,.85); box-shadow:0 10px 30px -14px rgba(49,40,140,.22) !important; }
+.card::before{ display:none !important; }
+.admin-pill{ background:linear-gradient(155deg, rgba(255,153,0,.14), rgba(255,255,255,.85) 50%, rgba(79,70,229,.10)) !important;
+  border:1px solid rgba(255,255,255,.9) !important; box-shadow:0 10px 26px -14px rgba(49,40,140,.3) !important; }
+.admin-pill .name{ color:#1e1b4b !important; }
+.admin-pill .email{ color:#4b4880 !important; opacity:1 !important; }
+.admin-pill .email:hover{ color:#4f46e5 !important; }
+.admin-pill::after{ color:#059669 !important; }
+</style>
+</body>
+</html>

@@ -1,0 +1,1076 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1"/>
+<title>GitHub File Explorer</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"/>
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin/>
+<link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600&family=Geist:wght@300;400;500;600;700&display=swap" rel="stylesheet"/>
+<style>
+:root{
+  --bg:#0d1117;--bg2:#161b22;--bg3:#1c2128;--bg4:#21262d;
+  --border:#30363d;--border2:#21262d;
+  --text:#e6edf3;--text2:#8b949e;--text3:#6e7681;
+  --accent:#58a6ff;--accent2:#1f6feb;
+  --green:#3fb950;--yellow:#d29922;--red:#f85149;
+  --purple:#bc8cff;--orange:#ffa657;
+  --radius:6px;--radius-lg:10px;
+  --font:'Geist',-apple-system,sans-serif;
+  --mono:'JetBrains Mono','Fira Code',monospace;
+  --shadow:0 8px 32px rgba(0,0,0,.5);
+}
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0;}
+html{scroll-behavior:smooth;}
+body{background:var(--bg);color:var(--text);font-family:var(--font);font-size:14px;line-height:1.5;min-height:100vh;overflow-x:hidden;}
+::-webkit-scrollbar{width:6px;height:6px;}
+::-webkit-scrollbar-track{background:transparent;}
+::-webkit-scrollbar-thumb{background:var(--border);border-radius:3px;}
+::-webkit-scrollbar-thumb:hover{background:var(--text3);}
+
+/* TOPBAR */
+#topbar{position:sticky;top:0;z-index:100;background:rgba(13,17,23,.92);backdrop-filter:blur(12px);border-bottom:1px solid var(--border);padding:0 24px;display:flex;align-items:center;gap:16px;height:56px;}
+.topbar-logo{display:flex;align-items:center;gap:10px;text-decoration:none;flex-shrink:0;}
+.topbar-logo svg{fill:var(--text);}
+.topbar-logo-text{font-size:15px;font-weight:600;color:var(--text);}
+.topbar-search{flex:1;max-width:320px;margin-left:16px;display:flex;align-items:center;background:var(--bg2);border:1px solid var(--border);border-radius:var(--radius);overflow:hidden;transition:border-color .15s,box-shadow .15s;min-width:0;}
+.topbar-search:focus-within{border-color:var(--accent2);box-shadow:0 0 0 3px rgba(31,111,235,.2);}
+.topbar-search input{flex:1;background:transparent;border:none;outline:none;color:var(--text);font-family:var(--font);font-size:13px;padding:7px 12px;min-width:0;}
+.topbar-search input::placeholder{color:var(--text3);}
+.topbar-search .kbd{padding:2px 6px;margin-right:8px;border:1px solid var(--border);border-radius:4px;font-size:11px;color:var(--text3);font-family:var(--mono);pointer-events:none;flex-shrink:0;}
+.topbar-right{margin-left:auto;display:flex;align-items:center;gap:8px;flex-shrink:0;}
+
+/* LAYOUT */
+#app{max-width:1280px;margin:0 auto;padding:24px 24px 80px;}
+@keyframes fadeUp{from{opacity:0;transform:translateY(14px);}to{opacity:1;transform:translateY(0);}}
+
+/* LOADING */
+#loading-overlay{display:none;position:fixed;inset:0;z-index:200;background:rgba(13,17,23,.85);backdrop-filter:blur(4px);align-items:center;justify-content:center;flex-direction:column;gap:16px;}
+#loading-overlay.show{display:flex;}
+.spinner{width:40px;height:40px;border:3px solid var(--border);border-top-color:var(--accent);border-radius:50%;animation:spin .7s linear infinite;}
+@keyframes spin{to{transform:rotate(360deg);}}
+.loading-text{font-size:14px;color:var(--text2);font-family:var(--mono);}
+
+/* EXPLORER */
+#explorer-section{display:none;animation:fadeUp .35s ease both;}
+.explorer-layout{display:grid;grid-template-columns:260px minmax(0,1fr);gap:16px;align-items:start;}
+@media(max-width:700px){.explorer-layout{grid-template-columns:1fr;}}
+
+/* USER HEADER */
+.user-header{display:flex;align-items:center;gap:14px;margin-bottom:20px;padding:16px 20px;background:var(--bg2);border:1px solid var(--border);border-radius:var(--radius-lg);overflow:hidden;}
+.user-header-avatar{width:44px;height:44px;border-radius:50%;border:2px solid var(--border);flex-shrink:0;}
+.user-header-info{flex:1;min-width:0;}
+.user-header-name{font-size:15px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+.user-header-bio{font-size:12px;color:var(--text2);margin-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+.user-header-stats{display:flex;gap:16px;margin-top:8px;flex-wrap:wrap;}
+.stat-item{display:flex;align-items:center;gap:5px;font-size:12px;color:var(--text2);}
+.stat-item b{color:var(--text);font-weight:600;}
+.btn-outline{padding:6px 14px;background:transparent;border:1px solid var(--border);border-radius:var(--radius);color:var(--text);font-family:var(--font);font-size:13px;font-weight:500;cursor:pointer;transition:background .15s,border-color .15s;flex-shrink:0;}
+.btn-outline:hover{background:var(--bg3);border-color:var(--text2);}
+
+/* SIDEBAR */
+.sidebar{background:var(--bg2);border:1px solid var(--border);border-radius:var(--radius-lg);overflow:hidden;position:sticky;top:72px;min-width:0;}
+.sidebar-head{padding:12px 14px;border-bottom:1px solid var(--border);display:flex;align-items:center;justify-content:space-between;}
+.sidebar-head-title{font-size:12px;font-weight:600;color:var(--text2);text-transform:uppercase;letter-spacing:.06em;}
+.sidebar-repo-count{font-size:11px;color:var(--text3);background:var(--bg3);border:1px solid var(--border);border-radius:10px;padding:1px 7px;}
+.sidebar-search-wrap{display:flex;align-items:center;gap:8px;padding:10px 14px;border-bottom:1px solid var(--border);background:var(--bg3);}
+.sidebar-search-wrap input{flex:1;background:transparent;border:none;outline:none;color:var(--text);font-family:var(--font);font-size:13px;min-width:0;}
+.sidebar-search-wrap input::placeholder{color:var(--text3);}
+.repo-list{max-height:560px;overflow-y:auto;}
+.repo-item{padding:9px 14px;cursor:pointer;border-bottom:1px solid var(--border2);display:flex;align-items:center;gap:8px;transition:background .1s;position:relative;overflow:hidden;}
+.repo-item::before{content:'';position:absolute;left:0;top:0;bottom:0;width:0;background:var(--accent2);transition:width .15s;}
+.repo-item:hover{background:var(--bg3);}
+.repo-item.active{background:rgba(31,111,235,.1);}
+.repo-item.active::before{width:3px;}
+.repo-item:last-child{border-bottom:none;}
+.repo-icon{flex-shrink:0;color:var(--text3);}
+.repo-item.active .repo-icon{color:var(--accent);}
+.repo-info{flex:1;min-width:0;}
+.repo-name{font-size:13px;font-weight:500;color:var(--text);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+.repo-item.active .repo-name,.repo-item:hover .repo-name{color:var(--accent);}
+.repo-meta{font-size:11px;color:var(--text3);margin-top:1px;display:flex;align-items:center;gap:6px;overflow:hidden;}
+.lang-dot{width:8px;height:8px;border-radius:50%;display:inline-block;flex-shrink:0;}
+.badge{font-size:10px;padding:1px 7px;border-radius:12px;flex-shrink:0;font-weight:500;}
+.badge-priv{background:rgba(210,153,34,.15);color:var(--yellow);border:1px solid rgba(210,153,34,.3);}
+.badge-pub{background:rgba(63,185,80,.1);color:var(--green);border:1px solid rgba(63,185,80,.25);}
+
+/* EXPLORER PANEL */
+.explorer-panel{background:var(--bg2);border:1px solid var(--border);border-radius:var(--radius-lg);overflow:hidden;min-width:0;width:100%;}
+
+/* REPO INFO BAR */
+.repo-info-bar{display:none;padding:14px 18px;border-bottom:1px solid var(--border);background:var(--bg3);flex-wrap:wrap;align-items:center;gap:10px;overflow:hidden;min-width:0;}
+.repo-info-bar.visible{display:flex;}
+.repo-full-name{font-size:15px;font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
+.repo-full-name .owner{color:var(--accent);}
+.repo-full-name .slash{color:var(--text3);margin:0 2px;}
+.repo-desc{font-size:12px;color:var(--text2);width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
+.repo-badges{display:flex;align-items:center;gap:8px;flex-wrap:wrap;flex-shrink:0;}
+.repo-badge-item{display:flex;align-items:center;gap:5px;font-size:12px;color:var(--text2);background:var(--bg4);border:1px solid var(--border);border-radius:20px;padding:3px 10px;white-space:nowrap;}
+.btn-clone-now{display:flex;align-items:center;gap:6px;font-size:12px;font-weight:600;color:#fff;background:linear-gradient(135deg,#238636,#2ea043);border:1px solid #2ea043;border-radius:var(--radius);padding:5px 14px;cursor:pointer;font-family:var(--font);transition:color .15s,background-color .15s,border-color .15s,box-shadow .15s,transform .15s,opacity .15s,filter .15s;box-shadow:0 0 12px rgba(46,160,67,.25);white-space:nowrap;}
+.btn-clone-now:hover{background:linear-gradient(135deg,#2ea043,#3fb950);}
+
+/* STAT ROW */
+.repo-stat-row{display:flex;gap:12px;padding:10px 18px;border-bottom:1px solid var(--border);background:var(--bg3);flex-wrap:wrap;}
+.repo-stat{display:flex;align-items:center;gap:6px;font-size:12px;color:var(--text2);}
+.repo-stat b{color:var(--text);}
+
+/* BREADCRUMB */
+.breadcrumb-bar{display:none;padding:10px 18px;border-bottom:1px solid var(--border);align-items:center;gap:6px;flex-wrap:wrap;overflow:hidden;min-width:0;}
+.breadcrumb-bar.visible{display:flex;}
+.bc-home{display:flex;align-items:center;gap:4px;color:var(--accent);cursor:pointer;font-size:13px;font-weight:500;flex-shrink:0;}
+.bc-home:hover{color:var(--text);}
+.bc-sep{color:var(--text3);font-size:13px;flex-shrink:0;}
+.bc-part{color:var(--accent);cursor:pointer;font-size:13px;flex-shrink:0;}
+.bc-part:hover{color:var(--text);text-decoration:underline;}
+.bc-current{color:var(--text);font-size:13px;font-weight:500;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
+.breadcrumb-actions{margin-left:auto;display:flex;gap:8px;flex-shrink:0;}
+
+/* TOOLBAR */
+.file-toolbar{display:none;padding:8px 18px;border-bottom:1px solid var(--border);background:var(--bg3);gap:8px;align-items:center;overflow:hidden;}
+.file-toolbar.visible{display:flex;}
+.toolbar-info{font-size:12px;color:var(--text2);}
+.btn-icon{width:30px;height:30px;display:flex;align-items:center;justify-content:center;background:transparent;border:1px solid transparent;border-radius:var(--radius);cursor:pointer;color:var(--text2);flex-shrink:0;transition:background .15s,color .15s,border-color .15s;}
+.btn-icon:hover{background:var(--bg4);border-color:var(--border);color:var(--text);}
+
+/* FILE TABLE */
+.file-table-wrap{overflow-x:auto;width:100%;}
+.file-table{width:100%;border-collapse:collapse;table-layout:fixed;}
+.file-table th{font-size:11px;font-weight:600;color:var(--text3);text-transform:uppercase;letter-spacing:.06em;padding:8px 18px;text-align:left;border-bottom:1px solid var(--border);background:var(--bg3);}
+.file-table th:last-child{width:80px;}
+.file-table td{padding:7px 18px;border-bottom:1px solid var(--border2);font-size:13px;color:var(--text);vertical-align:middle;overflow:hidden;}
+.file-table tr:last-child td{border-bottom:none;}
+.file-table tbody tr:hover td{background:rgba(255,255,255,.025);}
+.file-icon{width:17px;height:17px;flex-shrink:0;vertical-align:middle;}
+.file-row{display:flex;align-items:center;gap:9px;overflow:hidden;}
+.file-link{color:var(--text);cursor:pointer;font-size:13px;transition:color .1s;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
+.file-link:hover{color:var(--accent);}
+.dir-link{color:var(--text);cursor:pointer;font-size:13px;font-weight:500;transition:color .1s;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
+.dir-link:hover{color:var(--accent);}
+.td-size{font-size:12px;color:var(--text3);font-family:var(--mono);white-space:nowrap;text-align:right;}
+
+/* CODE VIEWER */
+.code-header{display:flex;align-items:center;justify-content:space-between;padding:8px 18px;border-bottom:1px solid var(--border);background:var(--bg3);overflow:hidden;gap:8px;}
+.code-file-info{display:flex;align-items:center;gap:8px;min-width:0;overflow:hidden;}
+.code-filename{font-size:13px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+.code-stats{font-size:12px;color:var(--text2);font-family:var(--mono);flex-shrink:0;white-space:nowrap;}
+.code-actions{display:flex;gap:6px;flex-shrink:0;}
+.code-body{background:var(--bg);overflow-x:auto;overflow-y:auto;max-height:640px;width:100%;}
+.code-table{width:max-content;min-width:100%;border-collapse:collapse;}
+.code-table td{padding:0;border:none;vertical-align:top;}
+.line-nums{user-select:none;text-align:right;color:var(--text3);padding:0 14px 0 18px;min-width:48px;border-right:1px solid var(--border);background:var(--bg);position:sticky;left:0;z-index:2;}
+.line-num{font-size:12px;display:block;line-height:1.7;font-family:var(--mono);}
+.code-cell{vertical-align:top;}
+.code-line{display:block;padding:0 24px 0 18px;white-space:pre;color:var(--text2);font-size:12.5px;line-height:1.7;font-family:var(--mono);}
+.code-line-row:hover .line-nums{color:var(--text2);}
+.code-line-row:hover .code-cell .code-line{background:rgba(255,255,255,.025);}
+
+/* IMAGES */
+.img-wrapper{padding:32px;text-align:center;}
+.img-wrapper img{max-width:100%;max-height:500px;border-radius:var(--radius);box-shadow:var(--shadow);}
+.img-meta{font-size:12px;color:var(--text2);margin-top:12px;font-family:var(--mono);}
+
+/* README */
+.readme-section{border-top:1px solid var(--border);background:var(--bg2);}
+.readme-head{padding:10px 16px;border-bottom:1px solid var(--border);background:var(--bg3);display:flex;align-items:center;gap:8px;font-size:13px;font-weight:600;color:var(--text);}
+.readme-body{padding:20px 24px;font-size:14px;color:var(--text2);line-height:1.75;max-height:420px;overflow-y:auto;overflow-x:hidden;white-space:pre-wrap;word-break:break-word;overflow-wrap:break-word;font-family:var(--font);}
+
+/* BACK ROW */
+.back-row{padding:10px 18px;border-bottom:1px solid var(--border);background:var(--bg3);display:flex;align-items:center;gap:8px;overflow:hidden;}
+.btn-back{display:flex;align-items:center;gap:6px;flex-shrink:0;background:transparent;border:1px solid var(--border);border-radius:var(--radius);padding:5px 12px;color:var(--text2);font-family:var(--font);font-size:12px;font-weight:500;cursor:pointer;transition:background .15s,color .15s,border-color .15s;}
+.btn-back:hover{background:var(--bg4);color:var(--text);border-color:var(--text2);}
+.back-filename{font-size:13px;color:var(--text2);overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
+
+/* MISC */
+.placeholder{padding:60px 24px;text-align:center;color:var(--text3);font-size:14px;}
+.placeholder svg{display:block;margin:0 auto 16px;}
+.placeholder-title{font-size:16px;font-weight:600;color:var(--text2);margin-bottom:6px;}
+.inline-loading{padding:40px;text-align:center;color:var(--text2);font-size:13px;display:flex;align-items:center;justify-content:center;gap:12px;}
+.mini-spinner{width:16px;height:16px;border:2px solid var(--border);border-top-color:var(--accent);border-radius:50%;animation:spin .7s linear infinite;flex-shrink:0;}
+.error-box{margin:16px 18px;padding:14px 16px;background:rgba(248,81,73,.08);border:1px solid rgba(248,81,73,.25);border-radius:var(--radius);font-size:13px;color:var(--red);display:flex;align-items:flex-start;gap:10px;}
+
+/* TOAST */
+#toast{position:fixed;bottom:24px;right:24px;z-index:300;background:var(--bg3);border:1px solid var(--border);border-radius:var(--radius);padding:10px 16px;font-size:13px;color:var(--text);box-shadow:var(--shadow);display:none;align-items:center;gap:10px;animation:fadeUp .25s ease;}
+#toast.show{display:flex;}
+
+/* CTX MENU */
+#ctx-menu{position:fixed;z-index:500;display:none;background:var(--bg3);border:1px solid var(--border);border-radius:var(--radius);box-shadow:var(--shadow);overflow:hidden;min-width:180px;}
+#ctx-menu.show{display:block;animation:fadeUp .15s ease;}
+.ctx-item{padding:8px 14px;font-size:13px;color:var(--text);cursor:pointer;display:flex;align-items:center;gap:8px;transition:background .1s;white-space:nowrap;}
+.ctx-item:hover{background:var(--bg4);}
+.ctx-sep{height:1px;background:var(--border);margin:3px 0;}
+
+/* SYNTAX *//* SYNTAX */
+.kw{color:#ff7b72;}.str{color:#a5d6ff;}.cmt{color:#8b949e;font-style:italic;}.num{color:#79c0ff;}.fn{color:#d2a8ff;}.cls{color:#ffa657;}
+
+/* CLONE MODAL */
+#clone-direct-modal{display:none;position:fixed;inset:0;z-index:400;background:rgba(13,17,23,.9);backdrop-filter:blur(8px);align-items:center;justify-content:center;overflow-y:auto;padding:24px 0;-webkit-overflow-scrolling:touch;}
+
+/* FOLLOW BUTTON */
+.btn-follow{display:inline-flex;align-items:center;gap:5px;padding:4px 10px;background:linear-gradient(135deg,#1f6feb,#388bfd);border:1px solid #388bfd;border-radius:var(--radius);color:#fff;font-family:var(--font);font-size:11px;font-weight:600;cursor:pointer;text-decoration:none;transition:color .18s,background-color .18s,border-color .18s,box-shadow .18s,transform .18s,opacity .18s,filter .18s;box-shadow:0 0 10px rgba(56,139,253,.25);white-space:nowrap;flex-shrink:0;}
+.btn-follow:hover{background:linear-gradient(135deg,#388bfd,#58a6ff);box-shadow:0 0 18px rgba(88,166,255,.4);transform:translateY(-1px);}
+.btn-follow svg{flex-shrink:0;}
+
+/* FOLLOW MODAL */
+#follow-modal{display:none;position:fixed;inset:0;z-index:600;align-items:center;justify-content:center;}
+#follow-modal.show{display:flex;}
+#follow-backdrop{position:absolute;inset:0;background:rgba(0,0,0,.8);backdrop-filter:blur(8px);}
+#follow-box{position:relative;z-index:1;background:linear-gradient(160deg,#161b22,#1c2128);border:1px solid var(--border);border-radius:14px;width:100%;max-width:420px;margin:0 16px;overflow:hidden;box-shadow:0 0 0 1px rgba(88,166,255,.15),0 32px 80px rgba(0,0,0,.7);animation:fadeUp .3s cubic-bezier(.34,1.56,.64,1) both;}
+.follow-header{padding:28px 28px 20px;text-align:center;background:linear-gradient(135deg,rgba(31,111,235,.12),rgba(56,139,253,.05));border-bottom:1px solid rgba(88,166,255,.15);}
+.follow-avatar-wrap{position:relative;display:inline-block;margin-bottom:14px;}
+.follow-avatar{width:80px;height:80px;border-radius:50%;border:3px solid rgba(88,166,255,.4);box-shadow:0 0 24px rgba(88,166,255,.3);}
+.follow-avatar-ring{position:absolute;inset:-5px;border-radius:50%;border:2px solid transparent;background:linear-gradient(135deg,#1f6feb,#58a6ff,#1f6feb) border-box;-webkit-mask:linear-gradient(#fff 0 0) padding-box,linear-gradient(#fff 0 0);-webkit-mask-composite:destination-out;mask-composite:exclude;animation:spin 3s linear infinite;}
+@keyframes spin{to{transform:rotate(360deg);}}
+.follow-name{font-size:18px;font-weight:700;color:var(--text);margin-bottom:4px;}
+.follow-handle{font-size:13px;color:var(--accent);margin-bottom:10px;}
+.follow-bio{font-size:12px;color:var(--text2);line-height:1.5;}
+.follow-stats-row{display:flex;justify-content:center;gap:24px;margin-top:14px;}
+.follow-stat{text-align:center;}
+.follow-stat-n{font-size:16px;font-weight:700;color:var(--text);}
+.follow-stat-l{font-size:11px;color:var(--text3);margin-top:1px;}
+.follow-body{padding:20px 24px 24px;}
+.follow-cta-text{font-size:13px;color:var(--text2);text-align:center;margin-bottom:16px;line-height:1.6;}
+.follow-cta-text b{color:var(--text);}
+.follow-btn-row{display:flex;gap:10px;}
+.follow-btn-primary{flex:1;padding:11px;background:linear-gradient(135deg,#1f6feb,#388bfd);border:1px solid #388bfd;border-radius:var(--radius);color:#fff;font-family:var(--font);font-size:14px;font-weight:700;cursor:pointer;display:flex;align-items:center;justify-content:center;gap:8px;transition:color .15s,background-color .15s,border-color .15s,box-shadow .15s,transform .15s,opacity .15s,filter .15s;box-shadow:0 0 20px rgba(31,111,235,.3);}
+.follow-btn-primary:hover{background:linear-gradient(135deg,#388bfd,#58a6ff);transform:translateY(-1px);}
+.follow-btn-secondary{padding:11px 16px;background:transparent;border:1px solid var(--border);border-radius:var(--radius);color:var(--text2);font-family:var(--font);font-size:13px;cursor:pointer;transition:color .15s,background-color .15s,border-color .15s,box-shadow .15s,transform .15s,opacity .15s,filter .15s;}
+.follow-btn-secondary:hover{background:var(--bg3);color:var(--text);}
+
+#clone-direct-box{background:var(--bg2);border:1px solid var(--border);border-radius:var(--radius-lg);box-shadow:0 0 0 1px rgba(46,160,67,.2),var(--shadow);width:100%;max-width:560px;margin:auto 16px;max-height:calc(100vh - 48px);overflow-y:auto;animation:fadeUp .3s cubic-bezier(.34,1.56,.64,1) both;}
+.step-num{width:22px;height:22px;border-radius:50%;background:var(--accent2);color:#fff;font-size:11px;font-weight:700;display:flex;align-items:center;justify-content:center;flex-shrink:0;}
+.step-cmd{font-family:var(--mono);font-size:12px;color:var(--green);background:var(--bg);border:1px solid var(--border);border-radius:var(--radius);padding:8px 12px;word-break:break-all;white-space:pre-wrap;line-height:1.65;margin-top:4px;}
+
+/* COPY BUTTON */
+.btn-copy-cmd{
+  display:flex;align-items:center;gap:6px;
+  padding:6px 14px;
+  background:linear-gradient(135deg,#238636,#2ea043);
+  border:1px solid #2ea043;
+  border-radius:var(--radius);
+  color:#fff;
+  font-family:var(--font);
+  font-size:12px;font-weight:600;
+  cursor:pointer;
+  transition:background .2s,border-color .2s,transform .15s,box-shadow .2s;
+}
+.btn-copy-cmd:hover{background:linear-gradient(135deg,#2ea043,#3fb950);}
+.btn-copy-cmd.copied{
+  background:linear-gradient(135deg,#1a7f37,#238636) !important;
+  border-color:#238636 !important;
+  box-shadow:0 0 14px rgba(63,185,80,.45);
+  transform:scale(.97);
+}
+
+:where(button,a,input,[tabindex]):focus-visible{outline:2px solid var(--accent);outline-offset:3px;}
+  :where(button,.repo-item,.file-link,.dir-link):active{transform:scale(.98);}
+  @media (prefers-reduced-motion:reduce){
+    html{scroll-behavior:auto;}
+    *,*::before,*::after{animation-duration:.001ms!important;animation-iteration-count:1!important;transition-duration:.001ms!important;}
+  }
+</style>
+<!-- motion-primitives-static:start -->
+<link rel="stylesheet" href="motion-primitives.css" data-motion-primitives-static>
+<!-- motion-primitives-static:end -->
+<link rel="stylesheet" href="assets/vins-apple.css" data-vins-apple>
+</head>
+<body>
+
+<div id="topbar">
+  <a class="topbar-logo" href="javascript:void(0)">
+    <svg height="24" width="24" viewBox="0 0 16 16"><path d="M8 0c4.42 0 8 3.58 8 8a8.013 8.013 0 0 1-5.45 7.59c-.4.08-.55-.17-.55-.38 0-.27.01-1.13.01-2.2 0-.75-.25-1.23-.54-1.48 1.78-.2 3.65-.88 3.65-3.95 0-.88-.31-1.59-.82-2.15.08-.2.36-1.02-.08-2.12 0 0-.67-.22-2.2.82-.64-.18-1.32-.27-2-.27-.68 0-1.36.09-2 .27-1.53-1.03-2.2-.82-2.2-.82-.44 1.1-.16 1.92-.08 2.12-.51.56-.82 1.28-.82 2.15 0 3.06 1.86 3.75 3.64 3.95-.23.2-.44.55-.51 1.07-.46.21-1.61.55-2.33-.66-.15-.24-.6-.83-1.23-.82-.67.01-.27.38.01.53.34.19.73.9.82 1.13.16.45.68 1.31 2.69.94 0 .67.01 1.3.01 1.49 0 .21-.15.45-.55.38A7.995 7.995 0 0 1 0 8c0-4.42 3.58-8 8-8Z"/></svg>
+    <span class="topbar-logo-text">Explorer</span>
+  </a>
+  <div class="topbar-search" id="topbar-search" style="display:none">
+    <svg style="margin-left:10px;flex-shrink:0;color:var(--text3)" width="14" height="14" viewBox="0 0 16 16"><path fill="currentColor" d="M10.68 11.74a6 6 0 0 1-7.922-8.982 6 6 0 0 1 8.982 7.922l3.04 3.04a.749.749 0 0 1-.326 1.275.749.749 0 0 1-.734-.215ZM11.5 7a4.499 4.499 0 1 0-8.997 0A4.499 4.499 0 0 0 11.5 7Z"/></svg>
+    <input type="text" id="global-search" placeholder="Search repositories…" oninput="filterRepos(this.value)"/>
+    <span class="kbd">/</span>
+  </div>
+  <div class="topbar-right">
+  </div>
+</div>
+
+<div id="loading-overlay">
+  <div class="spinner"></div>
+  <div class="loading-text" id="loading-text">Connecting to GitHub…</div>
+</div>
+
+<div id="toast">
+  <svg width="14" height="14" viewBox="0 0 16 16"><path fill="var(--green)" d="M13.78 4.22a.75.75 0 0 1 0 1.06l-7.25 7.25a.75.75 0 0 1-1.06 0L2.22 9.28a.751.751 0 0 1 .018-1.042.751.751 0 0 1 1.042-.018L6 10.94l6.72-6.72a.75.75 0 0 1 1.06 0Z"/></svg>
+  <span id="toast-msg"></span>
+</div>
+<div id="ctx-menu"></div>
+
+<div id="app">
+  <div id="connect-card" style="display:none;max-width:520px;margin:80px auto 0;background:var(--bg2);border:1px solid var(--border);border-radius:var(--radius-lg);box-shadow:var(--shadow);overflow:hidden;animation:fadeUp .4s ease both;">
+    <div style="padding:24px 28px 20px;border-bottom:1px solid var(--border);display:flex;align-items:center;gap:14px;">
+      <svg width="28" height="28" viewBox="0 0 16 16"><path fill="currentColor" d="M8 0c4.42 0 8 3.58 8 8a8.013 8.013 0 0 1-5.45 7.59c-.4.08-.55-.17-.55-.38 0-.27.01-1.13.01-2.2 0-.75-.25-1.23-.54-1.48 1.78-.2 3.65-.88 3.65-3.95 0-.88-.31-1.59-.82-2.15.08-.2.36-1.02-.08-2.12 0 0-.67-.22-2.2.82-.64-.18-1.32-.27-2-.27-.68 0-1.36.09-2 .27-1.53-1.03-2.2-.82-2.2-.82-.44 1.1-.16 1.92-.08 2.12-.51.56-.82 1.28-.82 2.15 0 3.06 1.86 3.75 3.64 3.95-.23.2-.44.55-.51 1.07-.46.21-1.61.55-2.33-.66-.15-.24-.6-.83-1.23-.82-.67.01-.27.38.01.53.34.19.73.9.82 1.13.16.45.68 1.31 2.69.94 0 .67.01 1.3.01 1.49 0 .21-.15.45-.55.38A7.995 7.995 0 0 1 0 8c0-4.42 3.58-8 8-8Z"/></svg>
+      <div><h2 style="font-size:18px;font-weight:600;">GitHub File Explorer</h2><p style="font-size:13px;color:var(--text2);margin-top:2px;">Connecting automatically…</p></div>
+    </div>
+    <div style="padding:24px 28px;">
+      <div id="connect-error" style="display:flex;align-items:flex-start;gap:10px;padding:12px 14px;background:rgba(248,81,73,.08);border:1px solid rgba(248,81,73,.25);border-radius:var(--radius);font-size:13px;color:var(--red)">
+        <svg width="14" height="14" viewBox="0 0 16 16" style="flex-shrink:0;margin-top:1px"><path fill="var(--red)" d="M4.47.22A.749.749 0 0 1 5 0h6c.199 0 .389.079.53.22l4.25 4.25c.141.14.22.331.22.53v6a.749.749 0 0 1-.22.53l-4.25 4.25A.749.749 0 0 1 11 16H5a.749.749 0 0 1-.53-.22L.22 11.53A.749.749 0 0 1 0 11V5c0-.199.079-.389.22-.53Zm.84 1.28L1.5 5.31v5.38l3.81 3.81h5.38l3.81-3.81V5.31L10.69 1.5ZM8 4a.75.75 0 0 1 .75.75v3.5a.75.75 0 0 1-1.5 0v-3.5A.75.75 0 0 1 8 4Zm0 8a1 1 0 1 1 0-2 1 1 0 0 1 0 2Z"/></svg>
+        <span id="error-msg">Auto-login failed.</span>
+      </div>
+    </div>
+  </div>
+
+  <div id="explorer-section">
+    <div class="user-header">
+      <img class="user-header-avatar" id="user-avatar" src="" alt=""/>
+      <div class="user-header-info">
+        <div class="user-header-name" id="user-name"></div>
+        <div class="user-header-bio" id="user-bio"></div>
+        <div class="user-header-stats" id="user-stats"></div>
+      </div>
+    </div>
+
+    <div class="explorer-layout">
+      <div class="sidebar">
+        <div class="sidebar-head">
+          <span class="sidebar-head-title">Repositories</span>
+          <div style="display:flex;align-items:center;gap:8px;margin-left:auto;">
+            <span class="sidebar-repo-count" id="repo-count-badge">0</span>
+            <a class="btn-follow" id="btn-follow" href="#" onclick="openFollowModal(event)">
+              <svg width="13" height="13" viewBox="0 0 16 16"><path fill="currentColor" d="M2 5.5a3.5 3.5 0 1 1 5.898 2.549 5.508 5.508 0 0 1 3.034 4.084.75.75 0 1 1-1.482.235 4 4 0 0 0-7.9 0 .75.75 0 0 1-1.482-.236A5.507 5.507 0 0 1 3.102 8.05 3.493 3.493 0 0 1 2 5.5ZM11 4a.75.75 0 0 1 .75.75V6h1.25a.75.75 0 0 1 0 1.5H11.75v1.25a.75.75 0 0 1-1.5 0V7.5H9a.75.75 0 0 1 0-1.5h1.25V4.75A.75.75 0 0 1 11 4Z"/></svg>
+              Follow
+            </a>
+          </div>
+        </div>
+        <div class="sidebar-search-wrap">
+          <svg width="14" height="14" viewBox="0 0 16 16" style="flex-shrink:0;color:var(--text3)"><path fill="currentColor" d="M10.68 11.74a6 6 0 0 1-7.922-8.982 6 6 0 0 1 8.982 7.922l3.04 3.04a.749.749 0 0 1-.326 1.275.749.749 0 0 1-.734-.215ZM11.5 7a4.499 4.499 0 1 0-8.997 0A4.499 4.499 0 0 0 11.5 7Z"/></svg>
+          <input type="text" id="repo-search-input" placeholder="Find a repository…" oninput="filterRepos(this.value)"/>
+        </div>
+        <div class="repo-list" id="repo-list"></div>
+      </div>
+
+      <div class="explorer-panel" id="explorer-panel">
+        <div class="repo-info-bar" id="repo-info-bar"></div>
+        <div id="repo-stat-row"></div>
+        <div class="breadcrumb-bar" id="breadcrumb-bar"></div>
+        <div class="file-toolbar" id="file-toolbar"></div>
+        <div id="explorer-body">
+          <div class="placeholder">
+            <svg width="48" height="48" viewBox="0 0 16 16"><path fill="currentColor" d="M2 2.5A2.5 2.5 0 0 1 4.5 0h8.75a.75.75 0 0 1 .75.75v12.5a.75.75 0 0 1-.75.75h-2.5a.75.75 0 0 1 0-1.5h1.75v-2h-8a1 1 0 0 0-.714 1.7.75.75 0 1 1-1.072 1.05A2.495 2.495 0 0 1 2 11.5Zm10.5-1h-8a1 1 0 0 0-1 1v6.708A2.486 2.486 0 0 1 4.5 9h8Z"/></svg>
+            <div class="placeholder-title">Select a repository</div>
+            <div>Choose a repository from the sidebar to browse files</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- CLONE MODAL -->
+<div id="clone-direct-modal">
+  <div id="clone-direct-box">
+    <div style="padding:16px 20px;border-bottom:1px solid var(--border);display:flex;align-items:center;gap:12px;background:var(--bg3)">
+      <div style="width:34px;height:34px;border-radius:8px;background:linear-gradient(135deg,rgba(63,185,80,.2),rgba(63,185,80,.05));border:1px solid rgba(63,185,80,.3);display:flex;align-items:center;justify-content:center;flex-shrink:0">
+        <svg width="16" height="16" viewBox="0 0 16 16" style="color:var(--green)"><path fill="currentColor" d="M4 5v-.5a4 4 0 0 1 8 0V5h.5a1 1 0 0 1 1 1v8a1 1 0 0 1-1 1h-9a1 1 0 0 1-1-1V6a1 1 0 0 1 1-1Zm1.5-.5a2.5 2.5 0 0 1 5 0V5h-5Z"/></svg>
+      </div>
+      <div style="flex:1;min-width:0">
+        <div style="font-size:14px;font-weight:700;color:var(--text)">🔐 Secure Local Clone</div>
+        <div style="font-size:11px;color:var(--text3);margin-top:1px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap" id="clone-direct-sub">Uses your local GitHub CLI authentication</div>
+      </div>
+      <div style="display:flex;align-items:center;gap:6px;flex-shrink:0">
+        
+        <button onclick="closeCloneDirectModal()" style="background:transparent;border:none;cursor:pointer;color:var(--text3);padding:4px;border-radius:var(--radius)" onmouseover="this.style.color='var(--text)'" onmouseout="this.style.color='var(--text3)'">
+          <svg width="16" height="16" viewBox="0 0 16 16"><path fill="currentColor" d="M3.72 3.72a.75.75 0 0 1 1.06 0L8 6.94l3.22-3.22a.749.749 0 0 1 1.275.326.749.749 0 0 1-.215.734L9.06 8l3.22 3.22a.749.749 0 0 1-.326 1.275.749.749 0 0 1-.734-.215L8 9.06l-3.22 3.22a.751.751 0 0 1-1.042-.018.751.751 0 0 1-.018-1.042L6.94 8 3.72 4.78a.75.75 0 0 1 0-1.06Z"/></svg>
+        </button>
+      </div>
+    </div>
+    <div style="padding:10px 20px;background:rgba(63,185,80,.05);border-bottom:1px solid var(--border2);display:flex;align-items:center;gap:10px;flex-wrap:wrap">
+      <span style="display:inline-flex;align-items:center;gap:6px;font-size:11px;font-weight:600;color:var(--green);background:rgba(63,185,80,.1);border:1px solid rgba(63,185,80,.25);border-radius:20px;padding:3px 10px">🔐 Token encrypted</span>
+      <span style="font-size:11px;color:var(--text3)">Only a terminal with openssl can decrypt it</span>
+    </div>
+    <div style="padding:16px 20px;display:flex;flex-direction:column;gap:14px">
+      <div>
+        <div style="display:flex;align-items:center;gap:8px;margin-bottom:6px"><div class="step-num">1</div><div style="font-size:11px;font-weight:700;color:var(--text2);text-transform:uppercase;letter-spacing:.06em">Run in Terminal (Git Bash / macOS / Linux / WSL)</div></div>
+        <div class="step-cmd" id="clone-cmd-backend"></div>
+        <div style="margin-top:8px"><button id="copy-backend-btn" class="btn-copy-cmd" data-cmd="clone-cmd-backend" onclick="copyCmd(this)"><svg width="13" height="13" viewBox="0 0 16 16"><path fill="currentColor" d="M0 6.75C0 5.784.784 5 1.75 5h1.5a.75.75 0 0 1 0 1.5h-1.5a.25.25 0 0 0-.25.25v7.5c0 .138.112.25.25.25h7.5a.25.25 0 0 0 .25-.25v-1.5a.75.75 0 0 1 1.5 0v1.5A1.75 1.75 0 0 1 9.25 16h-7.5A1.75 1.75 0 0 1 0 14.25Z"/><path fill="currentColor" d="M5 1.75C5 .784 5.784 0 6.75 0h7.5C15.216 0 16 .784 16 1.75v7.5A1.75 1.75 0 0 1 14.25 11h-7.5A1.75 1.75 0 0 1 5 9.25Zm1.75-.25a.25.25 0 0 0-.25.25v7.5c0 .138.112.25.25.25h7.5a.25.25 0 0 0 .25-.25v-7.5a.25.25 0 0 0-.25-.25Z"/></svg> Copy Command</button></div>
+      </div>
+      <div id="clone-help" style="font-size:11px;color:var(--text3);line-height:1.6;padding:10px 12px;background:var(--bg);border:1px solid var(--border);border-radius:var(--radius)">The GitHub token is AES-256 encrypted inside the command; your shell decrypts it, clones, then resets <code style="color:var(--green)">origin</code> to the plain GitHub URL so no token stays in <code style="color:var(--green)">.git/config</code>. Needs <code style="color:var(--green)">git</code>, <code style="color:var(--green)">openssl</code> and <code style="color:var(--green)">base64</code> (Git Bash on Windows). Each open of this window makes a new key.</div>
+      
+    </div>
+  </div>
+</div>
+
+<!-- FOLLOW MODAL -->
+<div id="follow-modal">
+  <div id="follow-backdrop" onclick="closeFollowModal()"></div>
+  <div id="follow-box">
+    <div class="follow-header">
+      <div class="follow-avatar-wrap">
+        <img class="follow-avatar" src="https://avatars.githubusercontent.com/CloudTechDevOps" alt="CloudTechDevOps"/>
+        <div class="follow-avatar-ring"></div>
+      </div>
+      <div class="follow-name">CloudTech DevOps</div>
+      <div class="follow-handle">@CloudTechDevOps</div>
+      <div class="follow-bio">DevOps · Cloud · Automation · Open Source</div>
+      <div class="follow-stats-row">
+        <div class="follow-stat"><div class="follow-stat-n" id="fm-repos">—</div><div class="follow-stat-l">Repos</div></div>
+        <div class="follow-stat"><div class="follow-stat-n" id="fm-followers">—</div><div class="follow-stat-l">Followers</div></div>
+        <div class="follow-stat"><div class="follow-stat-n" id="fm-following">—</div><div class="follow-stat-l">Following</div></div>
+      </div>
+    </div>
+    <div class="follow-body">
+      <div class="follow-cta-text">Support open-source DevOps content by following <b>@CloudTechDevOps</b> on GitHub. Stay updated with the latest repos and projects!</div>
+      <div class="follow-btn-row">
+        <button class="follow-btn-primary" onclick="goFollow()">
+          <svg width="16" height="16" viewBox="0 0 16 16"><path fill="currentColor" d="M2 5.5a3.5 3.5 0 1 1 5.898 2.549 5.508 5.508 0 0 1 3.034 4.084.75.75 0 1 1-1.482.235 4 4 0 0 0-7.9 0 .75.75 0 0 1-1.482-.236A5.507 5.507 0 0 1 3.102 8.05 3.493 3.493 0 0 1 2 5.5ZM11 4a.75.75 0 0 1 .75.75V6h1.25a.75.75 0 0 1 0 1.5H11.75v1.25a.75.75 0 0 1-1.5 0V7.5H9a.75.75 0 0 1 0-1.5h1.25V4.75A.75.75 0 0 1 11 4Z"/></svg>
+          Follow on GitHub
+        </button>
+        <button class="follow-btn-secondary" onclick="closeFollowModal()">Maybe later</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+// ─── CONFIG ───────────────────────────────────────────────────────────────────
+// Token now lives as a Cloudflare secret behind this Worker proxy — never in the browser.
+const GH_PROXY = 'https://abigithubbackend.cloudgcp08.workers.dev';
+let allRepos = [], activeRepo = null, pathStack = [];
+
+// ─── DATA ─────────────────────────────────────────────────────────────────────
+const langColors = {JavaScript:'#f1e05a',TypeScript:'#3178c6',Python:'#3572A5',Java:'#b07219','C++':'#f34b7d',C:'#555555','C#':'#178600',PHP:'#4F5D95',Ruby:'#701516',Go:'#00ADD8',Rust:'#dea584',Swift:'#F05138',Kotlin:'#A97BFF',HTML:'#e34c26',CSS:'#563d7c',Shell:'#89e051',Vue:'#41b883',Dart:'#00B4AB',Markdown:'#083fa1',JSON:'#292929',YAML:'#cb171e',XML:'#0060ac',Dockerfile:'#384d54',Lua:'#000080',Perl:'#0298c3',Haskell:'#5e5086',Scala:'#c22d40',R:'#198CE7',MATLAB:'#e16737',Jupyter:'#DA5B0B',Elixir:'#6e4a7e'};
+const extColors = {js:'#f1e05a',ts:'#3178c6',jsx:'#61dafb',tsx:'#3178c6',py:'#3572A5',java:'#b07219',cpp:'#f34b7d',c:'#555',cs:'#178600',php:'#4F5D95',rb:'#701516',go:'#00ADD8',rs:'#dea584',swift:'#F05138',kt:'#A97BFF',html:'#e34c26',css:'#563d7c',scss:'#c6538c',sh:'#89e051',bash:'#89e051',vue:'#41b883',dart:'#00B4AB',md:'#083fa1',json:'#f1e05a',yml:'#cb171e',yaml:'#cb171e',xml:'#0060ac',txt:'#8b949e',svg:'#ff9900',png:'#a78bfa',jpg:'#a78bfa',jpeg:'#a78bfa',gif:'#a78bfa',webp:'#a78bfa',ico:'#a78bfa',pdf:'#f85149',lock:'#8b949e',toml:'#9c4121',ini:'#8b949e',env:'#ECD53F',sql:'#e38c00',r:'#198CE7',lua:'#000080',ex:'#6e4a7e',exs:'#6e4a7e',dockerfile:'#384d54'};
+function extColor(n){return extColors[(n.split('.').pop()||'').toLowerCase()]||'#8b949e';}
+
+const TXTS = new Set(['js','ts','jsx','tsx','py','java','c','cpp','cs','php','rb','go','rs','swift','kt','html','css','scss','sh','bash','md','txt','json','yml','yaml','xml','vue','dart','toml','ini','env','gitignore','sql','r','lua','perl','hs','ex','exs','clj','erl','elm','dockerfile','tf','svelte','astro','prisma','graphql','gql','lock','conf','cfg','properties']);
+const IMGS = new Set(['png','jpg','jpeg','gif','svg','webp','bmp','ico']);
+
+// ─── ICONS ────────────────────────────────────────────────────────────────────
+const F_FOLDER = '<svg class="file-icon" viewBox="0 0 16 16" fill="#54aeff"><path d="M1.75 1A1.75 1.75 0 0 0 0 2.75v10.5C0 14.216.784 15 1.75 15h12.5A1.75 1.75 0 0 0 16 13.25v-8.5A1.75 1.75 0 0 0 14.25 3H7.5L6.25 1.5A1.75 1.75 0 0 0 5 1H1.75z"/></svg>';
+const F_IMG    = '<svg class="file-icon" viewBox="0 0 16 16"><path fill="#a78bfa" d="M16 13.25A1.75 1.75 0 0 1 14.25 15H1.75A1.75 1.75 0 0 1 0 13.25V2.75C0 1.784.784 1 1.75 1h12.5c.966 0 1.75.784 1.75 1.75Z"/></svg>';
+
+function fileIcon(item) {
+  if (item.type === 'dir') return F_FOLDER;
+  const ext = (item.name.split('.').pop() || '').toLowerCase();
+  if (['png','jpg','jpeg','gif','svg','webp','bmp','ico'].includes(ext)) return F_IMG;
+  const c = extColor(item.name);
+  return '<svg class="file-icon" viewBox="0 0 16 16"><path fill="' + c + '" d="M2 1.75C2 .784 2.784 0 3.75 0h6.586c.464 0 .909.184 1.237.513l2.914 2.914c.329.328.513.773.513 1.237v9.586A1.75 1.75 0 0 1 13.25 16h-9.5A1.75 1.75 0 0 1 2 14.25V1.75zm1.75-.25a.25.25 0 0 0-.25.25v12.5c0 .138.112.25.25.25h9.5a.25.25 0 0 0 .25-.25V6h-2.75A1.75 1.75 0 0 1 9 4.25V1.5H3.75zm6.75.56v2.19c0 .138.112.25.25.25h2.19L10.5 2.06z"/></svg>';
+}
+
+// ─── HELPERS ──────────────────────────────────────────────────────────────────
+function fmtSz(b) {
+  if (!b && b !== 0) return '';
+  if (b < 1024) return b + ' B';
+  if (b < 1048576) return (b / 1024).toFixed(1) + ' KB';
+  return (b / 1048576).toFixed(1) + ' MB';
+}
+function esc(t) {
+  return String(t).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;').replace(/'/g,'&#39;');
+}
+function decodeBase64Utf8(value) {
+  const binary = atob(String(value || '').replace(/\s/g, ''));
+  try {
+    const bytes = Uint8Array.from(binary, ch => ch.charCodeAt(0));
+    return new TextDecoder('utf-8').decode(bytes);
+  } catch (_) {
+    return binary;
+  }
+}
+function openExternal(url) {
+  const win = window.open(url, '_blank', 'noopener,noreferrer');
+  if (win) win.opener = null;
+}
+function ago(d) {
+  if (!d) return '';
+  const s = Math.floor((Date.now() - new Date(d)) / 1000);
+  if (s < 60) return 'just now';
+  const m = Math.floor(s / 60); if (m < 60) return m + 'm ago';
+  const h = Math.floor(m / 60); if (h < 24) return h + 'h ago';
+  const dy = Math.floor(h / 24); if (dy < 30) return dy + 'd ago';
+  const mo = Math.floor(dy / 30); if (mo < 12) return mo + 'mo ago';
+  return Math.floor(mo / 12) + 'y ago';
+}
+async function copyText(t) {
+  try {
+    if (!navigator.clipboard || !window.isSecureContext) throw new Error('Clipboard API unavailable');
+    await navigator.clipboard.writeText(t);
+    toast('Copied!');
+    return true;
+  } catch (_) {
+    const area = document.createElement('textarea');
+    area.value = t; area.setAttribute('readonly', '');
+    area.style.cssText = 'position:fixed;left:-9999px;top:0';
+    document.body.appendChild(area); area.select();
+    let copied = false;
+    try { copied = Boolean(document.execCommand && document.execCommand('copy')); } catch (_) {}
+    area.remove();
+    toast(copied ? 'Copied!' : 'Copy failed — select and copy manually');
+    return copied;
+  }
+}
+function toast(msg, ms) {
+  ms = ms || 2200;
+  const el = document.getElementById('toast');
+  document.getElementById('toast-msg').textContent = msg;
+  el.classList.add('show');
+  setTimeout(() => el.classList.remove('show'), ms);
+}
+
+// ─── GITHUB API ───────────────────────────────────────────────────────────────
+async function gh(url) {
+  const proxied = url.replace('https://api.github.com', GH_PROXY);
+  const controller = new AbortController();
+  const timer = setTimeout(() => controller.abort(), 15000);
+  try {
+    const response = await fetch(proxied, {
+      headers: { 'Accept': 'application/vnd.github+json' },
+      signal: controller.signal
+    });
+    if (!response.ok) {
+      let message = 'GitHub service returned HTTP ' + response.status;
+      try { const body = await response.json(); if (body.message) message += ': ' + body.message; } catch (_) {}
+      throw new Error(message);
+    }
+    return await response.json();
+  } catch (error) {
+    if (error && error.name === 'AbortError') throw new Error('GitHub service timed out. Please retry.');
+    throw error;
+  } finally {
+    clearTimeout(timer);
+  }
+}
+
+// ─── CONNECT ──────────────────────────────────────────────────────────────────
+async function connect() {
+  hideErr(); showOvl('Connecting to GitHub…');
+  try {
+    setOvlTxt('Loading repositories…');
+    let page = 1, repos = [];
+    while (true) {
+      const d = await gh('https://api.github.com/user/repos?per_page=100&page=' + page + '&sort=updated&affiliation=owner,collaborator,organization_member');
+      if (!Array.isArray(d) || !d.length) break;
+      repos = repos.concat(d);
+      setOvlTxt('Loading repositories… (' + repos.length + ')');
+      if (d.length < 100) break;
+      page++;
+    }
+    allRepos = repos;
+    hideOvl();
+    renderExplorer();
+  } catch(e) {
+    hideOvl();
+    showErr(e.message);
+    document.getElementById('connect-card').style.display = 'block';
+  }
+}
+
+
+// ─── RENDER EXPLORER ─────────────────────────────────────────────────────────
+function renderExplorer() {
+  const first = allRepos.length ? allRepos[0].owner : null;
+  const name = first ? first.login : 'GitHub';
+  const priv = allRepos.filter(function(r){ return r.private; }).length;
+
+  document.getElementById('topbar-search').style.display = 'flex';
+  const av = document.getElementById('user-avatar');
+  if (first && first.avatar_url) { av.src = first.avatar_url; av.alt = name; } else { av.style.display = 'none'; }
+  document.getElementById('user-name').textContent = name;
+  document.getElementById('user-bio').textContent = 'GitHub repositories';
+  document.getElementById('user-stats').innerHTML =
+    '<div class="stat-item"><span>Repositories <b>' + allRepos.length.toLocaleString() + '</b></span></div>' +
+    '<div class="stat-item"><span>Private <b>' + priv.toLocaleString() + '</b></span></div>';
+  document.getElementById('repo-count-badge').textContent = allRepos.length;
+  renderRepoList(allRepos);
+  document.getElementById('connect-card').style.display = 'none';
+  document.getElementById('explorer-section').style.display = 'block';
+}
+
+// ─── REPO LIST ────────────────────────────────────────────────────────────────
+function filterRepos(q) {
+  renderRepoList(allRepos.filter(function(r) {
+    return r.name.toLowerCase().includes(q.toLowerCase()) ||
+           (r.description || '').toLowerCase().includes(q.toLowerCase());
+  }));
+}
+
+function renderRepoList(repos) {
+  const el = document.getElementById('repo-list');
+  if (!repos.length) {
+    el.innerHTML = '<div style="padding:16px 14px;font-size:13px;color:var(--text3);text-align:center">No repositories found</div>';
+    return;
+  }
+  let html = '';
+  for (let i = 0; i < repos.length; i++) {
+    const r = repos[i];
+    const ia = activeRepo && activeRepo.full_name === r.full_name;
+    const lc = r.language && langColors[r.language];
+    const ld = lc ? ('<span class="lang-dot" style="background:' + lc + '"></span>' + esc(r.language)) : (r.language ? esc(r.language) : '');
+    const fn = esc(r.full_name);
+    html += '<div class="repo-item ' + (ia ? 'active' : '') + '" data-fn="' + fn + '">';
+    html += '<svg class="repo-icon" width="14" height="14" viewBox="0 0 16 16"><path fill="currentColor" d="M2 2.5A2.5 2.5 0 0 1 4.5 0h8.75a.75.75 0 0 1 .75.75v12.5a.75.75 0 0 1-.75.75h-2.5a.75.75 0 0 1 0-1.5h1.75v-2h-8a1 1 0 0 0-.714 1.7.75.75 0 1 1-1.072 1.05A2.495 2.495 0 0 1 2 11.5Zm10.5-1h-8a1 1 0 0 0-1 1v6.708A2.486 2.486 0 0 1 4.5 9h8Z"/></svg>';
+    html += '<div class="repo-info">';
+    html += '<div class="repo-name">' + esc(r.name) + '</div>';
+    html += '<div class="repo-meta">';
+    if (ld) html += '<span style="display:flex;align-items:center;gap:4px">' + ld + '</span>';
+    if (r.stargazers_count) html += '<span>&#11088; ' + r.stargazers_count.toLocaleString() + '</span>';
+    html += '</div></div>';
+    html += '<span class="badge ' + (r.private ? 'badge-priv' : 'badge-pub') + '">' + (r.private ? 'Private' : 'Public') + '</span>';
+    html += '</div>';
+  }
+  el.innerHTML = html;
+
+  el.querySelectorAll('.repo-item').forEach(function(item) {
+    const fn = item.getAttribute('data-fn');
+    item.addEventListener('click', function() { selectRepo(fn); });
+    item.addEventListener('contextmenu', function(e) { repoCtxMenu(e, fn); });
+  });
+}
+
+// ─── SELECT REPO ──────────────────────────────────────────────────────────────
+async function selectRepo(fn) {
+  activeRepo = allRepos.find(function(r) { return r.full_name === fn; });
+  pathStack = [];
+  renderRepoList(allRepos);
+  renderInfoBar();
+  await loadDir('');
+}
+
+function renderInfoBar() {
+  const bar = document.getElementById('repo-info-bar');
+  const parts = activeRepo.full_name.split('/');
+  const owner = parts[0], name = parts[1];
+  const lc = activeRepo.language && langColors[activeRepo.language];
+  let html = '';
+  html += '<div style="min-width:0;flex:1;overflow:hidden">';
+  html += '<div class="repo-full-name"><span class="owner">' + esc(owner) + '</span><span class="slash">/</span><b>' + esc(name) + '</b></div>';
+  if (activeRepo.description) html += '<div class="repo-desc">' + esc(activeRepo.description) + '</div>';
+  html += '</div>';
+  html += '<div class="repo-badges">';
+  html += '<span class="badge ' + (activeRepo.private ? 'badge-priv' : 'badge-pub') + '">' + (activeRepo.private ? '🔒 Private' : '🌐 Public') + '</span>';
+  if (activeRepo.language) html += '<div class="repo-badge-item">' + (lc ? '<span class="lang-dot" style="background:' + lc + '"></span>' : '') + esc(activeRepo.language) + '</div>';
+  html += '<button class="btn-clone-now" id="clone-btn"><svg width="14" height="14" viewBox="0 0 16 16"><path fill="currentColor" d="M5 5.372v.878c0 .414.336.75.75.75h4.5a.75.75 0 0 0 .75-.75v-.878a2.25 2.25 0 1 1 1.5 0v.878a2.25 2.25 0 0 1-2.25 2.25h-1.5v2.128a2.251 2.251 0 1 1-1.5 0V8.5h-1.5A2.25 2.25 0 0 1 3.5 6.25v-.878a2.25 2.25 0 1 1 1.5 0Z"/></svg>Clone Now</button>';
+  html += '</div>';
+  bar.innerHTML = html;
+  bar.classList.add('visible');
+  document.getElementById('clone-btn').addEventListener('click', openCloneModal);
+
+  document.getElementById('repo-stat-row').innerHTML =
+    '<div class="repo-stat-row">' +
+    '<div class="repo-stat"><b>' + (activeRepo.forks_count||0).toLocaleString() + '</b>&nbsp;Forks</div>' +
+    '<div class="repo-stat"><b>' + (activeRepo.stargazers_count||0).toLocaleString() + '</b>&nbsp;Stars</div>' +
+    '<div class="repo-stat"><b>' + (activeRepo.open_issues_count||0).toLocaleString() + '</b>&nbsp;Issues</div>' +
+    '<div class="repo-stat">Updated <b>' + ago(activeRepo.updated_at) + '</b></div>' +
+    '</div>';
+}
+
+// ─── LOAD DIRECTORY ───────────────────────────────────────────────────────────
+async function loadDir(path) {
+  const body = document.getElementById('explorer-body');
+  body.innerHTML = '<div class="inline-loading"><div class="mini-spinner"></div> Loading…</div>';
+  renderBC(path);
+  updateTB(path, null);
+  try {
+    const items = await gh('https://api.github.com/repos/' + activeRepo.full_name + '/contents/' + path);
+    if (!Array.isArray(items)) {
+      body.innerHTML = '<div style="padding:16px 18px;font-size:13px;color:var(--text2)">Cannot display this path.</div>';
+      return;
+    }
+    items.sort(function(a, b) {
+      if (a.type === b.type) return a.name.localeCompare(b.name);
+      return a.type === 'dir' ? -1 : 1;
+    });
+    updateTB(path, items);
+    body.innerHTML = buildTable(items, path);
+    attachTableEvents(items, path);
+    if (!path) {
+      const readme = items.find(function(i) { return i.type === 'file' && /^readme(\.md|\.txt)?$/i.test(i.name); });
+      if (readme) loadReadme(readme);
+    }
+  } catch(e) {
+    body.innerHTML = '<div class="error-box"><svg width="16" height="16" viewBox="0 0 16 16" style="flex-shrink:0"><path fill="var(--red)" d="M8 4a.75.75 0 0 1 .75.75v3.5a.75.75 0 0 1-1.5 0v-3.5A.75.75 0 0 1 8 4Zm0 8a1 1 0 1 1 0-2 1 1 0 0 1 0 2Z"/></svg><div><b>Failed:</b> ' + esc(e.message) + '</div></div>';
+  }
+}
+
+async function loadReadme(item) {
+  try {
+    const d = await gh('https://api.github.com/repos/' + activeRepo.full_name + '/contents/' + item.path);
+    const c = decodeBase64Utf8(d.content);
+    document.getElementById('explorer-body').insertAdjacentHTML('beforeend',
+      '<div class="readme-section">' +
+      '<div class="readme-head"><svg width="14" height="14" viewBox="0 0 16 16"><path fill="currentColor" d="M0 1.75A.75.75 0 0 1 .75 1h4.253c1.227 0 2.317.59 3 1.501A3.743 3.743 0 0 1 11.006 1h4.245a.75.75 0 0 1 .75.75v10.5a.75.75 0 0 1-.75.75h-4.507a2.25 2.25 0 0 0-1.591.659l-.622.621a.75.75 0 0 1-1.062 0l-.622-.621A2.25 2.25 0 0 0 5.258 13H.75a.75.75 0 0 1-.75-.75Z"/></svg>' + esc(item.name) + '</div>' +
+      '<div class="readme-body">' + esc(c.substring(0, 6000)) + (c.length > 6000 ? '\n\n… (truncated)' : '') + '</div>' +
+      '</div>');
+  } catch(_) {}
+}
+
+// ─── BUILD TABLE ──────────────────────────────────────────────────────────────
+function buildTable(items, path) {
+  let html = '<div class="file-table-wrap"><table class="file-table">';
+  html += '<thead><tr><th>Name</th><th>Size</th></tr></thead>';
+  html += '<tbody>';
+  for (let i = 0; i < items.length; i++) {
+    const item = items[i];
+    if (item.type === 'dir') {
+      html += '<tr><td><div class="file-row">' + fileIcon(item) + '<span class="dir-link" data-idx="' + i + '">' + esc(item.name) + '</span></div></td><td class="td-size"></td></tr>';
+    } else {
+      html += '<tr><td><div class="file-row">' + fileIcon(item) + '<span class="file-link" data-idx="' + i + '">' + esc(item.name) + '</span></div></td><td class="td-size">' + fmtSz(item.size) + '</td></tr>';
+    }
+  }
+  html += '</tbody></table></div>';
+  return html;
+}
+
+function attachTableEvents(items, path) {
+  const body = document.getElementById('explorer-body');
+  body.querySelectorAll('.dir-link[data-idx]').forEach(function(el) {
+    const idx = parseInt(el.getAttribute('data-idx'), 10);
+    el.addEventListener('click', function() { navInto(items[idx].path); });
+  });
+  body.querySelectorAll('.file-link[data-idx]').forEach(function(el) {
+    const idx = parseInt(el.getAttribute('data-idx'), 10);
+    el.addEventListener('click', function() {
+      const item = items[idx];
+      viewFile(item.path, item.name, item.download_url || '', item.size || 0);
+    });
+  });
+}
+
+// ─── NAV ─────────────────────────────────────────────────────────────────────
+function navInto(p) { pathStack.push(p); loadDir(p); }
+function navTo(i) {
+  if (i < 0) { pathStack = []; loadDir(''); return; }
+  pathStack = pathStack.slice(0, i + 1);
+  loadDir(pathStack[pathStack.length - 1]);
+}
+function refreshDir() { loadDir(pathStack.length ? pathStack[pathStack.length - 1] : ''); }
+
+// ─── BREADCRUMB ───────────────────────────────────────────────────────────────
+function renderBC(path) {
+  const bar = document.getElementById('breadcrumb-bar');
+  const parts = path ? path.split('/') : [];
+  let h = '<span class="bc-home" id="bc-home-btn"><svg width="14" height="14" viewBox="0 0 16 16"><path fill="currentColor" d="M2 2.5A2.5 2.5 0 0 1 4.5 0h8.75a.75.75 0 0 1 .75.75v12.5a.75.75 0 0 1-.75.75h-2.5a.75.75 0 0 1 0-1.5h1.75v-2h-8a1 1 0 0 0-.714 1.7.75.75 0 1 1-1.072 1.05A2.495 2.495 0 0 1 2 11.5Zm10.5-1h-8a1 1 0 0 0-1 1v6.708A2.486 2.486 0 0 1 4.5 9h8Z"/></svg> ' + esc(activeRepo.name) + '</span>';
+  parts.forEach(function(p, i) {
+    h += '<span class="bc-sep">/</span>';
+    if (i < parts.length - 1) {
+      h += '<span class="bc-part" data-nav="' + i + '">' + esc(p) + '</span>';
+    } else {
+      h += '<span class="bc-current">' + esc(p) + '</span>';
+    }
+  });
+  h += '<div class="breadcrumb-actions"><button class="btn-icon" id="bc-refresh-btn" title="Refresh"><svg width="13" height="13" viewBox="0 0 16 16"><path fill="currentColor" d="M1.705 8.005a.75.75 0 0 1 .834.656 5.5 5.5 0 0 0 9.592 2.97l-1.204-1.204a.25.25 0 0 1 .177-.427h3.646a.25.25 0 0 1 .25.25v3.646a.25.25 0 0 1-.427.177l-1.38-1.38A7.002 7.002 0 0 1 1.05 8.84a.75.75 0 0 1 .656-.834ZM8 2.5a5.487 5.487 0 0 0-4.131 1.869l1.204 1.204A.25.25 0 0 1 4.896 6H1.25A.25.25 0 0 1 1 5.75V2.104a.25.25 0 0 1 .427-.177l1.38 1.38A7.002 7.002 0 0 1 14.95 7.16a.75.75 0 0 1-1.49.178A5.5 5.5 0 0 0 8 2.5Z"/></svg></button></div>';
+  bar.innerHTML = h;
+  bar.classList.add('visible');
+  document.getElementById('bc-home-btn').addEventListener('click', function() { navTo(-1); });
+  document.getElementById('bc-refresh-btn').addEventListener('click', refreshDir);
+  bar.querySelectorAll('.bc-part[data-nav]').forEach(function(el) {
+    el.addEventListener('click', function() { navTo(parseInt(el.getAttribute('data-nav'), 10)); });
+  });
+}
+
+function updateTB(path, items) {
+  const tb = document.getElementById('file-toolbar');
+  if (!items) { tb.classList.remove('visible'); return; }
+  const d = items.filter(function(i) { return i.type === 'dir'; }).length;
+  const f = items.filter(function(i) { return i.type !== 'dir'; }).length;
+  tb.innerHTML = '<span class="toolbar-info">' + d + ' folder' + (d !== 1 ? 's' : '') + ', ' + f + ' file' + (f !== 1 ? 's' : '') + '</span>' +
+    '<span style="flex:1"></span>' +
+    '<button class="btn-icon" id="tb-refresh" title="Refresh"><svg width="13" height="13" viewBox="0 0 16 16"><path fill="currentColor" d="M1.705 8.005a.75.75 0 0 1 .834.656 5.5 5.5 0 0 0 9.592 2.97l-1.204-1.204a.25.25 0 0 1 .177-.427h3.646a.25.25 0 0 1 .25.25v3.646a.25.25 0 0 1-.427.177l-1.38-1.38A7.002 7.002 0 0 1 1.05 8.84a.75.75 0 0 1 .656-.834ZM8 2.5a5.487 5.487 0 0 0-4.131 1.869l1.204 1.204A.25.25 0 0 1 4.896 6H1.25A.25.25 0 0 1 1 5.75V2.104a.25.25 0 0 1 .427-.177l1.38 1.38A7.002 7.002 0 0 1 14.95 7.16a.75.75 0 0 1-1.49.178A5.5 5.5 0 0 0 8 2.5Z"/></svg></button>';
+  tb.classList.add('visible');
+  document.getElementById('tb-refresh').addEventListener('click', refreshDir);
+}
+
+// ─── FILE VIEWER ──────────────────────────────────────────────────────────────
+async function viewFile(path, name, dlUrl, size) {
+  const ext = (name.split('.').pop() || '').toLowerCase();
+  const body = document.getElementById('explorer-body');
+  renderBC(path);
+  document.getElementById('file-toolbar').classList.remove('visible');
+  const bp = pathStack.length ? pathStack[pathStack.length - 1] : '';
+
+  const backHTML =
+    '<div class="back-row">' +
+    '<button class="btn-back" id="back-btn"><svg width="13" height="13" viewBox="0 0 16 16"><path fill="currentColor" d="M7.78 12.53a.75.75 0 0 1-1.06 0L2.47 8.28a.75.75 0 0 1 0-1.06l4.25-4.25a.751.751 0 0 1 1.042.018.751.751 0 0 1 .018 1.042L4.81 7h7.44a.75.75 0 0 1 0 1.5H4.81l2.97 2.97a.75.75 0 0 1 0 1.06Z"/></svg>Back</button>' +
+    '<span class="back-filename">' + esc(name) + '</span>' +
+    '</div>';
+
+  if (IMGS.has(ext)) {
+    body.innerHTML = backHTML + '<div class="img-wrapper"><img src="' + esc(dlUrl) + '" alt="' + esc(name) + '"/><div class="img-meta">' + esc(name) + ' &middot; ' + fmtSz(size) + '</div><div style="margin-top:12px"><a href="' + esc(dlUrl) + '" target="_blank" rel="noopener" class="btn-outline" style="text-decoration:none;font-size:12px">Download</a></div></div>';
+    document.getElementById('back-btn').addEventListener('click', function() { loadDir(bp); });
+    return;
+  }
+  if (!TXTS.has(ext) || size > 800000) {
+    body.innerHTML = backHTML + '<div style="padding:32px;text-align:center;color:var(--text2);font-size:13px"><div style="margin-bottom:12px">Binary or large file.</div><a href="' + esc(dlUrl) + '" target="_blank" rel="noopener" class="btn-outline" style="text-decoration:none">Download &middot; ' + fmtSz(size) + '</a></div>';
+    document.getElementById('back-btn').addEventListener('click', function() { loadDir(bp); });
+    return;
+  }
+
+  body.innerHTML = backHTML + '<div class="inline-loading"><div class="mini-spinner"></div> Loading…</div>';
+  document.getElementById('back-btn').addEventListener('click', function() { loadDir(bp); });
+
+  try {
+    const d = await gh('https://api.github.com/repos/' + activeRepo.full_name + '/contents/' + path);
+    const content = decodeBase64Utf8(d.content);
+    const lines = content.split('\n');
+    let rows = '';
+    for (let i = 0; i < lines.length; i++) {
+      rows += '<tr class="code-line-row"><td class="line-nums"><span class="line-num">' + (i + 1) + '</span></td><td class="code-cell"><span class="code-line">' + hi(lines[i], ext) + '</span></td></tr>';
+    }
+    const capturedContent = content;
+    body.innerHTML = backHTML +
+      '<div class="code-header">' +
+      '<div class="code-file-info">' + fileIcon({type:'file', name:name}) + '<span class="code-filename">' + esc(name) + '</span><span class="code-stats">' + lines.length + ' lines &middot; ' + fmtSz(size) + '</span></div>' +
+      '<div class="code-actions">' +
+      '<button class="btn-icon" id="copy-code-btn" title="Copy"><svg width="13" height="13" viewBox="0 0 16 16"><path fill="currentColor" d="M0 6.75C0 5.784.784 5 1.75 5h1.5a.75.75 0 0 1 0 1.5h-1.5a.25.25 0 0 0-.25.25v7.5c0 .138.112.25.25.25h7.5a.25.25 0 0 0 .25-.25v-1.5a.75.75 0 0 1 1.5 0v1.5A1.75 1.75 0 0 1 9.25 16h-7.5A1.75 1.75 0 0 1 0 14.25Z"/><path fill="currentColor" d="M5 1.75C5 .784 5.784 0 6.75 0h7.5C15.216 0 16 .784 16 1.75v7.5A1.75 1.75 0 0 1 14.25 11h-7.5A1.75 1.75 0 0 1 5 9.25Zm1.75-.25a.25.25 0 0 0-.25.25v7.5c0 .138.112.25.25.25h7.5a.25.25 0 0 0 .25-.25v-7.5a.25.25 0 0 0-.25-.25Z"/></svg></button>' +
+      '<a href="' + esc(dlUrl) + '" target="_blank" rel="noopener" class="btn-icon" title="Download"><svg width="13" height="13" viewBox="0 0 16 16"><path fill="currentColor" d="M2.75 14A1.75 1.75 0 0 1 1 12.25v-2.5a.75.75 0 0 1 1.5 0v2.5c0 .138.112.25.25.25h10.5a.25.25 0 0 0 .25-.25v-2.5a.75.75 0 0 1 1.5 0v2.5A1.75 1.75 0 0 1 13.25 14Z"/><path fill="currentColor" d="M7.25 7.689V2a.75.75 0 0 1 1.5 0v5.689l1.97-1.97a.749.749 0 1 1 1.06 1.06l-3.25 3.25a.749.749 0 0 1-1.06 0L4.22 6.779a.749.749 0 1 1 1.06-1.06l1.97 1.97Z"/></svg></a>' +
+      '</div></div>' +
+      '<div class="code-body"><table class="code-table"><tbody>' + rows + '</tbody></table></div>';
+    document.getElementById('back-btn').addEventListener('click', function() { loadDir(bp); });
+    document.getElementById('copy-code-btn').addEventListener('click', function() { copyText(capturedContent); });
+  } catch(e) {
+    body.innerHTML = backHTML + '<div class="error-box">Failed: <b>' + esc(e.message) + '</b></div>';
+    const errBack = document.getElementById('back-btn');
+    if (errBack) errBack.addEventListener('click', function() { loadDir(bp); });
+  }
+}
+
+// ─── SYNTAX HIGHLIGHT ────────────────────────────────────────────────────────
+function hi(raw, ext) {
+  let s = esc(raw);
+  if (['js','ts','jsx','tsx','vue'].includes(ext)) {
+    s = s.replace(/\b(const|let|var|function|return|if|else|for|while|class|import|export|from|default|new|this|typeof|instanceof|async|await|try|catch|finally|throw|switch|case|break|continue|of|in|delete|void|yield|extends|super|static|get|set)\b/g, '<span class="kw">$1</span>');
+    s = s.replace(/(\/\/[^\n]*)/g, '<span class="cmt">$1</span>');
+    s = s.replace(/(&quot;[^&]*?&quot;|&#39;[^&]*?&#39;)/g, '<span class="str">$1</span>');
+    s = s.replace(/\b([A-Z][a-zA-Z0-9]*)\b/g, '<span class="cls">$1</span>');
+  } else if (ext === 'py') {
+    s = s.replace(/\b(def|class|import|from|return|if|elif|else|for|while|try|except|finally|with|as|in|not|and|or|is|lambda|pass|break|continue|raise|yield|global|nonlocal|del|assert|True|False|None|async|await)\b/g, '<span class="kw">$1</span>');
+    s = s.replace(/(#[^\n]*)/g, '<span class="cmt">$1</span>');
+    s = s.replace(/(&quot;[^&]*?&quot;|&#39;[^&]*?&#39;)/g, '<span class="str">$1</span>');
+  } else if (['java','kt'].includes(ext)) {
+    s = s.replace(/\b(public|private|protected|class|interface|extends|implements|import|package|return|if|else|for|while|new|this|super|static|final|void|int|long|double|float|boolean|String|null|true|false|try|catch|finally|throw|throws)\b/g, '<span class="kw">$1</span>');
+    s = s.replace(/(\/\/[^\n]*)/g, '<span class="cmt">$1</span>');
+    s = s.replace(/(&quot;[^&]*?&quot;)/g, '<span class="str">$1</span>');
+  } else if (['css','scss'].includes(ext)) {
+    s = s.replace(/\b([a-z-]+)(\s*:)/g, '<span class="fn">$1</span>$2');
+    s = s.replace(/(#[0-9a-fA-F]{3,8})\b/g, '<span class="num">$1</span>');
+  } else if (ext === 'html') {
+    s = s.replace(/(&lt;!--[\s\S]*?--&gt;)/g, '<span class="cmt">$1</span>');
+    s = s.replace(/(&lt;\/?[a-zA-Z][a-zA-Z0-9-]*)/g, '<span class="kw">$1</span>');
+    s = s.replace(/(&quot;[^&]*?&quot;)/g, '<span class="str">$1</span>');
+  } else if (ext === 'json') {
+    s = s.replace(/(&quot;[^&]*?&quot;)(\s*:)/g, '<span class="fn">$1</span>$2');
+    s = s.replace(/:\s*(&quot;[^&]*?&quot;)/g, ': <span class="str">$1</span>');
+    s = s.replace(/\b(true|false|null)\b/g, '<span class="kw">$1</span>');
+  } else if (['sh','bash'].includes(ext)) {
+    s = s.replace(/(#[^\n]*)/g, '<span class="cmt">$1</span>');
+    s = s.replace(/\b(if|then|else|elif|fi|for|while|do|done|case|esac|function|in|return|export|local|echo|read|exit|source)\b/g, '<span class="kw">$1</span>');
+    s = s.replace(/(&quot;[^&]*?&quot;|&#39;[^&]*?&#39;)/g, '<span class="str">$1</span>');
+  } else if (ext === 'go') {
+    s = s.replace(/\b(func|var|const|type|struct|interface|import|package|return|if|else|for|range|switch|case|default|break|continue|go|chan|defer|map|make|new|nil|true|false)\b/g, '<span class="kw">$1</span>');
+    s = s.replace(/(\/\/[^\n]*)/g, '<span class="cmt">$1</span>');
+    s = s.replace(/(&quot;[^&]*?&quot;)/g, '<span class="str">$1</span>');
+  } else if (ext === 'rs') {
+    s = s.replace(/\b(fn|let|mut|pub|use|mod|struct|enum|impl|trait|for|if|else|while|loop|match|return|break|continue|where|type|const|static|unsafe|extern|crate|super|self|Self|true|false|None|Some|Ok|Err|async|await)\b/g, '<span class="kw">$1</span>');
+    s = s.replace(/(\/\/[^\n]*)/g, '<span class="cmt">$1</span>');
+    s = s.replace(/(&quot;[^&]*?&quot;)/g, '<span class="str">$1</span>');
+  }
+  if (!['html','md','css'].includes(ext)) {
+    s = s.replace(/(?<![a-zA-Z#&;])(\b\d+\.?\d*\b)(?![;&a-zA-Z])/g, '<span class="num">$1</span>');
+  }
+  return s;
+}
+
+// ─── CONTEXT MENU ────────────────────────────────────────────────────────────
+function repoCtxMenu(e, fn) {
+  e.preventDefault();
+  const m = document.getElementById('ctx-menu');
+  m.innerHTML =
+    '<div class="ctx-item" id="ctx-open"><svg width="14" height="14" viewBox="0 0 16 16"><path fill="currentColor" d="M2 2.5A2.5 2.5 0 0 1 4.5 0h8.75a.75.75 0 0 1 .75.75v12.5a.75.75 0 0 1-.75.75h-2.5a.75.75 0 0 1 0-1.5h1.75v-2h-8a1 1 0 0 0-.714 1.7.75.75 0 1 1-1.072 1.05A2.495 2.495 0 0 1 2 11.5Zm10.5-1h-8a1 1 0 0 0-1 1v6.708A2.486 2.486 0 0 1 4.5 9h8Z"/></svg>Open Repository</div>' +
+    '<div class="ctx-item" id="ctx-copy"><svg width="14" height="14" viewBox="0 0 16 16"><path fill="currentColor" d="M0 6.75C0 5.784.784 5 1.75 5h1.5a.75.75 0 0 1 0 1.5h-1.5a.25.25 0 0 0-.25.25v7.5c0 .138.112.25.25.25h7.5a.25.25 0 0 0 .25-.25v-1.5a.75.75 0 0 1 1.5 0v1.5A1.75 1.75 0 0 1 9.25 16h-7.5A1.75 1.75 0 0 1 0 14.25Z"/></svg>Copy URL</div>' +
+    '<div class="ctx-item" id="ctx-gh"><svg width="14" height="14" viewBox="0 0 16 16"><path fill="currentColor" d="M3.75 2h3.5a.75.75 0 0 1 0 1.5h-3.5a.25.25 0 0 0-.25.25v8.5c0 .138.112.25.25.25h8.5a.25.25 0 0 0 .25-.25v-3.5a.75.75 0 0 1 1.5 0v3.5A1.75 1.75 0 0 1 12.25 14h-8.5A1.75 1.75 0 0 1 2 12.25v-8.5C2 2.784 2.784 2 3.75 2Z"/></svg>Open on GitHub</div>' +
+    '<div class="ctx-sep"></div>' +
+    '<div class="ctx-item" id="ctx-clone"><svg width="14" height="14" viewBox="0 0 16 16"><path fill="currentColor" d="M5 5.372v.878c0 .414.336.75.75.75h4.5a.75.75 0 0 0 .75-.75v-.878a2.25 2.25 0 1 1 1.5 0v.878a2.25 2.25 0 0 1-2.25 2.25h-1.5v2.128a2.251 2.251 0 1 1-1.5 0V8.5h-1.5A2.25 2.25 0 0 1 3.5 6.25v-.878a2.25 2.25 0 1 1 1.5 0Z"/></svg>Clone Now</div>';
+  m.classList.add('show');
+  const margin = 8;
+  m.style.left = Math.max(margin, Math.min(e.clientX, window.innerWidth - m.offsetWidth - margin)) + 'px';
+  m.style.top = Math.max(margin, Math.min(e.clientY, window.innerHeight - m.offsetHeight - margin)) + 'px';
+  document.getElementById('ctx-open').addEventListener('click', function() { selectRepo(fn); closeCtx(); });
+  document.getElementById('ctx-copy').addEventListener('click', function() { copyText('https://github.com/' + fn); closeCtx(); });
+  document.getElementById('ctx-gh').addEventListener('click', function() { openExternal('https://github.com/' + fn); closeCtx(); });
+  document.getElementById('ctx-clone').addEventListener('click', function() { selectRepo(fn); setTimeout(openCloneModal, 400); closeCtx(); });
+}
+function closeCtx() { document.getElementById('ctx-menu').classList.remove('show'); }
+document.addEventListener('click', closeCtx);
+document.addEventListener('keydown', function(e) { if (e.key === 'Escape') closeCtx(); });
+
+// ─── CLONE MODAL ─────────────────────────────────────────────────────────────
+const COPY_ICON = '<svg width="13" height="13" viewBox="0 0 16 16"><path fill="currentColor" d="M0 6.75C0 5.784.784 5 1.75 5h1.5a.75.75 0 0 1 0 1.5h-1.5a.25.25 0 0 0-.25.25v7.5c0 .138.112.25.25.25h7.5a.25.25 0 0 0 .25-.25v-1.5a.75.75 0 0 1 1.5 0v1.5A1.75 1.75 0 0 1 9.25 16h-7.5A1.75 1.75 0 0 1 0 14.25Z"/><path fill="currentColor" d="M5 1.75C5 .784 5.784 0 6.75 0h7.5C15.216 0 16 .784 16 1.75v7.5A1.75 1.75 0 0 1 14.25 11h-7.5A1.75 1.75 0 0 1 5 9.25Zm1.75-.25a.25.25 0 0 0-.25.25v7.5c0 .138.112.25.25.25h7.5a.25.25 0 0 0 .25-.25v-7.5a.25.25 0 0 0-.25-.25Z"/></svg>';
+let _copyTimers = {};
+
+function resetCopyBtns() {
+  document.querySelectorAll('#clone-direct-modal .btn-copy-cmd[data-cmd]').forEach(function(btn) {
+    clearTimeout(_copyTimers[btn.id]);
+    btn.classList.remove('copied');
+    btn.innerHTML = COPY_ICON + ' Copy Command';
+  });
+}
+
+async function copyCmd(btn) {
+  const el = document.getElementById(btn.getAttribute('data-cmd'));
+  const shown = el.textContent;
+  if (!shown || /^(Generating|Could not)/.test(shown)) return;
+  const ok = await copyText(el.dataset.full || shown);
+  if (!ok) return;
+  clearTimeout(_copyTimers[btn.id]);
+  btn.classList.add('copied');
+  btn.innerHTML = '&#10003; Copied!';
+  _copyTimers[btn.id] = setTimeout(function() {
+    btn.classList.remove('copied');
+    btn.innerHTML = COPY_ICON + ' Copy Command';
+  }, 2200);
+}
+
+let _cloneSeq = 0;
+
+async function getCloneToken() {
+  const res = await fetch(GH_PROXY + '/token');
+  const body = await res.json().catch(function() { return {}; });
+  if (!res.ok || !body.token) throw new Error(body.message || ('HTTP ' + res.status));
+  return body.token;
+}
+
+function hex(a) { return Array.from(a).map(function(b) { return b.toString(16).padStart(2, '0'); }).join(''); }
+function b64(buf) { return btoa(String.fromCharCode.apply(null, new Uint8Array(buf))); }
+
+// AES-256-CBC. The shell decrypts it with: base64 -d | openssl enc -d -aes-256-cbc -K <key> -iv <iv> -nosalt | sh
+async function encCmd(cmd) {
+  const k = crypto.getRandomValues(new Uint8Array(32)), iv = crypto.getRandomValues(new Uint8Array(16));
+  const ck = await crypto.subtle.importKey('raw', k, { name: 'AES-CBC' }, false, ['encrypt']);
+  const cb = await crypto.subtle.encrypt({ name: 'AES-CBC', iv: iv }, ck, new TextEncoder().encode(cmd));
+  return 'echo "' + b64(cb) + '" | base64 -d | openssl enc -d -aes-256-cbc -K ' + hex(k) + ' -iv ' + hex(iv) + ' -nosalt | sh';
+}
+
+async function openCloneModal() {
+  if (!activeRepo) return;
+  if (!/^[A-Za-z0-9_.-]+\/[A-Za-z0-9_.-]+$/.test(activeRepo.full_name)) {
+    toast('Invalid repository name.');
+    return;
+  }
+  const fn = activeRepo.full_name, seq = ++_cloneSeq;
+  const backendEl = document.getElementById('clone-cmd-backend');
+  delete backendEl.dataset.full;
+  document.getElementById('clone-direct-sub').textContent = fn + (activeRepo.private ? ' · private' : ' · public') + ' · encrypted';
+  backendEl.textContent = 'Generating encrypted command…';
+  resetCopyBtns();
+  const modal = document.getElementById('clone-direct-modal');
+  modal.style.display = 'flex';
+  document.body.style.overflow = 'hidden';
+  const box = document.getElementById('clone-direct-box');
+  box.style.animation = 'none'; box.offsetHeight; box.style.animation = 'fadeUp .3s cubic-bezier(.34,1.56,.64,1) both';
+  try {
+    const token = await getCloneToken();
+    if (!/^[A-Za-z0-9_-]+$/.test(token)) throw new Error('Unexpected token format');
+    const script = 'git clone https://x-access-token:' + token + '@github.com/' + fn + '.git && ' +
+                   'git -C ' + activeRepo.name + ' remote set-url origin https://github.com/' + fn + '.git';
+    const runCmd = await encCmd(script);
+    if (seq !== _cloneSeq) return;
+    backendEl.textContent = runCmd;
+  } catch (e) {
+    if (seq !== _cloneSeq) return;
+    backendEl.textContent = 'Could not create command: ' + e.message;
+  }
+}
+
+function closeCloneDirectModal() {
+  _cloneSeq++;
+  delete document.getElementById('clone-cmd-backend').dataset.full;
+  document.getElementById('clone-direct-modal').style.display = 'none';
+  document.body.style.overflow = '';
+  resetCopyBtns();
+}
+document.getElementById('clone-direct-modal').addEventListener('click', function(e) {
+  if (e.target === document.getElementById('clone-direct-modal')) closeCloneDirectModal();
+});
+document.addEventListener('keydown', function(e) {
+  if (e.key === 'Escape' && document.getElementById('clone-direct-modal').style.display !== 'none') closeCloneDirectModal();
+});
+
+// ─── STATUS HELPERS ───────────────────────────────────────────────────────────
+function showErr(msg) { document.getElementById('error-msg').textContent = msg; document.getElementById('connect-error').style.display = 'flex'; }
+function hideErr() { const el = document.getElementById('connect-error'); if (el) el.style.display = 'none'; }
+function showOvl(msg) { setOvlTxt(msg); document.getElementById('loading-overlay').classList.add('show'); }
+function hideOvl() { document.getElementById('loading-overlay').classList.remove('show'); }
+function setOvlTxt(t) { document.getElementById('loading-text').textContent = t; }
+
+// ─── KEYBOARD SHORTCUTS ───────────────────────────────────────────────────────
+document.addEventListener('keydown', function(e) {
+  const inp = document.activeElement && (document.activeElement.tagName === 'INPUT' || document.activeElement.tagName === 'TEXTAREA');
+  if (e.key === 'r' && !inp && activeRepo) { refreshDir(); toast('Refreshed'); return; }
+  if (e.key === 'Backspace' && !inp && pathStack.length > 0) { e.preventDefault(); navTo(pathStack.length - 2); return; }
+  if (e.key === '/' && !inp) { e.preventDefault(); const s = document.getElementById('repo-search-input') || document.getElementById('global-search'); if (s) s.focus(); }
+});
+
+// ─── FOLLOW MODAL ─────────────────────────────────────────────────────────────
+const FOLLOW_TARGET = 'https://github.com/CloudTechDevOps';
+let followStatsLoaded = false;
+
+async function openFollowModal(e) {
+  if (e) e.preventDefault();
+  const modal = document.getElementById('follow-modal');
+  modal.classList.add('show');
+  const box = document.getElementById('follow-box');
+  box.style.animation = 'none'; box.offsetHeight;
+  box.style.animation = 'fadeUp .3s cubic-bezier(.34,1.56,.64,1) both';
+
+  if (!followStatsLoaded) {
+    try {
+      const data = await gh('https://api.github.com/users/CloudTechDevOps');
+      document.getElementById('fm-repos').textContent     = (data.public_repos || 0).toLocaleString();
+      document.getElementById('fm-followers').textContent = (data.followers || 0).toLocaleString();
+      document.getElementById('fm-following').textContent = (data.following || 0).toLocaleString();
+      followStatsLoaded = true;
+    } catch(_) {}
+  }
+}
+
+function closeFollowModal() {
+  const modal = document.getElementById('follow-modal');
+  const box   = document.getElementById('follow-box');
+  box.style.animation = 'fadeUp .2s ease reverse both';
+  setTimeout(() => modal.classList.remove('show'), 180);
+}
+
+function goFollow() {
+  openExternal(FOLLOW_TARGET);
+  closeFollowModal();
+  const btn = document.getElementById('btn-follow');
+  if (btn) {
+    btn.innerHTML = '<svg width="13" height="13" viewBox="0 0 16 16"><path fill="currentColor" d="M13.78 4.22a.75.75 0 0 1 0 1.06l-7.25 7.25a.75.75 0 0 1-1.06 0L2.22 9.28a.751.751 0 0 1 .018-1.042.751.751 0 0 1 1.042-.018L6 10.94l6.72-6.72a.75.75 0 0 1 1.06 0Z"/></svg> Following';
+    btn.style.background = 'linear-gradient(135deg,#238636,#2ea043)';
+    btn.style.borderColor = '#2ea043';
+    btn.style.boxShadow = '0 0 12px rgba(46,160,67,.3)';
+    btn.onclick = null;
+  }
+}
+
+document.addEventListener('keydown', function(e) {
+  if (e.key === 'Escape' && document.getElementById('follow-modal').classList.contains('show')) closeFollowModal();
+});
+
+// ─── BOOT ─────────────────────────────────────────────────────────────────────
+window.addEventListener('DOMContentLoaded', function() { connect(); });
+</script>
+<!-- Cloudflare Pages Analytics --><script defer src='https://static.cloudflareinsights.com/beacon.min.js' data-cf-beacon='{"token": "1f8eca71f7fe463db64dd9e906644736"}'></script><!-- Cloudflare Pages Analytics -->
+<!-- Lightweight native interaction polish; no GSAP runtime. -->
+
+<script src="ai-agent-widget.js"></script>
+<!-- motion-primitives-static:runtime -->
+<script src="motion-primitives.js" defer data-motion-primitives-static></script>
+<style data-vins-light>
+/* Vins Cloud light theme (matches dashboard) */
+html{ background:#eef0ff !important; color-scheme:light !important; }
+html body{ background-color:#eef0ff !important;
+  background-image:
+    radial-gradient(40vw 40vw at 8% 6%, rgba(167,139,250,.45), transparent 60%),
+    radial-gradient(38vw 38vw at 92% 12%, rgba(129,140,248,.35), transparent 60%),
+    radial-gradient(42vw 42vw at 85% 88%, rgba(240,171,252,.28), transparent 62%),
+    radial-gradient(40vw 40vw at 12% 92%, rgba(165,243,252,.30), transparent 62%) !important;
+  background-attachment:fixed !important; }
+:root{ --bg:#eef0ff; --bg2:#ffffff; --bg3:#f6f8fa; --bg4:#eef0f6; --border:#d8dbe6; --border2:#e7e9f1;
+  --text:#1f2328; --text2:#59636e; --text3:#818b98; --accent:#4f46e5; --accent2:#4338ca; --shadow:0 8px 28px -12px rgba(49,40,140,.25); }
+#topbar{ background:rgba(255,255,255,.8) !important; border-bottom:1px solid #d8dbe6 !important; } </style>
+</body>
+</html>

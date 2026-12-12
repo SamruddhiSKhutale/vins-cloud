@@ -1,0 +1,213 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Mock Interview · Vins Cloud</title>
+<style>
+  :root {
+    --bg: #000000;
+    --card: #1c1c1e;
+    --border: rgba(255,255,255,0.12);
+    --text-primary: #f5f5f7;
+    --text-secondary: #a1a1a6;
+    --accent: #2997ff;
+    --accent-hover: #47a4ff;
+    --danger: #ff453a;
+    --good: #30d158;
+  }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; height: 100%; background: var(--bg); color: var(--text-primary);
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif; }
+
+  /* Interview app is loaded here only after camera + mic are allowed */
+  #interview-frame { display: none; position: fixed; inset: 0; width: 100%; height: 100%; border: 0; }
+  #interview-frame.show { display: block; }
+
+  /* ─── Permission popup ─── */
+  .pm-overlay { position: fixed; inset: 0; display: flex; align-items: center; justify-content: center;
+    padding: 20px; background: rgba(0,0,0,0.75); backdrop-filter: blur(6px); z-index: 10; }
+  .pm-overlay[hidden] { display: none; }
+  .pm-modal { width: 100%; max-width: 440px; background: var(--card); border: 1px solid var(--border);
+    border-radius: 18px; padding: 28px 24px 22px; text-align: center; box-shadow: 0 20px 60px rgba(0,0,0,0.6); }
+  .pm-icons { font-size: 34px; display: flex; justify-content: center; gap: 14px; margin-bottom: 12px; }
+  .pm-title { font-size: 19px; font-weight: 700; margin: 0 0 6px; }
+  .pm-sub { font-size: 14px; color: var(--text-secondary); line-height: 1.5; margin: 0 0 18px; }
+  .pm-list { list-style: none; padding: 0; margin: 0 0 18px; text-align: left; }
+  .pm-list li { display: flex; align-items: center; gap: 10px; padding: 10px 12px; border: 1px solid var(--border);
+    border-radius: 10px; margin-bottom: 8px; font-size: 14px; }
+  .pm-list .st { margin-left: auto; font-size: 12.5px; color: var(--text-secondary); }
+  .pm-list .st.ok { color: var(--good); }
+  .pm-list .st.bad { color: var(--danger); }
+  .pm-preview { display: none; width: 100%; aspect-ratio: 16 / 9; object-fit: cover; border-radius: 12px;
+    background: #000; margin-bottom: 14px; transform: scaleX(-1); }
+  .pm-preview.show { display: block; }
+  .pm-msg { font-size: 13px; line-height: 1.5; margin: 0 0 16px; padding: 10px 12px; border-radius: 10px; text-align: left; }
+  .pm-msg[hidden] { display: none; }
+  .pm-msg.error { background: rgba(255,69,58,0.12); color: #ff8a80; }
+  .pm-msg.ok { background: rgba(48,209,88,0.12); color: #7ee2a0; }
+  .pm-actions { display: flex; gap: 10px; }
+  .btn { flex: 1; padding: 12px 14px; border-radius: 12px; font-size: 15px; font-weight: 600; cursor: pointer;
+    border: 1px solid var(--border); background: transparent; color: var(--text-primary); }
+  .btn:hover { background: rgba(255,255,255,0.06); }
+  .btn.primary { background: var(--accent); border-color: var(--accent); color: #fff; }
+  .btn.primary:hover { background: var(--accent-hover); }
+  .btn:disabled { opacity: 0.55; cursor: default; }
+  .btn:focus-visible { outline: 2px solid var(--accent-hover); outline-offset: 2px; }
+</style>
+<!-- motion-primitives-static:start -->
+<link rel="stylesheet" href="motion-primitives.css" data-motion-primitives-static>
+<!-- motion-primitives-static:end -->
+<link rel="stylesheet" href="assets/vins-apple.css" data-vins-apple>
+</head>
+<body>
+
+<iframe id="interview-frame" title="AI Mock Interview"
+        allow="camera; microphone; autoplay; fullscreen; display-capture; clipboard-write"></iframe>
+
+<div class="pm-overlay" id="pm-overlay">
+  <div class="pm-modal" role="dialog" aria-modal="true" aria-labelledby="pm-title" aria-describedby="pm-sub">
+    <div class="pm-icons" aria-hidden="true"><span>🎤</span><span>📷</span></div>
+    <h1 class="pm-title" id="pm-title">Allow microphone &amp; camera</h1>
+    <p class="pm-sub" id="pm-sub">The mock interview needs your microphone to hear your answers and your camera to see you.
+      Click <strong>Allow access</strong>, then choose <strong>Allow</strong> in the browser prompt.</p>
+
+    <video class="pm-preview" id="pm-preview" autoplay muted playsinline aria-label="Camera preview"></video>
+
+    <ul class="pm-list">
+      <li><span aria-hidden="true">🎤</span> Microphone <span class="st" id="st-mic">Not allowed yet</span></li>
+      <li><span aria-hidden="true">📷</span> Camera <span class="st" id="st-cam">Not allowed yet</span></li>
+    </ul>
+
+    <p class="pm-msg" id="pm-msg" role="status" aria-live="polite" hidden></p>
+
+    <div class="pm-actions">
+      <button class="btn" id="pm-cancel" type="button">Cancel</button>
+      <button class="btn primary" id="pm-allow" type="button">Allow access</button>
+    </div>
+  </div>
+</div>
+
+<script>
+(function () {
+  // The AI interview app. It is embedded in this page with allow="camera; microphone",
+  // so the permission the user grants here is shared with it.
+  var INTERVIEW_URL = 'https://ai-interview-esc.pages.dev/';
+
+  var overlay = document.getElementById('pm-overlay');
+  var allowBtn = document.getElementById('pm-allow');
+  var cancelBtn = document.getElementById('pm-cancel');
+  var preview = document.getElementById('pm-preview');
+  var msg = document.getElementById('pm-msg');
+  var stMic = document.getElementById('st-mic');
+  var stCam = document.getElementById('st-cam');
+  var frame = document.getElementById('interview-frame');
+  var stream = null;
+  var ready = false;
+  var busy = false;
+
+  function showMsg(text, type) {
+    msg.textContent = text;
+    msg.className = 'pm-msg ' + type;
+    msg.hidden = false;
+  }
+
+  function setStatus(el, ok, text) {
+    el.textContent = text;
+    el.className = 'st ' + (ok ? 'ok' : 'bad');
+  }
+
+  function stopStream() {
+    if (stream) { stream.getTracks().forEach(function (t) { t.stop(); }); stream = null; }
+  }
+
+  function errorText(err) {
+    var name = err && err.name;
+    if (name === 'NotAllowedError' || name === 'SecurityError') {
+      return 'Access was blocked. Click the camera/lock icon in the address bar, set Camera and Microphone to "Allow", then press Try again.';
+    }
+    if (name === 'NotFoundError' || name === 'OverconstrainedError') {
+      return 'No camera or microphone was found. Connect one and press Try again.';
+    }
+    if (name === 'NotReadableError' || name === 'AbortError') {
+      return 'Your camera or microphone is being used by another app (Zoom, Meet, Teams…). Close it and press Try again.';
+    }
+    return 'Could not access the camera and microphone. Please try again.';
+  }
+
+  async function requestAccess() {
+    if (busy) return;
+    if (ready) { startInterview(); return; }
+
+    if (!window.isSecureContext || !navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
+      showMsg('This browser cannot use the camera and microphone here. Open the site over https in Chrome, Edge, Safari or Firefox.', 'error');
+      return;
+    }
+
+    busy = true;
+    allowBtn.disabled = true;
+    allowBtn.textContent = 'Waiting for permission…';
+    msg.hidden = true;
+
+    try {
+      // Triggers the browser's own camera + microphone prompt.
+      stream = await navigator.mediaDevices.getUserMedia({ audio: true, video: true });
+      setStatus(stMic, stream.getAudioTracks().length > 0, stream.getAudioTracks().length ? 'Allowed ✓' : 'Missing');
+      setStatus(stCam, stream.getVideoTracks().length > 0, stream.getVideoTracks().length ? 'Allowed ✓' : 'Missing');
+      preview.srcObject = stream;
+      preview.classList.add('show');
+      showMsg('All set! Your camera and microphone are working.', 'ok');
+      ready = true;
+      allowBtn.textContent = 'Start interview';
+    } catch (err) {
+      setStatus(stMic, false, 'Blocked');
+      setStatus(stCam, false, 'Blocked');
+      showMsg(errorText(err), 'error');
+      allowBtn.textContent = 'Try again';
+    } finally {
+      busy = false;
+      allowBtn.disabled = false;
+    }
+  }
+
+  function startInterview() {
+    // Release the preview so the interview app can use the devices.
+    stopStream();
+    preview.srcObject = null;
+    overlay.hidden = true;
+    frame.src = INTERVIEW_URL;
+    frame.classList.add('show');
+    frame.focus();
+  }
+
+  function cancel() {
+    stopStream();
+    // This page was opened in a new tab from the dashboard; close it, or go back if the browser won't allow that.
+    window.close();
+    setTimeout(function () { location.href = 'dashboard.html'; }, 150);
+  }
+
+  allowBtn.addEventListener('click', requestAccess);
+  cancelBtn.addEventListener('click', cancel);
+  document.addEventListener('keydown', function (e) { if (e.key === 'Escape' && !overlay.hidden) cancel(); });
+  window.addEventListener('pagehide', stopStream);
+  allowBtn.focus();
+})();
+</script>
+<!-- motion-primitives-static:runtime -->
+<script src="motion-primitives.js" defer data-motion-primitives-static></script>
+<style data-vins-light>
+/* Vins Cloud light theme (matches dashboard) */
+html{ background:#eef0ff !important; color-scheme:light !important; }
+html body{ background-color:#eef0ff !important;
+  background-image:
+    radial-gradient(40vw 40vw at 8% 6%, rgba(167,139,250,.45), transparent 60%),
+    radial-gradient(38vw 38vw at 92% 12%, rgba(129,140,248,.35), transparent 60%),
+    radial-gradient(42vw 42vw at 85% 88%, rgba(240,171,252,.28), transparent 62%),
+    radial-gradient(40vw 40vw at 12% 92%, rgba(165,243,252,.30), transparent 62%) !important;
+  background-attachment:fixed !important; }
+:root{ --bg:#eef0ff; --card:#ffffff; --border:rgba(79,70,229,.14); --text-primary:#1e1b4b; --text-secondary:#4b4880; --accent:#4f46e5; --accent-hover:#4338ca; }
+.pm-overlay{ background:rgba(30,27,75,.35) !important; }
+</style>
+</body>
+</html>

@@ -1,0 +1,1791 @@
+<!DOCTYPE html><html lang="en" data-crew="boys"><head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AWS-1 Sandbox</title>
+    <link rel="icon" type="image/png" href="../assets/vins-cloud-logo.png">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css">
+    <!-- Animation libraries -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/ScrollTrigger.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/animejs/3.2.2/anime.min.js"></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin="">
+    <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&amp;family=Nunito:wght@500;600;700;800&amp;family=JetBrains+Mono:wght@400;500;600&amp;display=swap" rel="stylesheet">
+    <style id="cloud-buddy-v6">
+/* ══════════════════════════════════════════════════════════════════════
+   AWS SANDBOX — "CLOUD BUDDY" UI (v6)
+   A light, playful, illustrated look: pastel sky, drifting cartoon clouds,
+   chunky white sticker cards and bouncy buttons. A cloud mascot in the
+   launch card acts out the sandbox state. html[data-crew] picks the boys
+   (blue) or girls (pink) palette. States toggled by the page scripts:
+   .creds-locked .unblurred .badge-* .is-done .show .open .is-open .in
+   .drag-over .pulse-glow, #hero[data-state], .sandbox-container[data-state]
+   ══════════════════════════════════════════════════════════════════════ */
+:root{
+  --sky-1:#dff0ff; --sky-2:#f3e9ff; --sky-3:#fff6e9;
+  --card:#ffffff; --card-2:#f7f5ff; --sunk:#f1eefb;
+  --line:#e6e1f7; --line-2:#d6cfee;
+  --ink:#231f45; --ink-2:#5a5682; --ink-3:#9893b8;
+  --a:#4f7cff; --a-2:#22c1ee; --a-deep:#2f56d6; --a-soft:#e8eeff; --a-line:#bccbff;
+  --sun:#ffc93c; --sun-deep:#e6a400; --sun-soft:#fff4d6;
+  --mint:#20c387; --mint-deep:#139466; --mint-soft:#dcf8ec;
+  --red:#ff5c6c; --red-deep:#d63445; --red-soft:#ffe4e7;
+  --grape:#8b6cff; --grape-soft:#efe9ff;
+  --grad:linear-gradient(135deg,var(--a-2),var(--a));
+  --r-xl:30px; --r-lg:22px; --r-md:16px; --r-sm:12px;
+  --bounce:cubic-bezier(.34,1.56,.64,1); --ease:cubic-bezier(.22,1,.36,1); --soft:cubic-bezier(.4,0,.2,1);
+  --sticker:0 4px 0 var(--line-2), 0 18px 40px -18px rgba(70,50,160,.28);
+  --sticker-hi:0 7px 0 var(--line-2), 0 26px 50px -18px rgba(70,50,160,.36);
+  --f-display:'Fredoka','Nunito',system-ui,sans-serif;
+  --f-body:'Nunito',-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;
+  --f-mono:'JetBrains Mono',ui-monospace,SFMono-Regular,Menlo,monospace;
+}
+html[data-crew="girls"]{
+  --sky-1:#ffe6f2; --sky-2:#f0e8ff; --sky-3:#fff3e6;
+  --a:#ff4f9a; --a-2:#b07cff; --a-deep:#d92c78; --a-soft:#ffe8f3; --a-line:#ffc2dc;
+}
+*,*::before,*::after{ box-sizing:border-box; }
+html{ background:var(--sky-1); scroll-behavior:smooth; }
+body{ margin:0; min-height:100vh; background:transparent; color:var(--ink); font-family:var(--f-body); font-size:14.5px; overflow-x:hidden; -webkit-font-smoothing:antialiased; }
+::selection{ background:var(--a); color:#fff; }
+::-webkit-scrollbar{ width:12px; }
+::-webkit-scrollbar-thumb{ background:var(--line-2); border-radius:9px; border:3px solid transparent; background-clip:content-box; }
+.sr-only{ position:absolute; width:1px; height:1px; overflow:hidden; clip:rect(0 0 0 0); white-space:nowrap; }
+html[data-mp-ready] .mp-cursor-glow{ display:none !important; }
+html[data-mp-ready] .mp-scroll-progress{ height:4px !important; background:var(--grad) !important; }
+
+/* ── sky: pastel gradient, drifting cartoon clouds, confetti dots ── */
+.bg-scene{ position:fixed; inset:0; z-index:-1; pointer-events:none; overflow:hidden;
+  background:linear-gradient(170deg,var(--sky-1) 0%,var(--sky-2) 55%,var(--sky-3) 100%); }
+#deck-globe{ display:none; }
+.bg-scene::before,.bg-scene::after,.bg-grid{ content:''; position:absolute; width:120px; height:42px; border-radius:42px; background:#fff; opacity:.9;
+  box-shadow:34px -22px 0 6px #fff, 74px -6px 0 0 #fff; filter:drop-shadow(0 10px 14px rgba(90,70,170,.08)); }
+.bg-scene::before{ top:14vh; left:-200px; animation:drift 70s linear infinite; }
+.bg-scene::after{ top:52vh; left:-200px; transform:scale(.7); animation:drift 95s linear infinite -40s; }
+.bg-grid{ top:30vh; left:-200px; transform:scale(1.3); opacity:.7; animation:drift 120s linear infinite -80s; }
+@keyframes drift{ to{ translate:calc(100vw + 400px) 0; } }
+.bg-noise{ position:absolute; inset:0; opacity:.55;
+  background-image:
+    radial-gradient(circle at 12% 22%,var(--a) 0 3px,transparent 4px),
+    radial-gradient(circle at 82% 16%,var(--sun) 0 4px,transparent 5px),
+    radial-gradient(circle at 64% 72%,var(--mint) 0 3px,transparent 4px),
+    radial-gradient(circle at 30% 80%,var(--grape) 0 3px,transparent 4px),
+    radial-gradient(circle at 92% 58%,var(--a-2) 0 3px,transparent 4px);
+  background-size:900px 700px; animation:twinkle 6s ease-in-out infinite alternate; }
+@keyframes twinkle{ from{ opacity:.25; } to{ opacity:.6; } }
+
+/* ── shell ── */
+.sandbox-container{ position:relative; z-index:1; max-width:1280px; margin:0 auto; padding:22px 26px 60px; display:block; }
+.deck{ min-width:0; }
+
+/* bottom dock */
+.rail{ position:fixed; z-index:60; left:50%; bottom:18px; transform:translateX(-50%); display:flex; align-items:center; gap:6px; padding:8px;
+  border-radius:999px; background:#fff; border:2px solid var(--line); box-shadow:0 5px 0 var(--line-2), 0 24px 50px -16px rgba(70,50,160,.35); }
+.rail-mark{ width:46px; height:46px; display:grid; place-items:center; border-radius:50%; font-size:21px; color:#fff; background:var(--grad); box-shadow:0 4px 0 var(--a-deep); margin-right:4px; }
+.rail-nav{ display:flex; gap:4px; }
+.rail-link{ position:relative; width:46px; height:46px; display:grid; place-items:center; border-radius:16px; color:var(--ink-3); text-decoration:none; font-size:16px;
+  transition:color .3s var(--soft), background .3s var(--soft), transform .45s var(--bounce); }
+.rail-link:hover,.rail-link:focus-visible{ color:var(--a); background:var(--a-soft); transform:translateY(-5px) rotate(-6deg); outline:none; }
+.rail-link.is-active{ color:#fff; background:var(--a); box-shadow:0 4px 0 var(--a-deep); }
+.rail-link .tip{ position:absolute; bottom:calc(100% + 14px); left:50%; transform:translate(-50%,8px) scale(.9); opacity:0; pointer-events:none; padding:7px 12px; border-radius:12px; white-space:nowrap;
+  font:600 12px var(--f-display); color:#fff; background:var(--ink); transition:opacity .25s var(--soft), transform .45s var(--bounce); }
+.rail-link .tip::after{ content:''; position:absolute; top:100%; left:50%; margin-left:-6px; border:6px solid transparent; border-top-color:var(--ink); }
+.rail-link:hover .tip,.rail-link:focus-visible .tip{ opacity:1; transform:translate(-50%,0) scale(1); }
+.rail-foot{ display:flex; align-items:center; gap:8px; margin-left:6px; padding:0 16px 0 13px; height:46px; border-radius:999px; background:var(--card-2); border:2px solid var(--line); }
+.rail-pulse{ order:-1; width:10px; height:10px; border-radius:50%; background:var(--ink-3); transition:background .5s var(--soft); }
+.rail-state{ font:600 12px var(--f-display); letter-spacing:.06em; text-transform:uppercase; color:var(--ink-3); transition:color .5s var(--soft); }
+.sandbox-container[data-state="starting"] .rail-pulse{ background:var(--sun); animation:boing .9s var(--bounce) infinite; }
+.sandbox-container[data-state="running"] .rail-pulse{ background:var(--mint); animation:boing 1.8s var(--bounce) infinite; }
+.sandbox-container[data-state="deleted"] .rail-pulse{ background:var(--red); }
+.sandbox-container[data-state="starting"] .rail-state{ color:var(--sun-deep); }
+.sandbox-container[data-state="running"] .rail-state{ color:var(--mint-deep); }
+.sandbox-container[data-state="deleted"] .rail-state{ color:var(--red-deep); }
+@keyframes boing{ 0%,100%{ transform:scale(1); } 40%{ transform:scale(1.5); } }
+@keyframes bob{ 50%{ transform:translateY(-6px); } }
+
+/* top bar */
+.header{ position:sticky; top:14px; z-index:40; margin-bottom:24px; display:flex; align-items:center; gap:10px; flex-wrap:wrap; padding:8px 8px 8px 12px;
+  border-radius:999px; background:rgba(255,255,255,.88); border:2px solid var(--line); box-shadow:0 4px 0 var(--line-2), 0 18px 40px -20px rgba(70,50,160,.3);
+  backdrop-filter:blur(14px); -webkit-backdrop-filter:blur(14px); }
+.crumbs{ display:flex; align-items:center; gap:9px; margin-right:auto; min-width:0; font:600 13px var(--f-body); color:var(--ink-3); }
+.crumbs .mob-mark{ display:grid; width:38px; height:38px; place-items:center; border-radius:13px; font-size:18px; color:#fff; background:var(--grad); box-shadow:0 3px 0 var(--a-deep); transform:rotate(-6deg); }
+.crumbs .sep{ font-size:9px; opacity:.6; }
+.crumbs b{ color:var(--ink); font:600 15px var(--f-display); white-space:nowrap; }
+.top-chip{ display:inline-flex; align-items:center; gap:8px; padding:8px 14px; border-radius:999px; font:700 12px var(--f-body); color:var(--ink-2); background:var(--card-2); border:2px solid var(--line); }
+.top-chip i{ color:var(--a); }
+#deck-clock{ font-family:var(--f-mono); font-variant-numeric:tabular-nums; color:var(--ink); }
+
+/* profile chip + panel (built by the auth script) */
+#firebase-profile-box{ display:flex; align-items:center; gap:10px; cursor:pointer; padding:4px 5px 4px 4px; border-radius:999px; background:var(--card-2); border:2px solid var(--line);
+  transition:border-color .3s var(--soft), transform .45s var(--bounce); }
+#firebase-profile-box:hover,#firebase-profile-box.is-open{ border-color:var(--a-line); transform:translateY(-2px); }
+#firebase-profile-box:focus-visible{ outline:3px solid var(--a); outline-offset:3px; }
+.avatar-wrap{ position:relative; width:38px; height:38px; flex-shrink:0; }
+#avatar{ width:38px !important; height:38px !important; border-radius:50% !important; overflow:hidden; display:flex; align-items:center; justify-content:center; font-size:15px !important; font-weight:800; color:#fff !important;
+  background-color:var(--a) !important; background-image:var(--grad); background-size:cover; background-position:center; outline:none !important; box-shadow:0 0 0 3px #fff, 0 0 0 5px var(--a-line); }
+.avatar-overlay{ position:absolute; inset:0; border-radius:50%; display:grid; place-items:center; background:rgba(35,31,69,.45); opacity:0; transition:opacity .25s var(--soft); pointer-events:none; }
+.avatar-wrap:hover .avatar-overlay,#firebase-profile-box.is-open .avatar-overlay{ opacity:1; }
+.avatar-overlay i{ color:#fff; font-size:11px; transition:transform .45s var(--bounce); }
+#firebase-profile-box.is-open .avatar-overlay i{ transform:rotate(180deg); }
+#pic-file-input{ display:none; }
+.pf-text{ min-width:0; }
+.pf-name{ font:600 13.5px var(--f-display); line-height:1.2; }
+.pf-mail{ font-size:11px; color:var(--ink-3); }
+.pf-points{ display:flex; align-items:baseline; gap:5px; padding:7px 13px; border-radius:999px; background:var(--sun-soft); border:2px solid #ffe29a; }
+.pf-points i{ font-size:11px; color:var(--sun-deep); align-self:center; animation:spinStar 6s linear infinite; }
+@keyframes spinStar{ to{ transform:rotate(360deg); } }
+.pf-points span{ font:700 14px var(--f-display); color:#8a5a00; font-variant-numeric:tabular-nums; }
+.pf-points small{ font:700 10px var(--f-body); color:#b88a2a; }
+#profile-panel{ position:fixed; z-index:12000; width:300px; padding:18px; border-radius:var(--r-lg); background:#fff; border:2px solid var(--line); box-shadow:0 6px 0 var(--line-2), 0 30px 70px -20px rgba(70,50,160,.4);
+  opacity:0; transform:translateY(-10px) scale(.95); transform-origin:top right; pointer-events:none; transition:opacity .25s var(--soft), transform .5s var(--bounce); }
+#profile-panel.open{ opacity:1; transform:none; pointer-events:auto; }
+.pp-top{ display:flex; align-items:center; gap:12px; margin-bottom:14px; }
+.pp-avatar{ width:52px; height:52px; flex:0 0 auto; border-radius:50%; display:grid; place-items:center; font:700 20px var(--f-display); color:#fff; background:var(--grad); background-size:cover; background-position:center; box-shadow:0 0 0 3px #fff, 0 0 0 5px var(--a-line); }
+.pp-avatar.has-photo{ color:transparent; font-size:0; }
+.pp-id{ min-width:0; }
+.pp-name{ font:600 16px var(--f-display); white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+.pp-mail{ font-size:12px; color:var(--ink-3); margin-top:2px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+.pp-stat{ display:flex; align-items:center; gap:12px; margin-bottom:14px; padding:12px 14px; border-radius:var(--r-md); background:var(--sun-soft); border:2px solid #ffe29a; }
+.pp-stat-ico{ width:36px; height:36px; border-radius:12px; display:grid; place-items:center; color:#fff; background:var(--sun); box-shadow:0 3px 0 var(--sun-deep); }
+.pp-stat-key{ display:block; font:800 10.5px var(--f-body); letter-spacing:.06em; text-transform:uppercase; color:#b88a2a; }
+.pp-stat-val{ display:block; font:700 21px var(--f-display); color:#8a5a00; }
+.pp-actions{ display:flex; flex-direction:column; gap:8px; }
+.pp-btn{ display:flex; align-items:center; justify-content:center; gap:8px; width:100%; padding:11px 14px; border-radius:14px; cursor:pointer; font:700 13px var(--f-body); color:var(--ink);
+  background:var(--card-2); border:2px solid var(--line); box-shadow:0 3px 0 var(--line-2); transition:transform .3s var(--bounce), box-shadow .2s; }
+.pp-btn:hover{ transform:translateY(-2px); }
+.pp-btn:active{ transform:translateY(2px); box-shadow:0 1px 0 var(--line-2); }
+.pp-btn--danger{ color:var(--red-deep); border-color:#ffc7cd; background:var(--red-soft); box-shadow:0 3px 0 #ffc7cd; }
+
+/* ── cards: white stickers ── */
+.deck-grid{ display:grid; grid-template-columns:repeat(12,minmax(0,1fr)); gap:22px; }
+.panel--launch{ grid-column:span 8; }
+.panel--goal{ grid-column:span 4; }
+.status-bar,.bulletin{ grid-column:span 12; }
+.panel--creds,.panel--rules{ grid-column:span 7; }
+.panel--regions,.panel--session{ grid-column:span 5; }
+.panel,.stat-tile{ position:relative; border-radius:var(--r-xl); background:var(--card); border:2px solid var(--line); box-shadow:var(--sticker);
+  transition:box-shadow .4s var(--soft), transform .5s var(--bounce); }
+.panel{ overflow:hidden; scroll-margin-top:100px; padding:28px; }
+.panel:hover,.stat-tile:hover{ box-shadow:var(--sticker-hi); transform:translateY(-4px) rotate(-.3deg); }
+.p-head{ display:flex; align-items:center; gap:14px; margin-bottom:22px; }
+.p-idx{ width:44px; height:44px; flex:0 0 auto; display:grid; place-items:center; border-radius:15px; font:700 15px var(--f-display); color:#fff; background:var(--grad); box-shadow:0 4px 0 var(--a-deep); transform:rotate(-6deg); transition:transform .5s var(--bounce); }
+.panel:hover .p-idx{ transform:rotate(6deg) scale(1.08); }
+.panel--regions .p-idx{ background:linear-gradient(135deg,#5ee6b5,var(--mint)); box-shadow:0 4px 0 var(--mint-deep); }
+.panel--rules .p-idx{ background:linear-gradient(135deg,#ffd76b,var(--sun)); box-shadow:0 4px 0 var(--sun-deep); color:#5b3b00; }
+.panel--session .p-idx{ background:linear-gradient(135deg,#b39dff,var(--grape)); box-shadow:0 4px 0 #6a4ee0; }
+.p-title{ display:block; font:600 19px var(--f-display); letter-spacing:-.01em; }
+.p-sub{ margin:2px 0 0; font-size:13px; color:var(--ink-3); }
+.p-tag{ margin-left:auto; font:800 11px var(--f-body); color:var(--a-deep); padding:6px 12px; border-radius:999px; background:var(--a-soft); border:2px solid var(--a-line); white-space:nowrap; }
+
+/* ── launch card + mascot ── */
+.panel--launch{ display:grid; grid-template-columns:minmax(0,1.15fr) minmax(0,.85fr) !important; align-items:center; gap:18px; padding:36px;
+  background:radial-gradient(90% 120% at 100% 0%,var(--a-soft),transparent 60%), #fff; }
+.kicker{ display:inline-flex; align-items:center; gap:8px; padding:7px 14px; border-radius:999px; font:800 12px var(--f-body); color:var(--a-deep); background:var(--a-soft); border:2px solid var(--a-line); }
+.kicker::before{ content:''; width:8px; height:8px; border-radius:50%; background:var(--a); animation:boing 1.6s var(--bounce) infinite; }
+h1{ margin:16px 0 10px; font:700 clamp(36px,4.6vw,60px)/1 var(--f-display); letter-spacing:-.02em; color:var(--ink); }
+h1::after{ content:''; display:block; width:120px; height:10px; margin-top:12px; border-radius:10px; background:var(--grad);
+  -webkit-mask:radial-gradient(circle at 6px 5px,#000 5px,transparent 5.5px) 0 0/22px 10px repeat-x; mask:radial-gradient(circle at 6px 5px,#000 5px,transparent 5.5px) 0 0/22px 10px repeat-x; }
+.hero-sub{ margin:0 0 24px; max-width:520px; font-size:15px; line-height:1.7; color:var(--ink-2); }
+
+.stepper{ position:relative; display:grid; grid-template-columns:repeat(3,1fr); margin:0 0 26px; padding:0; list-style:none; max-width:440px; }
+.stepper::before,.stepper::after{ content:''; position:absolute; top:12px; left:14px; height:6px; border-radius:6px; }
+.stepper::before{ right:calc(33.33% - 14px); background:var(--sunk); }
+.stepper::after{ width:0; background:var(--grad); transition:width 1.4s var(--ease); }
+.stepper li{ position:relative; z-index:1; display:flex; flex-direction:column; gap:9px; font:700 12.5px var(--f-display); color:var(--ink-3); transition:color .4s var(--soft); }
+.stepper li::before{ content:''; width:30px; height:30px; border-radius:50%; background:#fff; border:4px solid var(--line-2); transition:border-color .4s, background .4s, transform .5s var(--bounce); }
+#hero[data-state="stopped"] .stepper li:nth-child(1), #hero[data-state="starting"] .stepper li:nth-child(-n+2), #hero[data-state="running"] .stepper li{ color:var(--ink); }
+#hero[data-state="stopped"] .stepper li:nth-child(1)::before{ border-color:var(--a); transform:scale(1.1); }
+#hero[data-state="starting"] .stepper li:nth-child(-n+2)::before{ border-color:var(--sun); background:var(--sun); }
+#hero[data-state="starting"] .stepper li:nth-child(2)::before{ animation:boing .9s var(--bounce) infinite; }
+#hero[data-state="starting"] .stepper::after{ width:33.33%; background:linear-gradient(90deg,var(--a),var(--sun)); }
+#hero[data-state="running"] .stepper::after{ width:calc(66.66% - 14px); background:linear-gradient(90deg,var(--a),var(--mint)); }
+#hero[data-state="running"] .stepper li::before{ border-color:var(--mint); background:var(--mint); transform:scale(1.1); }
+#hero[data-state="deleted"] .stepper li{ color:var(--ink-3); text-decoration:line-through; }
+#hero[data-state="deleted"] .stepper li::before{ border-color:#ffc7cd; }
+
+.action-bar{ margin-bottom:22px; }
+.btn-group{ display:flex; align-items:center; gap:12px; flex-wrap:wrap; }
+.start-btn,.open-btn,.delete-btn,.pic-btn-save,.pic-btn-skip{ position:relative; overflow:hidden; isolation:isolate; cursor:pointer; align-items:center; gap:10px; padding:15px 28px; border-radius:18px;
+  font:600 16px var(--f-display); letter-spacing:.01em; color:#fff; border:0;
+  transition:transform .4s var(--bounce), box-shadow .15s var(--soft), filter .3s var(--soft), opacity .3s var(--soft), translate .6s var(--ease); }
+.start-btn{ display:inline-flex; background:var(--grad); box-shadow:0 6px 0 var(--a-deep), 0 16px 30px -10px var(--a); }
+.start-btn:hover:not(:disabled){ transform:translateY(-3px) rotate(-1deg); }
+.open-btn{ display:none; background:linear-gradient(135deg,#46e0a8,var(--mint)); box-shadow:0 6px 0 var(--mint-deep), 0 16px 30px -10px var(--mint); }
+.open-btn:hover:not(:disabled){ transform:translateY(-3px) rotate(1deg); }
+.open-btn i{ margin-right:8px; }
+.delete-btn{ display:none; color:var(--red-deep); background:var(--red-soft); box-shadow:0 6px 0 #ffc2c9; }
+.delete-btn:hover:not(:disabled){ transform:translateY(-3px); }
+.start-btn:active:not(:disabled){ transform:translateY(5px); box-shadow:0 1px 0 var(--a-deep); transition-duration:.08s; }
+.open-btn:active:not(:disabled){ transform:translateY(5px); box-shadow:0 1px 0 var(--mint-deep); transition-duration:.08s; }
+.delete-btn:active:not(:disabled){ transform:translateY(5px); box-shadow:0 1px 0 #ffc2c9; transition-duration:.08s; }
+.start-btn:disabled,.open-btn:disabled,.delete-btn:disabled{ opacity:.55; cursor:not-allowed; filter:grayscale(.4); }
+.start-btn.pulse-glow:not(:disabled){ animation:wiggle 3.2s ease-in-out infinite; }
+@keyframes wiggle{ 0%,82%,100%{ rotate:0deg; } 86%{ rotate:-3deg; } 90%{ rotate:3deg; } 94%{ rotate:-2deg; } }
+.start-btn::after,.open-btn::after{ content:''; position:absolute; top:0; bottom:0; left:-70%; width:35%; z-index:-1; pointer-events:none; background:linear-gradient(100deg,transparent,rgba(255,255,255,.55),transparent); transform:skewX(-22deg); }
+.start-btn:hover:not(:disabled)::after,.open-btn:hover:not(:disabled)::after{ animation:btnSweep .9s var(--ease); }
+@keyframes btnSweep{ to{ left:140%; } }
+.dk-ripple{ position:absolute; border-radius:50%; pointer-events:none; z-index:-1; background:radial-gradient(circle,rgba(255,255,255,.7),transparent 70%); transform:scale(0); animation:ripple .8s var(--ease) forwards; }
+@keyframes ripple{ to{ transform:scale(1); opacity:0; } }
+.spin{ animation:spin .9s linear infinite; }
+@keyframes spin{ to{ transform:rotate(360deg); } }
+
+.url-section{ display:flex; flex-direction:column; gap:8px; max-width:520px; }
+.url-section label{ font:800 11.5px var(--f-body); letter-spacing:.05em; text-transform:uppercase; color:var(--ink-3); }
+#url-locked-notice{ display:flex; align-items:center; gap:12px; padding:13px 15px; border-radius:var(--r-md); background:var(--card-2); border:2px dashed var(--line-2);
+  filter:blur(3px); pointer-events:none; user-select:none; transition:filter 1s var(--ease), background .6s, border-color .6s; }
+#url-locked-notice.unblurred{ filter:none; pointer-events:auto; user-select:auto; border-style:solid; border-color:#a6efcf; background:var(--mint-soft); }
+#url-locked-notice p{ margin:0; }
+.lock-icon{ width:38px; height:38px; flex:0 0 auto; display:grid; place-items:center; border-radius:12px; color:#fff; background:var(--a); box-shadow:0 3px 0 var(--a-deep); transition:background .5s; }
+#url-locked-notice.unblurred .lock-icon{ background:var(--mint); box-shadow:0 3px 0 var(--mint-deep); }
+.lock-title{ font:600 14px var(--f-display); }
+.lock-sub{ font-size:12px; color:var(--ink-3); margin-top:2px !important; }
+
+/* the mascot */
+.buddy{ position:relative; width:100%; max-width:320px; justify-self:center; aspect-ratio:1; }
+.buddy svg{ width:100%; height:100%; overflow:visible; }
+.buddy .b-body{ transform-origin:160px 200px; animation:float 4s ease-in-out infinite; }
+@keyframes float{ 50%{ transform:translateY(-10px); } }
+.buddy .b-shadow{ transform-origin:160px 292px; animation:shadow 4s ease-in-out infinite; }
+@keyframes shadow{ 50%{ transform:scaleX(.8); opacity:.5; } }
+.buddy .b-cloud{ fill:#fff; stroke:var(--ink); stroke-width:5; stroke-linejoin:round; }
+.buddy .b-cheek{ fill:var(--a); opacity:.28; }
+.buddy .b-line{ fill:none; stroke:var(--ink); stroke-width:5; stroke-linecap:round; stroke-linejoin:round; }
+.buddy .b-fill{ fill:var(--ink); }
+.buddy .b-laptop{ fill:var(--a-soft); stroke:var(--ink); stroke-width:5; stroke-linejoin:round; }
+.buddy .b-screen{ fill:var(--a); transition:fill .5s; }
+.buddy .b-acc-a{ fill:var(--a); stroke:var(--ink); stroke-width:5; stroke-linejoin:round; }
+.buddy .b-acc-b{ fill:var(--a-2); stroke:var(--ink); stroke-width:5; stroke-linejoin:round; }
+.buddy .b-bow,.buddy .b-cap{ display:none; }
+html[data-crew="girls"] .buddy .b-bow{ display:inline; }
+html[data-crew="boys"] .buddy .b-cap{ display:inline; }
+.buddy .b-face > g,.buddy .b-fx > g{ display:none; }
+.buddy .b-zz text{ font:700 26px var(--f-display); fill:var(--a); }
+.buddy .b-zz text{ animation:zz 2.6s ease-in-out infinite; opacity:0; }
+.buddy .b-zz text:nth-child(2){ animation-delay:.9s; } .buddy .b-zz text:nth-child(3){ animation-delay:1.8s; }
+@keyframes zz{ 0%{ opacity:0; transform:translate(0,0) scale(.6); } 30%{ opacity:1; } 100%{ opacity:0; transform:translate(26px,-50px) scale(1.2); } }
+.buddy .b-gear{ transform-box:fill-box; transform-origin:center; animation:spin 2.2s linear infinite; fill:var(--sun); stroke:var(--ink); stroke-width:4; }
+.buddy .b-dots circle{ fill:#fff; animation:boing .9s var(--bounce) infinite; transform-box:fill-box; transform-origin:center; }
+.buddy .b-dots circle:nth-child(2){ animation-delay:.15s; } .buddy .b-dots circle:nth-child(3){ animation-delay:.3s; }
+.buddy .b-confetti rect,.buddy .b-confetti circle{ transform-box:fill-box; transform-origin:center; animation:pop 1.8s var(--bounce) infinite; }
+.buddy .b-confetti :nth-child(2n){ animation-delay:.3s; } .buddy .b-confetti :nth-child(3n){ animation-delay:.6s; }
+@keyframes pop{ 0%{ transform:scale(.5) rotate(0); opacity:0; } 30%{ transform:scale(1.1) rotate(90deg); opacity:1; } 100%{ transform:scale(.8) rotate(200deg) translateY(-14px); opacity:0; } }
+.buddy .b-tear{ fill:var(--a-2); animation:tear 2s ease-in infinite; transform-box:fill-box; }
+@keyframes tear{ 0%{ transform:translateY(0); opacity:0; } 20%{ opacity:1; } 100%{ transform:translateY(26px); opacity:0; } }
+.buddy .b-arm{ transform-box:fill-box; }
+.buddy .b-arm-l{ transform-origin:100% 50%; } .buddy .b-arm-r{ transform-origin:0% 50%; }
+/* stopped: asleep on the laptop */
+#hero[data-state="stopped"] .b-face .f-sleep, #hero:not([data-state]) .b-face .f-sleep,
+#hero[data-state="stopped"] .b-fx .fx-zz, #hero:not([data-state]) .b-fx .fx-zz{ display:inline; }
+#hero[data-state="stopped"] .b-body,#hero:not([data-state]) .b-body{ animation:snore 3.4s ease-in-out infinite; }
+@keyframes snore{ 50%{ transform:translateY(4px) scale(1.03,.97); } }
+#hero[data-state="stopped"] .b-screen{ fill:#c9c3e6; }
+/* starting: busy typing */
+#hero[data-state="starting"] .b-face .f-focus, #hero[data-state="starting"] .b-fx .fx-work{ display:inline; }
+#hero[data-state="starting"] .b-screen{ fill:var(--sun); }
+#hero[data-state="starting"] .b-arm-l{ animation:type .25s ease-in-out infinite alternate; }
+#hero[data-state="starting"] .b-arm-r{ animation:type .25s ease-in-out infinite alternate-reverse; }
+@keyframes type{ to{ transform:translateY(-6px) rotate(-8deg); } }
+/* running: cheering */
+#hero[data-state="running"] .b-face .f-happy, #hero[data-state="running"] .b-fx .fx-party{ display:inline; }
+#hero[data-state="running"] .b-screen{ fill:var(--mint); }
+#hero[data-state="running"] .b-body{ animation:hop 1.4s var(--bounce) infinite; }
+@keyframes hop{ 0%,100%{ transform:translateY(0); } 30%{ transform:translateY(-22px) rotate(-3deg); } 55%{ transform:translateY(0) scale(1.04,.96); } }
+#hero[data-state="running"] .b-arm-l{ animation:wave .5s ease-in-out infinite alternate; }
+#hero[data-state="running"] .b-arm-r{ animation:wave .5s ease-in-out infinite alternate-reverse; }
+@keyframes wave{ from{ transform:rotate(-30deg) translateY(-20px); } to{ transform:rotate(10deg) translateY(-26px); } }
+/* deleted: sad */
+#hero[data-state="deleted"] .b-face .f-sad, #hero[data-state="deleted"] .b-fx .fx-sad{ display:inline; }
+#hero[data-state="deleted"] .b-screen{ fill:var(--red); }
+#hero[data-state="deleted"] .b-body{ animation:droop 3s ease-in-out infinite; }
+@keyframes droop{ 50%{ transform:translateY(6px) rotate(2deg); } }
+.buddy-say{ position:absolute; top:4%; right:2%; max-width:150px; padding:9px 13px; border-radius:16px 16px 16px 4px; font:600 13px/1.3 var(--f-display); color:var(--ink); background:#fff; border:2px solid var(--line);
+  box-shadow:0 4px 0 var(--line-2); animation:bob 3s ease-in-out infinite; }
+.buddy-say::before{ content:'Zzz… start me up!'; }
+#hero[data-state="starting"] .buddy-say::before{ content:'Setting up your cloud…'; }
+#hero[data-state="running"] .buddy-say::before{ content:'Yay! You\2019re live 🎉'; }
+#hero[data-state="deleted"] .buddy-say::before{ content:'Sandbox deleted…'; }
+
+/* ── practice goal ── */
+.panel--goal{ display:flex; flex-direction:column; background:linear-gradient(180deg,var(--sun-soft),#fff 55%); }
+.panel--goal .p-idx{ background:linear-gradient(135deg,#ffd76b,var(--sun)); box-shadow:0 4px 0 var(--sun-deep); color:#5b3b00; }
+.usage-meter{ flex:1; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:13px; }
+.seg-ring{ position:relative; width:188px; height:188px; }
+.seg-ring::before{ content:''; position:absolute; inset:16%; border-radius:50%; background:#fff; border:2px dashed var(--line-2); }
+.seg-ring svg{ width:100%; height:100%; overflow:visible; }
+.seg-track{ fill:none; stroke:var(--sunk); stroke-width:12; stroke-linecap:round; }
+.seg-fill{ fill:none; stroke:var(--sun); stroke-width:12; stroke-linecap:round; stroke-dasharray:0 100; transition:stroke-dasharray 1.2s var(--ease), stroke .6s, opacity .5s; }
+.seg-fill.is-zero{ opacity:0; }
+.usage-meter.is-done .seg-fill{ stroke:var(--mint); }
+.seg-center{ position:absolute; inset:0; display:flex; flex-direction:column; align-items:center; justify-content:center; }
+.seg-pct{ font:700 40px var(--f-display); letter-spacing:-.02em; font-variant-numeric:tabular-nums; }
+.seg-cap{ font:700 11px var(--f-body); color:var(--ink-3); }
+.pr-track{ width:100%; height:12px; border-radius:12px; overflow:hidden; background:var(--sunk); border:2px solid var(--line); }
+.pr-fill{ display:block; height:100%; width:0; border-radius:12px; background:repeating-linear-gradient(-45deg,var(--sun) 0 10px,#ffd76b 10px 20px); background-size:28px 28px; animation:candy 1s linear infinite; transition:width 1.2s var(--ease); }
+@keyframes candy{ to{ background-position:28px 0; } }
+.usage-meter.is-done .pr-fill{ background:repeating-linear-gradient(-45deg,var(--mint) 0 10px,#5ee6b5 10px 20px); background-size:28px 28px; }
+.usage-label{ font:600 13px var(--f-mono); color:var(--ink-2); font-variant-numeric:tabular-nums; }
+.usage-meter.is-done .usage-label{ color:var(--mint-deep); }
+.pr-reward{ display:inline-flex; align-items:center; gap:6px; padding:7px 15px; border-radius:999px; font:600 13px var(--f-display); color:#8a5a00; background:var(--sun-soft); border:2px solid #ffe29a; box-shadow:0 3px 0 #ffe29a; }
+.pr-reward i{ color:var(--sun-deep); animation:spinStar 5s linear infinite; }
+.usage-meter.is-done .pr-reward{ color:var(--mint-deep); background:var(--mint-soft); border-color:#a6efcf; box-shadow:0 3px 0 #a6efcf; }
+.usage-meter.is-done .pr-reward i{ color:var(--mint-deep); }
+
+/* ── status strip ── */
+.status-bar{ display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:22px; }
+.stat-tile{ display:flex; align-items:center; gap:15px; padding:18px 20px; border-radius:var(--r-lg); }
+.stat-ico{ width:50px; height:50px; flex:0 0 auto; display:grid; place-items:center; border-radius:16px; font-size:18px; color:#fff; background:var(--a); box-shadow:0 4px 0 var(--a-deep); transition:transform .5s var(--bounce); }
+.stat-tile:hover .stat-ico{ transform:scale(1.12) rotate(-10deg); }
+.stat-key{ display:block; margin-bottom:3px; font:800 11px var(--f-body); letter-spacing:.05em; text-transform:uppercase; color:var(--ink-3); }
+.stat-val{ display:block; font:600 18px var(--f-display); font-variant-numeric:tabular-nums; }
+#usage-timer{ font:600 16px var(--f-mono); }
+.stat-tile--clock .stat-ico{ background:var(--grape); box-shadow:0 4px 0 #6a4ee0; }
+.stat-tile--status .stat-ico{ background:var(--mint); box-shadow:0 4px 0 var(--mint-deep); }
+.stat-tile--danger{ grid-column:1 / -1; }
+.stat-tile--danger .stat-ico{ background:var(--red); box-shadow:0 4px 0 var(--red-deep); }
+.status-bar > .sr-only{ position:absolute; }
+#sandbox-status-badge{ display:inline-flex; align-items:center; gap:8px; padding:5px 13px; border-radius:999px; font:600 13px var(--f-display); border:2px solid transparent; transition:background .5s, color .5s; }
+.badge-stopped{ background:var(--red-soft); color:var(--red-deep); border-color:#ffc7cd !important; }
+.badge-starting{ background:var(--sun-soft); color:#a06d00; border-color:#ffe29a !important; }
+.badge-running{ background:var(--mint-soft); color:var(--mint-deep); border-color:#a6efcf !important; }
+.badge-dot{ width:8px; height:8px; border-radius:50%; background:currentColor; }
+.badge-running .badge-dot{ animation:boing 1.6s var(--bounce) infinite; }
+.badge-starting .badge-dot{ animation:boing .8s var(--bounce) infinite; }
+
+/* ── bulletin ── */
+.bulletin{ display:flex; align-items:center; gap:14px; padding:8px; border-radius:999px; background:#fff; border:2px solid var(--line); box-shadow:0 4px 0 var(--line-2); font-size:13.5px; color:var(--ink-2); }
+.bulletin-tag{ flex:0 0 auto; display:inline-flex; align-items:center; gap:8px; padding:9px 16px; border-radius:999px; font:600 12px var(--f-display); letter-spacing:.06em; color:#5b3b00; background:var(--sun); box-shadow:0 3px 0 var(--sun-deep); }
+.ticker{ flex:1; min-width:0; overflow:hidden; display:flex; -webkit-mask-image:linear-gradient(90deg,transparent,#000 6%,#000 94%,transparent); mask-image:linear-gradient(90deg,transparent,#000 6%,#000 94%,transparent); }
+.ticker-track{ display:flex; flex:0 0 auto; gap:48px; padding-right:48px; white-space:nowrap; animation:ticker 55s linear infinite; }
+.bulletin:hover .ticker-track{ animation-play-state:paused; }
+.ticker-track span{ display:inline-flex; align-items:center; gap:8px; }
+.ticker-track i{ color:var(--a); font-size:13px; }
+.ticker-track b,.ticker-track strong{ color:var(--ink); }
+@keyframes ticker{ to{ transform:translateX(-100%); } }
+
+/* ── credentials ── */
+.creds-wrapper{ position:relative; border-radius:var(--r-md); }
+.inputs-grid{ display:grid; grid-template-columns:1fr 1fr; gap:16px; }
+.input-group label{ display:flex; align-items:center; gap:6px; margin-bottom:8px; font:800 11.5px var(--f-body); letter-spacing:.05em; text-transform:uppercase; color:var(--ink-3); transition:filter 1s var(--ease); }
+.field-container{ display:flex; align-items:center; gap:6px; padding:6px 6px 6px 16px; border-radius:16px; background:var(--card-2); border:2px solid var(--line);
+  transition:filter 1s var(--ease), border-color .3s, box-shadow .3s; }
+.field-container:focus-within{ border-color:var(--a); box-shadow:0 0 0 4px var(--a-soft); }
+.field-container input{ flex:1; min-width:0; padding:8px 0; background:transparent; border:none; outline:none; color:var(--ink); font:600 14px var(--f-mono); }
+.field-container i{ width:38px; height:38px; flex:0 0 auto; display:grid; place-items:center; border-radius:12px; cursor:pointer; font-size:14px; color:var(--a-deep); background:#fff; border:2px solid var(--line); box-shadow:0 3px 0 var(--line-2);
+  transition:background .25s, color .25s, transform .4s var(--bounce); }
+.field-container i:hover{ color:#fff; background:var(--a); border-color:var(--a); box-shadow:0 3px 0 var(--a-deep); transform:translateY(-2px) rotate(-6deg); }
+.field-container i:active{ transform:translateY(2px); box-shadow:0 1px 0 var(--a-deep); }
+.creds-veil{ position:absolute; inset:-6px; z-index:3; border-radius:22px; pointer-events:none; display:flex; align-items:center; justify-content:center; gap:10px;
+  font:600 14px var(--f-display); color:var(--ink); background:rgba(255,255,255,.4); opacity:0; transition:opacity .8s var(--ease); }
+.creds-veil i{ width:40px; height:40px; display:grid; place-items:center; border-radius:13px; color:#fff; background:var(--a); box-shadow:0 4px 0 var(--a-deep); animation:bob 2.4s ease-in-out infinite; }
+.creds-locked .creds-veil{ opacity:1; }
+.creds-locked .field-container{ filter:blur(6px); pointer-events:none; user-select:none; }
+.creds-locked .input-group label{ filter:blur(2px); }
+.alert{ display:flex; align-items:center; gap:12px; font-size:13.5px; line-height:1.6; color:var(--ink-2); }
+.alert-ico{ width:38px; height:38px; flex:0 0 auto; display:grid; place-items:center; border-radius:12px; color:#5b3b00; background:var(--sun); box-shadow:0 3px 0 var(--sun-deep); }
+.alert b,.alert strong{ color:var(--ink); }
+.alert--inline{ margin-top:20px; padding:13px 16px; border-radius:var(--r-md); background:var(--sun-soft); border:2px solid #ffe29a; }
+
+/* ── regions: a little globe with pins ── */
+.region-wrap{ display:grid; grid-template-columns:132px minmax(0,1fr); gap:20px; align-items:center; }
+.radar{ position:relative; width:132px; height:132px; border-radius:50%; border:4px solid var(--ink);
+  background:radial-gradient(circle at 32% 30%,rgba(255,255,255,.7) 0 10%,transparent 11%),
+    radial-gradient(ellipse 30% 20% at 30% 45%,#7fe0b0 0 98%,transparent 100%),
+    radial-gradient(ellipse 26% 32% at 70% 60%,#7fe0b0 0 98%,transparent 100%),
+    radial-gradient(ellipse 18% 12% at 62% 26%,#7fe0b0 0 98%,transparent 100%),
+    linear-gradient(160deg,#8fd3ff,#4fa8ff);
+  box-shadow:0 6px 0 var(--line-2); animation:bob 4s ease-in-out infinite; }
+.radar::before{ content:''; position:absolute; inset:-14px; border-radius:50%; border:3px dashed var(--a-line); animation:spin 30s linear infinite; }
+.blip{ position:absolute; width:16px; height:16px; margin:-16px 0 0 -8px; border-radius:50% 50% 50% 0; background:var(--red); border:3px solid var(--ink); transform:rotate(-45deg); animation:pin 2.4s var(--bounce) infinite; }
+.blip--e{ left:72%; top:56%; } .blip--w{ left:30%; top:44%; animation-delay:1.2s; }
+@keyframes pin{ 0%,100%{ translate:0 0; } 20%{ translate:0 -8px; } 40%{ translate:0 0; } }
+.region-grid{ display:grid; gap:12px; }
+.region-chip{ display:flex; align-items:center; gap:12px; padding:13px 16px; border-radius:var(--r-md); background:var(--card-2); border:2px solid var(--line); transition:transform .45s var(--bounce), border-color .3s; }
+.region-chip:hover{ transform:translateX(6px) rotate(-1deg); border-color:#a6efcf; }
+.region-sig{ display:flex; align-items:flex-end; gap:3px; height:18px; }
+.region-sig i{ width:4px; border-radius:3px; background:var(--mint); animation:sig 1.6s ease-in-out infinite; }
+.region-sig i:nth-child(1){ height:6px; } .region-sig i:nth-child(2){ height:10px; animation-delay:.2s; } .region-sig i:nth-child(3){ height:14px; animation-delay:.4s; } .region-sig i:nth-child(4){ height:18px; animation-delay:.6s; }
+@keyframes sig{ 50%{ opacity:.3; } }
+.region-meta{ flex:1; min-width:0; }
+.region-name{ display:block; font:600 15px var(--f-display); }
+.region-geo{ display:block; font-size:12px; color:var(--ink-3); margin-top:1px; }
+.region-chip code{ font:600 12px var(--f-mono); color:var(--mint-deep); padding:5px 11px; border-radius:999px; background:var(--mint-soft); border:2px solid #a6efcf; }
+
+/* ── rules ── */
+.rule-list{ display:flex; flex-direction:column; gap:12px; counter-reset:rule; }
+.rule{ counter-increment:rule; display:flex; align-items:flex-start; gap:16px; padding:15px 17px; border-radius:var(--r-md); background:var(--card-2); border:2px solid var(--line); transition:transform .45s var(--bounce), border-color .3s; }
+.rule::before{ content:counter(rule); width:36px; height:36px; flex:0 0 auto; display:grid; place-items:center; border-radius:12px; font:700 16px var(--f-display); color:#5b3b00; background:var(--sun); box-shadow:0 3px 0 var(--sun-deep); transform:rotate(-6deg); }
+.rule:hover{ transform:translateX(6px); border-color:#ffe29a; }
+.rule b{ display:block; font:600 15px var(--f-display); }
+.rule p{ margin:4px 0 0; font-size:13px; line-height:1.6; color:var(--ink-2); }
+.rule p strong{ color:var(--ink); }
+
+/* ── session ── */
+.panel--session{ display:flex; flex-direction:column; }
+.timeline{ position:relative; list-style:none; margin:6px 0 26px; padding:0; display:grid; grid-template-columns:repeat(3,1fr); }
+.timeline::before{ content:''; position:absolute; top:22px; left:24px; right:calc(33.33% - 24px); height:6px; border-radius:6px; background:repeating-linear-gradient(90deg,var(--line-2) 0 10px,transparent 10px 16px); }
+.timeline li{ position:relative; display:flex; flex-direction:column; gap:10px; font-size:13.5px; font-weight:600; color:var(--ink-2); padding-right:8px; }
+.timeline li span{ width:48px; height:48px; display:grid; place-items:center; z-index:1; border-radius:16px; font:700 14px var(--f-display); color:#fff; transform:rotate(-5deg); }
+.timeline li:nth-child(1) span{ background:var(--mint); box-shadow:0 4px 0 var(--mint-deep); }
+.timeline li:nth-child(2) span{ background:var(--sun); box-shadow:0 4px 0 var(--sun-deep); color:#5b3b00; transform:rotate(4deg); }
+.timeline li:nth-child(3) span{ background:var(--grape); box-shadow:0 4px 0 #6a4ee0; }
+.info-card a{ margin-top:auto; display:inline-flex; align-items:center; gap:8px; align-self:flex-start; padding:11px 20px; border-radius:14px; font:600 14px var(--f-display); text-decoration:none; color:#fff; background:var(--grape); box-shadow:0 4px 0 #6a4ee0; transition:transform .4s var(--bounce); }
+.info-card a:hover{ transform:translateY(-3px) rotate(-1deg); }
+.info-card a:active{ transform:translateY(3px); box-shadow:0 1px 0 #6a4ee0; }
+.info-card a i{ transition:transform .4s var(--bounce); }
+.info-card a:hover i{ transform:translateX(4px); }
+.deck-foot{ margin-top:28px; display:flex; justify-content:space-between; gap:12px; flex-wrap:wrap; font:700 12px var(--f-body); color:var(--ink-3); }
+
+/* ── help ── */
+.help-fab{ position:fixed; right:24px; bottom:22px; z-index:61; width:58px; height:58px; display:grid; place-items:center; cursor:pointer; font-size:20px; color:#5b3b00; background:var(--sun); border-radius:50%; border:3px solid #fff;
+  box-shadow:0 5px 0 var(--sun-deep), 0 16px 30px -10px rgba(230,164,0,.6); transition:transform .5s var(--bounce); animation:bob 3s ease-in-out infinite; }
+.help-fab:hover{ transform:scale(1.12) rotate(12deg); }
+.help-fab:focus-visible{ outline:3px solid var(--a); outline-offset:4px; }
+
+/* ── modals ── */
+#pic-upload-modal,#access-restrict-modal,.glass-scrim{ display:none; position:fixed; inset:0; justify-content:center; align-items:center; background:rgba(35,31,69,.4); backdrop-filter:blur(8px); -webkit-backdrop-filter:blur(8px); }
+.glass-scrim{ z-index:10000; } #access-restrict-modal{ z-index:10001; } #pic-upload-modal{ z-index:12000; }
+#pic-upload-modal.show{ display:flex; }
+.pic-modal-box,#access-restrict-modal .modal-content,.glass-modal{ position:relative; width:92%; text-align:center; color:var(--ink); background:#fff; border:2px solid var(--line); border-radius:var(--r-xl);
+  box-shadow:0 8px 0 var(--line-2), 0 40px 80px -20px rgba(35,31,69,.5); animation:modalIn .6s var(--bounce) both; }
+@keyframes modalIn{ from{ opacity:0; transform:translateY(30px) scale(.9) rotate(-2deg); } to{ opacity:1; transform:none; } }
+.glass-modal{ max-width:440px; padding:34px 28px 28px; text-align:left; }
+#access-restrict-modal .modal-content{ max-width:400px; padding:40px 28px 32px; font:600 22px var(--f-display); }
+#access-restrict-modal .modal-content > i{ color:var(--sun); font-size:46px; margin-bottom:14px; animation:spin 16s linear infinite; }
+.pic-modal-box{ max-width:410px; padding:38px 30px 30px; }
+.modal-ico,.pic-modal-icon{ width:64px; height:64px; margin:0 auto 14px; display:grid; place-items:center; border-radius:20px; font-size:24px; color:#fff; background:var(--grad); box-shadow:0 5px 0 var(--a-deep); transform:rotate(-6deg); }
+.pic-modal-icon i{ font-size:26px; color:#fff; }
+.modal-title,.pic-modal-title{ margin:0; font:700 23px var(--f-display); text-align:center; }
+.modal-sub,.pic-modal-sub{ margin:6px 0 20px; font-size:13.5px; color:var(--ink-3); text-align:center; }
+.modal-x,.pic-modal-close{ position:absolute; right:16px; top:16px; width:38px; height:38px; display:grid; place-items:center; cursor:pointer; border-radius:12px; font-size:14px; color:var(--ink-2); background:var(--card-2); border:2px solid var(--line); transition:transform .45s var(--bounce), color .2s; }
+.pic-modal-close{ display:none; }
+.modal-x:hover,.pic-modal-close:hover{ color:var(--red-deep); transform:rotate(90deg); }
+.modal-x:focus-visible,.pic-modal-close:focus-visible{ outline:3px solid var(--a); outline-offset:2px; }
+.faq-list{ display:flex; flex-direction:column; gap:9px; }
+.faq{ display:flex; align-items:flex-start; gap:12px; padding:12px 14px; border-radius:var(--r-md); font-size:13.5px; line-height:1.6; background:var(--card-2); border:2px solid var(--line); animation:faqIn .5s var(--bounce) both; }
+.faq:nth-child(2){ animation-delay:.07s; } .faq:nth-child(3){ animation-delay:.14s; } .faq:nth-child(4){ animation-delay:.21s; }
+@keyframes faqIn{ from{ opacity:0; transform:translateY(12px) scale(.96); } to{ opacity:1; transform:none; } }
+.faq-ico{ width:34px; height:34px; flex:0 0 auto; display:grid; place-items:center; border-radius:11px; font-size:13px; color:#fff; background:var(--a); box-shadow:0 3px 0 var(--a-deep); }
+.pic-drop-zone{ margin-bottom:10px; padding:30px 20px; border-radius:var(--r-lg); cursor:pointer; background:var(--card-2); border:3px dashed var(--a-line); transition:background .3s, border-color .3s, transform .45s var(--bounce); }
+.pic-drop-zone:hover,.pic-drop-zone.drag-over{ background:var(--a-soft); border-color:var(--a); transform:scale(1.02) rotate(-.5deg); }
+.pic-drop-placeholder{ display:flex; flex-direction:column; align-items:center; gap:9px; color:var(--ink-2); }
+.pic-drop-placeholder i{ font-size:38px; color:var(--a); animation:bob 2.6s ease-in-out infinite; }
+.pic-drop-placeholder span{ font-size:13px; }
+#pic-preview-wrap{ display:none; flex-direction:column; align-items:center; gap:10px; }
+#pic-preview-img{ width:100px; height:100px; border-radius:50%; object-fit:cover; box-shadow:0 0 0 4px #fff, 0 0 0 7px var(--a); }
+.upload-progress-wrap{ display:none; margin:12px 0 4px; }
+.upload-progress-bar{ height:12px; border-radius:12px; overflow:hidden; background:var(--sunk); border:2px solid var(--line); }
+.upload-progress-fill{ height:100%; width:0%; border-radius:12px; background:repeating-linear-gradient(-45deg,var(--a) 0 10px,var(--a-2) 10px 20px); background-size:28px 28px; animation:candy 1s linear infinite; transition:width .3s var(--soft); }
+.upload-progress-label{ margin-top:6px; font:700 12px var(--f-body); color:var(--ink-3); }
+.pic-modal-btns{ display:flex; gap:10px; justify-content:center; margin-top:16px; }
+.pic-btn-save{ display:none; background:var(--grad); box-shadow:0 5px 0 var(--a-deep); }
+.pic-btn-save:disabled{ opacity:.6; cursor:not-allowed; }
+.pic-btn-skip{ display:none; color:var(--ink-2); background:var(--card-2); box-shadow:0 5px 0 var(--line-2); }
+.pic-btn-save:active,.pic-btn-skip:active{ transform:translateY(4px); box-shadow:none; }
+.start-btn:focus-visible,.open-btn:focus-visible,.delete-btn:focus-visible,.pic-btn-save:focus-visible,.pic-btn-skip:focus-visible,.pp-btn:focus-visible{ outline:3px solid var(--ink); outline-offset:3px; }
+
+/* ── toast ── */
+.glass-toast{ position:fixed; left:50%; top:86px; z-index:13000; display:flex; align-items:center; gap:10px; padding:9px 18px 9px 9px; border-radius:999px; font:600 14px var(--f-display); color:var(--ink);
+  background:#fff; border:2px solid var(--line); box-shadow:0 5px 0 var(--line-2), 0 24px 50px -16px rgba(35,31,69,.4);
+  opacity:0; transform:translate(-50%,-16px) scale(.9); transition:opacity .3s var(--soft), transform .55s var(--bounce); }
+.glass-toast.in{ opacity:1; transform:translate(-50%,0); }
+.toast-ico{ width:30px; height:30px; flex:0 0 auto; display:grid; place-items:center; border-radius:50%; font-size:12px; color:#fff; background:var(--mint); }
+.glass-toast.is-error{ border-color:#ffc7cd; }
+.glass-toast.is-error .toast-ico{ background:var(--red); }
+
+/* ── responsive ── */
+@media (max-width:1180px){
+  .panel--launch,.panel--goal{ grid-column:span 12; }
+  .panel--goal .usage-meter{ flex-direction:row; flex-wrap:wrap; justify-content:center; gap:16px 30px; }
+  .panel--goal .pr-track{ display:none; }
+  .panel--creds,.panel--regions,.panel--rules,.panel--session{ grid-column:span 6; }
+}
+@media (max-width:900px){
+  .sandbox-container{ padding:12px 12px 90px; }
+  .header{ top:10px; }
+  .panel--launch{ grid-template-columns:minmax(0,1fr) !important; padding:26px; }
+  .buddy{ max-width:230px; order:-1; }
+  .panel--creds,.panel--regions,.panel--rules,.panel--session{ grid-column:span 12; }
+  .status-bar{ grid-template-columns:minmax(0,1fr); }
+  .rail-foot{ display:none; }
+}
+@media (max-width:620px){
+  .top-chip,.pf-text,.crumbs .hide-sm{ display:none; }
+  .panel{ padding:20px; border-radius:24px; }
+  .inputs-grid{ grid-template-columns:minmax(0,1fr); }
+  .btn-group > button{ flex:1 1 auto; justify-content:center; }
+  .region-wrap{ grid-template-columns:1fr; justify-items:center; }
+  .region-grid{ width:100%; }
+  .timeline{ grid-template-columns:1fr; gap:12px; }
+  .timeline::before{ display:none; }
+  .timeline li{ flex-direction:row; align-items:center; }
+  .bulletin{ border-radius:22px; }
+  .rail{ left:12px; right:84px; transform:none; justify-content:space-between; padding:6px; }
+  .rail-mark{ display:none; }
+  .rail-nav{ flex:1; justify-content:space-between; }
+  .rail-link{ width:40px; height:40px; }
+  .rail-link .tip{ display:none; }
+  #profile-panel{ width:calc(100vw - 24px); right:12px !important; }
+  .help-fab{ right:12px; bottom:20px; width:54px; height:54px; }
+  .glass-toast{ left:12px; right:12px; transform:translateY(-14px); }
+  .glass-toast.in{ transform:none; }
+}
+@media (prefers-reduced-motion:reduce){
+  html{ scroll-behavior:auto; }
+  *,*::before,*::after{ animation-duration:.001ms !important; animation-iteration-count:1 !important; transition-duration:.001ms !important; }
+  .ticker-track[aria-hidden]{ display:none; }
+  .ticker-track{ white-space:normal; flex-wrap:wrap; gap:8px 24px; }
+}
+</style>
+
+<!-- motion-primitives-static:start -->
+<link rel="stylesheet" href="../motion-primitives.css" data-motion-primitives-static="">
+<!-- motion-primitives-static:end -->
+<script id="sandbox-url-guard">
+/* The credential bot writes the sandbox sign-in URL straight into this page.
+   If it ever writes something that is not an AWS sign-in link (for example a
+   placeholder), stop students from being sent there and tell them instead. */
+(function(){
+  var open=window.open;
+  window.open=function(url){
+    if(typeof url==="string"&&!/^https:\/\/[a-z0-9-]+\.signin\.aws\.amazon\.com\//i.test(url)){
+      var msg="Your sandbox link is being refreshed. Please try again in a few minutes or contact your admin.";
+      if(typeof showStatus==="function")showStatus(msg,4000,true);else alert(msg);
+      return null;
+    }
+    return open.apply(window,arguments);
+  };
+})();
+</script>
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../assets/vins-theme.css" data-vins-theme>
+<link rel="stylesheet" href="../assets/vins-glass.css" data-vins-glass>
+<link rel="stylesheet" href="../assets/vins-apple.css" data-vins-apple>
+</head>
+<body>
+
+<!-- ===================== SCENE (decorative) ===================== -->
+<div class="bg-scene" aria-hidden="true">
+    <canvas id="deck-globe"></canvas>
+    <div class="bg-grid"></div>
+    <div class="bg-noise"></div>
+</div>
+
+<div class="sandbox-container" id="deck" data-state="stopped" data-motion-ignore="">
+
+
+    <div class="deck">
+
+        <!-- Top bar — the auth script appends the profile chip here -->
+        <header class="header">
+            <div class="crumbs">
+                <span class="mob-mark" aria-hidden="true"><i class="fab fa-aws"></i></span>
+                <span class="hide-sm">Vins Cloud</span><i class="fas fa-chevron-right sep hide-sm"></i>
+                <span class="hide-sm">Labs</span><i class="fas fa-chevron-right sep hide-sm"></i>
+                <b>AWS-1 Sandbox</b>
+            </div>
+            <span class="top-chip"><i class="fas fa-location-crosshairs"></i> us-east-1</span>
+            <span class="top-chip"><i class="far fa-clock"></i> <span id="deck-clock">--:--:--</span></span>
+        </header>
+
+        <main class="deck-grid">
+
+            <!-- 01 · LAUNCH -->
+            <section class="panel panel--launch" id="hero" data-state="stopped">
+                <div class="hero-copy">
+                    <span class="kicker">Launch console</span>
+                    <h1>AWS-1 Sandbox</h1>
+                    <p class="hero-sub">Provision your personal AWS console. Credentials and the console link unlock the moment it goes live.</p>
+
+                    <ol class="stepper" aria-hidden="true">
+                        <li>Idle</li>
+                        <li>Provision</li>
+                        <li>Live</li>
+                    </ol>
+
+                    <div class="action-bar">
+                        <div class="btn-group">
+                            <button class="start-btn pulse-glow" id="btn-start">
+                                <i class="fas fa-play" id="start-icon"></i>
+                                <span id="start-label">Start Sandbox</span>
+                            </button>
+                            <button class="delete-btn" id="btn-delete" disabled=""><i class="fas fa-trash-can"></i> Delete Sandbox</button>
+                            <button class="open-btn" id="btn-open" disabled=""><i class="fas fa-arrow-up-right-from-square"></i> Open Sandbox</button>
+                        </div>
+                    </div>
+
+                    <div class="url-section">
+                        <label>Sandbox URL</label>
+                        <div id="url-locked-notice">
+                            <span class="lock-icon"><i class="fas fa-lock"></i></span>
+                            <div>
+                                <p class="lock-title">URL is encrypted</p>
+                                <p class="lock-sub">The sandbox URL is hidden for security. Start the sandbox to reveal it.</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <div class="buddy" aria-hidden="true">
+                    <div class="buddy-say"></div>
+                    <svg viewBox="0 0 320 320" aria-hidden="true">
+                      <ellipse class="b-shadow" cx="160" cy="292" rx="92" ry="12" fill="rgba(35,31,69,.12)"></ellipse>
+                      <g class="b-body">
+                        <!-- outline layer, then fill layer: a puffy cloud with one clean edge -->
+                        <g fill="#231f45">
+                          <circle cx="104" cy="178" r="53"></circle><circle cx="160" cy="140" r="67"></circle><circle cx="220" cy="172" r="55"></circle>
+                          <ellipse cx="160" cy="214" rx="96" ry="45"></ellipse>
+                        </g>
+                        <g fill="#fff">
+                          <circle cx="104" cy="178" r="48"></circle><circle cx="160" cy="140" r="62"></circle><circle cx="220" cy="172" r="50"></circle>
+                          <ellipse cx="160" cy="214" rx="91" ry="40"></ellipse>
+                        </g>
+                        <ellipse cx="138" cy="112" rx="22" ry="11" fill="#eef2ff" transform="rotate(-20 138 112)"></ellipse>
+                        <ellipse class="b-cheek" cx="112" cy="178" rx="13" ry="8"></ellipse>
+                        <ellipse class="b-cheek" cx="208" cy="178" rx="13" ry="8"></ellipse>
+                        <g class="b-face">
+                          <g class="f-sleep">
+                            <path class="b-line" d="M122 158q12 11 24 0M174 158q12 11 24 0"></path>
+                            <ellipse class="b-fill" cx="160" cy="184" rx="6" ry="5"></ellipse>
+                          </g>
+                          <g class="f-focus">
+                            <circle class="b-fill" cx="136" cy="162" r="7"></circle><circle class="b-fill" cx="184" cy="162" r="7"></circle>
+                            <circle cx="138" cy="159" r="2.4" fill="#fff"></circle><circle cx="186" cy="159" r="2.4" fill="#fff"></circle>
+                            <path class="b-line" d="M122 142l20 6M198 142l-20 6M150 184q10 5 20 0"></path>
+                          </g>
+                          <g class="f-happy">
+                            <path class="b-line" d="M122 164q12-16 24 0M174 164q12-16 24 0"></path>
+                            <path d="M140 176q20 30 40 0z" fill="#231f45" stroke="#231f45" stroke-width="5" stroke-linejoin="round"></path>
+                            <path d="M150 188q10 8 20 0q-10-6-20 0z" fill="#ff7a93"></path>
+                          </g>
+                          <g class="f-sad">
+                            <circle class="b-fill" cx="136" cy="164" r="6.5"></circle><circle class="b-fill" cx="184" cy="164" r="6.5"></circle>
+                            <path class="b-line" d="M124 146l18-6M196 146l-18-6M144 192q16-14 32 0"></path>
+                          </g>
+                        </g>
+                        <!-- girls: a bow -->
+                        <g class="b-bow">
+                          <path class="b-acc-a" d="M196 86l-34-18v40zM196 86l34-18v40z"></path>
+                          <circle class="b-acc-b" cx="196" cy="87" r="11"></circle>
+                        </g>
+                        <!-- boys: a cap -->
+                        <g class="b-cap">
+                          <path class="b-acc-a" d="M108 98a56 46 0 0 1 104 0z"></path>
+                          <path class="b-acc-b" d="M200 96h52q8 0 6 8q-2 6-12 6h-46z"></path>
+                          <circle class="b-acc-b" cx="160" cy="54" r="7"></circle>
+                        </g>
+                        <!-- laptop -->
+                        <rect class="b-laptop" x="108" y="198" width="104" height="58" rx="10"></rect>
+                        <circle class="b-screen" cx="160" cy="226" r="11"></circle>
+                        <rect class="b-laptop" x="94" y="252" width="132" height="14" rx="7"></rect>
+                        <ellipse class="b-arm b-arm-l b-laptop" cx="104" cy="236" rx="15" ry="11" style="fill:#fff"></ellipse>
+                        <ellipse class="b-arm b-arm-r b-laptop" cx="216" cy="236" rx="15" ry="11" style="fill:#fff"></ellipse>
+                      </g>
+                      <g class="b-fx">
+                        <g class="fx-zz b-zz"><text x="226" y="96">z</text><text x="244" y="76">Z</text><text x="264" y="52">Z</text></g>
+                        <g class="fx-work">
+                          <path class="b-gear" d="M262 70l6 0 2 7 6 3 6-4 4 4-4 6 3 6 7 2v6l-7 2-3 6 4 6-4 4-6-4-6 3-2 7h-6l-2-7-6-3-6 4-4-4 4-6-3-6-7-2v-6l7-2 3-6-4-6 4-4 6 4 6-3z"></path>
+                          <circle cx="265" cy="93" r="7" fill="#fff" stroke="#231f45" stroke-width="4"></circle>
+                          <g class="b-dots"><circle cx="58" cy="120" r="6" stroke="#231f45" stroke-width="3"></circle><circle cx="78" cy="108" r="6" stroke="#231f45" stroke-width="3"></circle><circle cx="98" cy="100" r="6" stroke="#231f45" stroke-width="3"></circle></g>
+                        </g>
+                        <g class="fx-party b-confetti">
+                          <rect x="54" y="80" width="12" height="7" rx="2" fill="#ffc93c"></rect>
+                          <circle cx="270" cy="70" r="6" fill="#20c387"></circle>
+                          <rect x="250" y="130" width="12" height="7" rx="2" fill="#8b6cff"></rect>
+                          <circle cx="70" cy="132" r="6" fill="#ff5c6c"></circle>
+                          <rect x="96" y="52" width="10" height="7" rx="2" fill="#22c1ee"></rect>
+                          <circle cx="230" cy="40" r="5" fill="#ffc93c"></circle>
+                          <rect x="40" y="170" width="11" height="7" rx="2" fill="#20c387"></rect>
+                          <circle cx="286" cy="160" r="5" fill="#ff4f9a"></circle>
+                        </g>
+                        <g class="fx-sad"><path class="b-tear" d="M190 172q6 10 0 14q-6-4 0-14z" stroke="#231f45" stroke-width="2.5"></path></g>
+                      </g>
+                    </svg>
+                </div>
+            </section>
+
+            <!-- 02 · PRACTICE GOAL -->
+            <section class="panel panel--goal" id="goal">
+                <div class="p-head">
+                    <span class="p-idx">02</span>
+                    <div><b class="p-title">Practice goal</b><p class="p-sub">8 hours today earns bonus points.</p></div>
+                </div>
+                <div class="usage-meter" id="practiceMeter" title="Practise 8 hours today to earn 400 points">
+                    <div class="seg-ring">
+                        <svg viewBox="0 0 120 120" id="seg-svg" aria-hidden="true"></svg>
+                        <div class="seg-center">
+                            <span class="seg-pct" id="seg-pct">0%</span>
+                            <span class="seg-cap">of 8 hours</span>
+                        </div>
+                    </div>
+                    <div class="pr-track"><i class="pr-fill" id="practiceFill"></i></div>
+                    <span class="usage-label" id="practiceLabel">0h 0m / 8h</span>
+                    <span class="pr-reward" id="practiceReward"><i class="fas fa-star"></i> 400 pts</span>
+                </div>
+            </section>
+
+            <!-- Live status strip -->
+            <section class="status-bar" id="status-bar">
+                <div class="stat-tile stat-tile--clock">
+                    <span class="stat-ico"><i class="far fa-clock"></i></span>
+                    <div>
+                        <span class="stat-key">Usage window</span>
+                        <span class="stat-val">9:00 AM – 7:30 PM</span>
+                    </div>
+                </div>
+                <div class="stat-tile">
+                    <span class="stat-ico"><i class="fas fa-hourglass-half"></i></span>
+                    <div>
+                        <span class="stat-key">Time left today</span>
+                        <span class="stat-val" id="usage-timer">--:--:--</span>
+                    </div>
+                </div>
+                <div class="stat-tile stat-tile--status">
+                    <span class="stat-ico"><i class="fas fa-server"></i></span>
+                    <div>
+                        <span class="stat-key">Sandbox</span>
+                        <span id="sandbox-status-badge" class="badge-stopped">
+                            <span class="badge-dot"></span> Stopped
+                        </span>
+                    </div>
+                </div>
+                <span class="sr-only"><script>
+                (function(){
+                    function pad(n){return("0"+n).slice(-2);}
+                    function tick(){
+                        var now=new Date(),s=new Date(now),e=new Date(now);
+                        s.setHours(9,0,0,0); e.setHours(18,0,0,0);
+                        var el=document.getElementById("usage-timer"); if(!el)return;
+                        if(now<s){var d=s-now;el.textContent=pad(Math.floor(d/3600000))+":"+pad(Math.floor((d%3600000)/60000))+":"+pad(Math.floor((d%60000)/1000))+" (until open)";el.style.color="#d63445";}
+                        else if(now<e){var d=e-now;el.textContent=pad(Math.floor(d/3600000))+":"+pad(Math.floor((d%3600000)/60000))+":"+pad(Math.floor((d%60000)/1000));el.style.color="#139466";}
+                        else{el.textContent="00:00:00 (closed)";el.style.color="#d63445";}
+                    }
+                    setInterval(tick,1000);tick();
+                })();
+                </script></span>
+            </section>
+
+            <!-- Policy bulletin -->
+            <section class="bulletin" aria-label="Usage policy">
+                <span class="bulletin-tag"><i class="fas fa-shield-halved"></i> POLICY</span>
+                <div class="ticker">
+                    <div class="ticker-track">
+                        <span><strong>Usage is monitored.</strong> Suspicious activity removes your access.</span>
+                        <span><i class="fas fa-server"></i> Up to <b>9 instances</b></span>
+                        <span><i class="fas fa-signature"></i> Every instance name <b>must include your name</b></span>
+                        <span><i class="fas fa-earth-americas"></i> Only <b>us-east-1</b> &amp; <b>us-west-2</b></span>
+                        <span><i class="fas fa-user-secret"></i> Open the console in <b>Incognito</b></span>
+                    </div>
+                    <div class="ticker-track" aria-hidden="true">
+                        <span><strong>Usage is monitored.</strong> Suspicious activity removes your access.</span>
+                        <span><i class="fas fa-server"></i> Up to <b>9 instances</b></span>
+                        <span><i class="fas fa-signature"></i> Every instance name <b>must include your name</b></span>
+                        <span><i class="fas fa-earth-americas"></i> Only <b>us-east-1</b> &amp; <b>us-west-2</b></span>
+                        <span><i class="fas fa-user-secret"></i> Open the console in <b>Incognito</b></span>
+                    </div>
+                </div>
+            </section>
+
+            <!-- 03 · CREDENTIALS -->
+            <section class="panel panel--creds" id="vault">
+                <div class="p-head">
+                    <span class="p-idx">03</span>
+                    <div><b class="p-title">Console credentials</b><p class="p-sub">Revealed once the sandbox is running.</p></div>
+                    <span class="p-tag">IAM user</span>
+                </div>
+                <div class="creds-wrapper creds-locked" id="creds-wrapper">
+                    <div class="inputs-grid">
+                        <div class="input-group">
+                            <label for="user">Username</label>
+                            <div class="field-container">
+                                <input type="text" value="cloud_user" id="user" readonly="">
+                                <i class="far fa-copy" data-copy-target="user" title="Copy username"></i>
+                            </div>
+                        </div>
+                        <div class="input-group">
+                            <label for="pass">Password</label>
+                            <div class="field-container">
+                                <input type="password" value="A]Mwi1%f5e}kZ_1T0AAq" id="pass" readonly="">
+                                <i class="far fa-eye" data-toggle-pass="pass" title="Show / hide"></i>
+                                <i class="far fa-copy" data-copy-target="pass" title="Copy password"></i>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="creds-veil" aria-hidden="true"><i class="fas fa-lock"></i> Vault sealed · start the sandbox</div>
+                </div>
+                <div class="alert alert--inline">
+                    <span class="alert-ico"><i class="fas fa-triangle-exclamation"></i></span>
+                    <div><strong>Instance limit.</strong> Up to <b>9 instances</b>, and every instance name <b>must include your name</b>.</div>
+                </div>
+            </section>
+
+            <!-- 04 · REGIONS -->
+            <section class="panel panel--regions" id="regions">
+                <div class="p-head">
+                    <span class="p-idx">04</span>
+                    <div><b class="p-title">Region access</b><p class="p-sub">The only regions enabled for you.</p></div>
+                </div>
+                <div class="region-wrap">
+                    <div class="radar" aria-hidden="true"><span class="blip blip--w"></span><span class="blip blip--e"></span></div>
+                    <div class="region-grid">
+                        <div class="region-chip">
+                            <span class="region-sig" aria-hidden="true"><i></i><i></i><i></i><i></i></span>
+                            <div class="region-meta"><span class="region-name">N. Virginia</span><span class="region-geo">🇺🇸 US East</span></div>
+                            <code>us-east-1</code>
+                        </div>
+                        <div class="region-chip">
+                            <span class="region-sig" aria-hidden="true"><i></i><i></i><i></i><i></i></span>
+                            <div class="region-meta"><span class="region-name">Oregon</span><span class="region-geo">🇺🇸 US West</span></div>
+                            <code>us-west-2</code>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- 05 · RULES -->
+            <section class="panel panel--rules" id="rules">
+                <div class="p-head">
+                    <span class="p-idx">05</span>
+                    <div><b class="p-title">House rules</b><p class="p-sub">Keep these in mind while you build.</p></div>
+                </div>
+                <div class="rule-list">
+                    <div class="rule"><div><b>Region usage policy</b><p>Resources may only be created in enabled regions. Maximum <strong>9 instances</strong>.</p></div></div>
+                    <div class="rule"><div><b>Billing &amp; resource limits</b><p>High-cost resources are monitored and may be terminated without notice.</p></div></div>
+                    <div class="rule"><div><b>Session monitoring</b><p>All actions are monitored and logged.</p></div></div>
+                </div>
+            </section>
+
+            <!-- 06 · SESSION -->
+            <section class="panel panel--session info-card" id="session">
+                <div class="p-head">
+                    <span class="p-idx">06</span>
+                    <div><b class="p-title">Extend your session</b><p class="p-sub">4-hour sessions, renewable.</p></div>
+                </div>
+                <ol class="timeline">
+                    <li><span>0h</span>Sandbox starts</li>
+                    <li><span>3h</span>Reminder to extend</li>
+                    <li><span>4h</span>Extend for 4 more hours</li>
+                </ol>
+                <a href="https://docs.aws.amazon.com/console/open-console-using-incognito" target="_blank" rel="noopener">Learn more in our Knowledge base <i class="fas fa-arrow-right"></i></a>
+            </section>
+
+        </main>
+
+        <footer class="deck-foot"><span>Vins Cloud · AWS Sandbox Console</span><span>All activity is monitored and logged</span></footer>
+    </div>
+</div>
+
+<div class="help-fab" id="help-fab" role="button" tabindex="0" aria-label="Help"><i class="fas fa-question"></i></div>
+
+<!-- Access Restriction Modal -->
+<div id="access-restrict-modal">
+    <div class="modal-content">
+        <i class="fas fa-sun"></i><br>
+        <b>Daytime Access Only</b>
+        <div style="margin-top:14px;font-size:16px;">Sandbox access is only available <b>9:00 AM to 7:30 PM</b>.</div>
+    </div>
+</div>
+
+<!-- Help Modal -->
+<div id="help-modal" class="glass-scrim">
+    <div class="glass-modal">
+        <button class="modal-x" aria-label="Close" onclick="document.getElementById('help-modal').style.display='none';"><i class="fas fa-xmark"></i></button>
+        <div class="modal-ico"><i class="fas fa-circle-question"></i></div>
+        <h2 class="modal-title">Help &amp; FAQs</h2>
+        <p class="modal-sub">Quick answers for using the sandbox.</p>
+        <div class="faq-list">
+            <div class="faq"><span class="faq-ico"><i class="fas fa-user-secret"></i></span><div>Use <strong>Incognito mode</strong> for the AWS Sandbox.</div></div>
+            <div class="faq"><span class="faq-ico"><i class="far fa-copy"></i></span><div>Click the copy icons to copy your credentials.</div></div>
+            <div class="faq"><span class="faq-ico"><i class="fas fa-camera"></i></span><div>Click your <strong>profile picture</strong> to update it anytime.</div></div>
+            <div class="faq"><span class="faq-ico"><i class="fas fa-play"></i></span><div>Click <strong>Start Sandbox</strong> to reveal credentials and the URL.</div></div>
+        </div>
+    </div>
+</div>
+
+<!-- Profile Picture Upload Modal -->
+<div id="pic-upload-modal">
+    <div class="pic-modal-box">
+        <button class="pic-modal-close" id="pic-modal-close-btn" aria-label="Close"><i class="fas fa-xmark"></i></button>
+        <div class="pic-modal-icon"><i class="fas fa-circle-user"></i></div>
+        <div class="pic-modal-title" id="pic-modal-title">Profile photo</div>
+        <div class="pic-modal-sub" id="pic-modal-sub">Upload an image to use as your avatar</div>
+
+        <div class="pic-drop-zone" id="pic-drop-zone">
+            <div class="pic-drop-placeholder" id="pic-drop-placeholder">
+                <i class="fas fa-cloud-arrow-up"></i>
+                <span><strong>Click to browse</strong> or drag &amp; drop</span>
+                <span style="font-size:11px;opacity:0.7;">JPG · PNG · GIF · WEBP &nbsp;·&nbsp; max 5 MB</span>
+            </div>
+            <div id="pic-preview-wrap">
+                <img id="pic-preview-img" src="" alt="Preview">
+                <span style="font-size:12px;color:#8f8bb0;">Looking good — hit Save!</span>
+            </div>
+        </div>
+
+        <input type="file" id="pic-file-input" accept="image/*">
+
+        <div class="upload-progress-wrap" id="upload-progress-wrap">
+            <div class="upload-progress-bar">
+                <div class="upload-progress-fill" id="upload-progress-fill"></div>
+            </div>
+            <div class="upload-progress-label" id="upload-progress-label">Uploading…</div>
+        </div>
+
+        <div class="pic-modal-btns">
+            <button class="pic-btn-save" id="pic-btn-save">
+                <i class="fas fa-cloud-arrow-up"></i> Save to Cloud
+            </button>
+            <button class="pic-btn-skip" id="pic-btn-skip">Skip for now</button>
+        </div>
+    </div>
+</div>
+
+<!-- EmailJS -->
+<script>
+var ACCOUNTS=[
+  {pub:"Konv-Orb1HYWd9_Oc",svc:"service_ekaiwst",tpl:"template_guqi5ir"},
+  {pub:"3lgmY4tUFXOfhaPiu", svc:"service_h6hmww9",tpl:"template_wlx7d6m"},
+  {pub:"xbB_V_n_GHHtwrTKO",svc:"service_bhvz6wq",tpl:"template_xzh6knc"}
+];
+var _byeSent=false;
+window.sendGoodbyeEmail=function(){
+  if(_byeSent)return;_byeSent=true;
+  var name=(document.getElementById("profileUsername")||{}).textContent||"User";
+  var userEmail=(document.getElementById("profileEmail")||{}).textContent||"";
+  var labelText=(document.getElementById("practiceLabel")||{}).textContent||"0h 0m / 8h";
+  var dateStr=new Date().toLocaleDateString("en-IN",{weekday:"long",year:"numeric",month:"long",day:"numeric"});
+  if(!userEmail||userEmail.trim()===""){_byeSent=false;return;}
+  var acc=ACCOUNTS[Math.floor(Math.random()*ACCOUNTS.length)];
+  fetch("https://api.emailjs.com/api/v1.0/email/send",{
+    method:"POST",keepalive:true,
+    headers:{"Content-Type":"application/json"},
+    body:JSON.stringify({service_id:acc.svc,template_id:acc.tpl,user_id:acc.pub,
+      template_params:{name,email:userEmail,to_name:name,to_email:userEmail,user_email:userEmail,usage_time:labelText,date:dateStr}})
+  }).then(r=>console.log("Email sent:",r.status)).catch(e=>console.error("Email error:",e));
+};
+window.addEventListener("pagehide",function(){if(!window._loggingOut)window.sendGoodbyeEmail();});
+</script>
+
+<!-- Firebase: Auth + Storage -->
+<script type="module">
+import { initializeApp }                         from "https://www.gstatic.com/firebasejs/12.12.1/firebase-app.js";
+import { getAnalytics }                          from "https://www.gstatic.com/firebasejs/12.12.1/firebase-analytics.js";
+import { getAuth, onAuthStateChanged, signOut }  from "https://www.gstatic.com/firebasejs/12.12.1/firebase-auth.js";
+import {
+    getStorage, ref as storageRef,
+    uploadBytesResumable, getDownloadURL
+} from "https://www.gstatic.com/firebasejs/12.12.1/firebase-storage.js";
+import {
+    getFirestore, doc, getDoc, onSnapshot, runTransaction, serverTimestamp, increment
+} from "https://www.gstatic.com/firebasejs/12.12.1/firebase-firestore.js";
+
+const app = initializeApp({
+  apiKey: "AIzaSyCnuw9gryQYmk3SXVyJyw9piH5VpuapDj4",
+  authDomain: "veera730pmoffline.firebaseapp.com",
+  projectId: "veera730pmoffline",
+  storageBucket: "veera730pmoffline.firebasestorage.app",
+  messagingSenderId: "302438121216",
+  appId: "1:302438121216:web:bb010db38d4225d656bde5",
+  measurementId: "G-624V2DN4F8"
+});
+const analytics = getAnalytics(app);
+const auth      = getAuth(app);
+const storage   = getStorage(app);
+const db        = getFirestore(app);
+
+/* ══════════════════════════════════════════════════════════════
+   POINTS
+   The same veeraUsers/{uid} document the dashboard and the Hands-On
+   Playground use, so the total shown here is the student's real total.
+   Starting the sandbox earns 150 points, once per calendar day. The
+   "already claimed" flag lives on that day's Firestore document — not in
+   localStorage — so it holds across devices and private windows, and
+   clearing site data can't earn it twice.
+   ══════════════════════════════════════════════════════════════ */
+const SANDBOX_START_BONUS = 150;
+
+function pointsDayKey(){
+    const d = new Date();
+    return d.getFullYear() + '-' +
+           String(d.getMonth() + 1).padStart(2, '0') + '-' +
+           String(d.getDate()).padStart(2, '0');
+}
+
+function renderPoints(total){
+    const big = document.getElementById('pp-points');
+    if(big) big.textContent = Number(total).toLocaleString();
+    const el = document.getElementById('pointsValue');
+    if(!el) return;
+    const from = parseInt(el.dataset.v || '0', 10);
+    el.dataset.v = total;
+    if(typeof gsap === 'undefined' || from === total){
+        el.textContent = Number(total).toLocaleString();
+        return;
+    }
+    const o = { n: from };
+    gsap.to(o, {
+        n: total, duration: 0.9, ease: 'power2.out',
+        onUpdate(){ el.textContent = Math.round(o.n).toLocaleString(); }
+    });
+    const pill = document.getElementById('pointsPill');
+    if(pill && total > from){
+        gsap.fromTo(pill, { scale: 1 }, { scale: 1.09, duration: 0.22, yoyo: true, repeat: 1, ease: 'power2.out' });
+    }
+}
+
+/* One transaction: read the day, and only write if it hasn't been claimed. */
+async function awardStartBonus(uid){
+    const userRef = doc(db, 'veeraUsers', uid);
+    const dayRef  = doc(db, 'veeraUsers', uid, 'dailyPoints', pointsDayKey());
+    let awarded = false;
+
+    await runTransaction(db, async (tx) => {
+        /* Firestore re-runs this if the document changed underneath us, so
+           the flag has to reset on every attempt. */
+        awarded = false;
+
+        const snap = await tx.get(dayRef);
+        const data = snap.exists() ? snap.data() : {};
+        if(data.sandboxStartBonus) return;          // already claimed today
+
+        tx.set(dayRef, {
+            points: (data.points || 0) + SANDBOX_START_BONUS,
+            sandboxStartBonus: SANDBOX_START_BONUS,
+            sandboxStartAt: serverTimestamp()
+        }, { merge: true });
+
+        tx.set(userRef, { totalPoints: increment(SANDBOX_START_BONUS) }, { merge: true });
+        awarded = true;
+    });
+
+    return awarded;
+}
+
+/* ── the daily practice goal ───────────────────────────────────────
+   Eight hours of practice in a day earns 400 points, once per day. Like
+   every other bonus, the claim flag lives on that day's Firestore
+   document, so it can't be earned twice from another device.          */
+const PRACTICE_GOAL_SEC   = 8 * 60 * 60;   // 8 hours
+const PRACTICE_GOAL_BONUS = 400;
+
+async function awardPracticeBonus(uid){
+    const userRef = doc(db, 'veeraUsers', uid);
+    const dayRef  = doc(db, 'veeraUsers', uid, 'dailyPoints', pointsDayKey());
+    let awarded = false;
+
+    await runTransaction(db, async (tx) => {
+        awarded = false;                       // reset on every retry attempt
+        const snap = await tx.get(dayRef);
+        const data = snap.exists() ? snap.data() : {};
+        if(data.practiceGoalBonus) return;     // already earned today
+
+        tx.set(dayRef, {
+            points: (data.points || 0) + PRACTICE_GOAL_BONUS,
+            practiceGoalBonus: PRACTICE_GOAL_BONUS,
+            practiceGoalAt: serverTimestamp()
+        }, { merge: true });
+
+        tx.set(userRef, { totalPoints: increment(PRACTICE_GOAL_BONUS) }, { merge: true });
+        awarded = true;
+    });
+
+    return awarded;
+}
+
+let practiceClaimAttempted = false;
+const pad2 = n => String(n).padStart(2, '0');
+
+function updateUsageDisplay(totalSec, uid){
+    const sec  = Math.max(0, Math.floor(totalSec));
+    const hrs  = Math.floor(sec / 3600);
+    const mins = Math.floor((sec % 3600) / 60);
+    const secs = sec % 60;
+    const pct  = Math.max(0, Math.min(100, (sec / PRACTICE_GOAL_SEC) * 100));
+    const done = sec >= PRACTICE_GOAL_SEC;
+
+    const fill = document.getElementById("practiceFill");
+    if(fill) fill.style.width = pct.toFixed(2) + "%";
+
+    const lbl = document.getElementById("practiceLabel");
+    if(lbl) lbl.textContent = done
+        ? "8h reached \u2014 goal complete"
+        : hrs + "h " + pad2(mins) + "m " + pad2(secs) + "s / 8h";
+
+    const meter = document.getElementById("practiceMeter");
+    if(meter) meter.classList.toggle("is-done", done);
+
+    /* claim as soon as they cross 8 hours; the transaction is the real guard,
+       this flag just stops a request firing on every tick */
+    if(done && uid && !practiceClaimAttempted){
+        practiceClaimAttempted = true;
+        awardPracticeBonus(uid)
+            .then(won => {
+                if(won && typeof showStatus === 'function'){
+                    showStatus('+' + PRACTICE_GOAL_BONUS + ' points \u2014 8 hours of practice today', 4000);
+                }
+            })
+            .catch(e => { practiceClaimAttempted = false; console.error('Practice bonus failed:', e); });
+    }
+}
+
+/* ══════════════════════════════════════════════════════════════
+   PRACTICE TIME — counted in seconds, banked on the server
+   The tally lives on veeraUsers/{uid}/dailyPoints/{day}.practiceSeconds.
+   Nothing is kept in localStorage, so it follows the student across
+   devices and private windows, survives a cache clear, and can't be
+   edited from the browser to fake the 8-hour bonus.
+
+   Time accrues from a heartbeat rather than from (now - startTime): if
+   the machine sleeps or the tab is frozen, the gap is discarded instead
+   of being credited as practice. The screen ticks every second; the
+   server is written once a minute and whenever the tab is hidden or
+   closed, which keeps writes low without losing time.
+   ══════════════════════════════════════════════════════════════ */
+const PRACTICE_TICK_MS   = 1000;
+const PRACTICE_FLUSH_MS  = 60000;
+const PRACTICE_MAX_GAP_S = 90;      // anything longer is sleep, not practice
+
+let practiceBase    = 0;            // seconds already banked today, per the server
+let practiceAccrued = 0;            // seconds counted in this session
+let practiceLastTick = 0;
+let practiceFlushed = -1;           // last value successfully written
+
+function practiceDayRef(uid){
+    return doc(db, 'veeraUsers', uid, 'dailyPoints', pointsDayKey());
+}
+function practiceTotal(){
+    return Math.floor(practiceBase + practiceAccrued);
+}
+
+/* Advance the session clock by the real elapsed time, ignoring long gaps. */
+function practiceTick(){
+    const now = Date.now();
+    if(practiceLastTick){
+        const gap = (now - practiceLastTick) / 1000;
+        if(gap > 0 && gap < PRACTICE_MAX_GAP_S) practiceAccrued += gap;
+    }
+    practiceLastTick = now;
+}
+
+/* Never let the total go backwards, and adopt a higher figure if another
+   device has been adding time. */
+async function flushPractice(uid){
+    const total = practiceTotal();
+    if(total <= practiceFlushed) return;
+
+    try {
+        await runTransaction(db, async (tx) => {
+            const ref  = practiceDayRef(uid);
+            const snap = await tx.get(ref);
+            const data = snap.exists() ? snap.data() : {};
+            const onServer = data.practiceSeconds != null
+                ? data.practiceSeconds
+                : (data.practiceMinutes || 0) * 60;      // migrate older records
+            const merged = Math.max(onServer, total);
+
+            practiceBase = merged - practiceAccrued;     // rebase to the agreed figure
+
+            if(merged === onServer) return;
+            tx.set(ref, {
+                practiceSeconds: merged,
+                practiceMinutes: Math.floor(merged / 60),  // kept readable for reports
+                practiceUpdatedAt: serverTimestamp()
+            }, { merge: true });
+        });
+        practiceFlushed = practiceTotal();
+    } catch(e){
+        console.error('Practice time flush failed:', e);   // retried on the next pass
+    }
+}
+
+async function startUsageTracking(uid){
+    /* pick up today's tally from the server before starting the clock */
+    try {
+        const snap = await getDoc(practiceDayRef(uid));
+        const d = snap.exists() ? snap.data() : {};
+        practiceBase = d.practiceSeconds != null
+            ? d.practiceSeconds
+            : (d.practiceMinutes || 0) * 60;
+    } catch(e){
+        practiceBase = 0;
+        console.error('Could not read today\'s practice time:', e);
+    }
+    practiceAccrued  = 0;
+    practiceLastTick = Date.now();
+
+    updateUsageDisplay(practiceTotal(), uid);
+    setInterval(() => { practiceTick(); updateUsageDisplay(practiceTotal(), uid); }, PRACTICE_TICK_MS);
+    setInterval(() => flushPractice(uid), PRACTICE_FLUSH_MS);
+
+    /* coming back from a hidden tab or a sleeping machine: close off the gap
+       cleanly so it is neither credited nor lost */
+    document.addEventListener('visibilitychange', () => {
+        if(document.hidden){
+            practiceTick();
+            flushPractice(uid);
+        } else {
+            practiceLastTick = Date.now();     // discard the time spent away
+        }
+    });
+    window.addEventListener('pagehide', () => { practiceTick(); flushPractice(uid); });
+
+    /* if another device is also counting, follow along live */
+    onSnapshot(practiceDayRef(uid), snap => {
+        if(!snap.exists()) return;
+        const d = snap.data();
+        const onServer = d.practiceSeconds != null
+            ? d.practiceSeconds
+            : (d.practiceMinutes || 0) * 60;
+        if(onServer > practiceTotal()){
+            practiceBase = onServer - practiceAccrued;
+            updateUsageDisplay(practiceTotal(), uid);
+        }
+    }, err => console.error('Practice listener failed:', err));
+}
+
+function applyAvatarUrl(url){
+    if(!url)return;
+    /* the header chip and the profile panel share the same photo */
+    const av=document.getElementById("avatar");
+    if(av){
+        av.style.backgroundImage="url('"+url+"')";
+        av.style.backgroundSize="cover";
+        av.style.backgroundPosition="center";
+        av.style.backgroundColor="transparent";
+        av.style.fontSize="0";
+        av.textContent="";
+    }
+    const pp=document.getElementById("pp-avatar");
+    if(pp){
+        pp.style.backgroundImage="url('"+url+"')";
+        pp.classList.add("has-photo");
+        pp.textContent="";
+    }
+}
+function picRef(uid){ return storageRef(storage,"profile_pics/"+uid+"/avatar"); }
+async function loadExistingPic(uid){
+    try{ return await getDownloadURL(picRef(uid)); }
+    catch{ return null; }
+}
+
+let _pendingFile=null, _currentUid=null;
+
+function initModal(){
+    const modal=document.getElementById("pic-upload-modal");
+    const dropZone=document.getElementById("pic-drop-zone");
+    const fileInput=document.getElementById("pic-file-input");
+    const prevWrap=document.getElementById("pic-preview-wrap");
+    const prevImg=document.getElementById("pic-preview-img");
+    const placeholder=document.getElementById("pic-drop-placeholder");
+    const saveBtn=document.getElementById("pic-btn-save");
+    const skipBtn=document.getElementById("pic-btn-skip");
+    const closeBtn=document.getElementById("pic-modal-close-btn");
+    const progWrap=document.getElementById("upload-progress-wrap");
+    const progFill=document.getElementById("upload-progress-fill");
+    const progLbl=document.getElementById("upload-progress-label");
+
+    function reset(){
+        _pendingFile=null;
+        if(fileInput)fileInput.value="";
+        prevWrap.style.display="none";
+        placeholder.style.display="flex";
+        saveBtn.style.display="none";
+        saveBtn.disabled=false;
+        saveBtn.innerHTML='<i class="fas fa-cloud-arrow-up"></i> Save to Cloud';
+        progWrap.style.display="none";
+        progFill.style.width="0%";
+        closeBtn.style.display="none";
+        skipBtn.style.display="none";
+    }
+
+    window._openPicModal=function(uid,firstTime){
+        _currentUid=uid; reset();
+        document.getElementById("pic-modal-title").textContent="Profile photo";
+        document.getElementById("pic-modal-sub").textContent="Upload an image to use as your avatar";
+        skipBtn.textContent="Cancel";
+        modal.classList.add("show");
+    };
+    window._closePicModal=function(){modal.classList.remove("show");reset();};
+
+    function previewFile(file){
+        if(!file.type.startsWith("image/")){showStatus("Please choose an image file",1800,true);return;}
+        if(file.size>5*1024*1024){showStatus("Image must be under 5 MB",1800,true);return;}
+        _pendingFile=file;
+        const r=new FileReader();
+        r.onload=e=>{
+            prevImg.src=e.target.result;
+            prevWrap.style.display="flex";
+            placeholder.style.display="none";
+            saveBtn.style.display="inline-flex";
+            closeBtn.style.display="block";
+            skipBtn.style.display="inline-block";
+        };
+        r.readAsDataURL(file);
+    }
+
+    dropZone.addEventListener("click",()=>fileInput.click());
+    dropZone.addEventListener("dragover",e=>{e.preventDefault();dropZone.classList.add("drag-over");});
+    dropZone.addEventListener("dragleave",()=>dropZone.classList.remove("drag-over"));
+    dropZone.addEventListener("drop",e=>{e.preventDefault();dropZone.classList.remove("drag-over");if(e.dataTransfer.files[0])previewFile(e.dataTransfer.files[0]);});
+    fileInput.addEventListener("change",()=>{if(fileInput.files[0])previewFile(fileInput.files[0]);});
+    skipBtn.addEventListener("click",window._closePicModal);
+    closeBtn.addEventListener("click",window._closePicModal);
+    modal.addEventListener("click",e=>{if(e.target===modal)window._closePicModal();});
+
+    saveBtn.addEventListener("click",()=>{
+        if(!_pendingFile||!_currentUid)return;
+        saveBtn.disabled=true;
+        saveBtn.innerHTML='<i class="fas fa-circle-notch spin"></i> Uploading…';
+        progWrap.style.display="block";
+        const task=uploadBytesResumable(picRef(_currentUid),_pendingFile,{contentType:_pendingFile.type});
+        task.on("state_changed",
+            snap=>{const pct=Math.round(snap.bytesTransferred/snap.totalBytes*100);progFill.style.width=pct+"%";progLbl.textContent="Uploading… "+pct+"%";},
+            err=>{console.error("Upload failed:",err);showStatus("Vins Cloud: Upload failed. Please try again.",3500,true);saveBtn.disabled=false;saveBtn.innerHTML='<i class="fas fa-cloud-arrow-up"></i> Save to Cloud';progWrap.style.display="none";},
+            async ()=>{const url=await getDownloadURL(task.snapshot.ref);applyAvatarUrl(url);window._closePicModal();showStatus("✅ Profile photo saved to cloud!",2400);}
+        );
+    });
+}
+
+onAuthStateChanged(auth, async user=>{
+    if(!user){window.location.href="main.html";return;}
+    const header=document.querySelector(".header");
+    if(!document.getElementById("firebase-profile-box")){
+        const box=document.createElement("div");
+        box.id="firebase-profile-box";
+        box.setAttribute("role","button");
+        box.setAttribute("tabindex","0");
+        box.title="View your profile";
+        box.innerHTML=`
+            <div class="avatar-wrap" id="avatar-wrap">
+                <div id="avatar"></div>
+                <div class="avatar-overlay"><i class="fas fa-chevron-down"></i></div>
+            </div>
+            <div class="pf-text">
+                <div id="profileUsername" class="pf-name"></div>
+                <div id="profileEmail" class="pf-mail"></div>
+            </div>
+            <div class="pf-points" id="pointsPill" title="Your Vins Cloud points">
+                <i class="fas fa-star"></i>
+                <span id="pointsValue" data-v="0">0</span>
+                <small>pts</small>
+            </div>`;
+        header.appendChild(box);
+
+        /* ── the panel that opens on click ── */
+        const panel=document.createElement("div");
+        panel.id="profile-panel";
+        panel.innerHTML=`
+            <div class="pp-top">
+                <div class="pp-avatar" id="pp-avatar"></div>
+                <div class="pp-id">
+                    <div class="pp-name" id="pp-name">User</div>
+                    <div class="pp-mail" id="pp-mail"></div>
+                </div>
+            </div>
+            <div class="pp-stat">
+                <span class="pp-stat-ico"><i class="fas fa-star"></i></span>
+                <div>
+                    <span class="pp-stat-key">Total points</span>
+                    <span class="pp-stat-val" id="pp-points">0</span>
+                </div>
+            </div>
+            <div class="pp-actions">
+                <button class="pp-btn" id="pp-photo"><i class="fas fa-camera"></i> Change photo</button>
+                <button class="pp-btn pp-btn--danger" id="pp-signout"><i class="fas fa-arrow-right-from-bracket"></i> Sign out</button>
+            </div>`;
+        document.body.appendChild(panel);
+
+        function closePanel(){ panel.classList.remove("open"); box.classList.remove("is-open"); }
+        function togglePanel(){
+            const open=!panel.classList.contains("open");
+            panel.classList.toggle("open",open);
+            box.classList.toggle("is-open",open);
+            if(open) positionPanel();
+        }
+        function positionPanel(){
+            const r=box.getBoundingClientRect();
+            panel.style.top=(r.bottom+10)+"px";
+            panel.style.right=Math.max(14,window.innerWidth-r.right)+"px";
+        }
+        box.addEventListener("click",e=>{ e.stopPropagation(); togglePanel(); });
+        box.addEventListener("keydown",e=>{
+            if(e.key==="Enter"||e.key===" "){ e.preventDefault(); togglePanel(); }
+        });
+        panel.addEventListener("click",e=>e.stopPropagation());
+        document.addEventListener("click",closePanel);
+        document.addEventListener("keydown",e=>{ if(e.key==="Escape") closePanel(); });
+        window.addEventListener("resize",()=>{ if(panel.classList.contains("open")) positionPanel(); });
+        window._closeProfilePanel=closePanel;
+    }
+
+    /* live points total, and the award hook the Start button calls */
+    onSnapshot(doc(db, 'veeraUsers', user.uid),
+        snap => renderPoints(snap.exists() ? (snap.data().totalPoints || 0) : 0),
+        err  => console.error('Points listener failed:', err));
+
+    window.__awardStartBonus = async function(){
+        try {
+            const won = await awardStartBonus(user.uid);
+            if(won && typeof showStatus === 'function'){
+                showStatus('+' + SANDBOX_START_BONUS + ' points — daily sandbox bonus', 3200);
+            }
+        } catch(e){ console.error('Start bonus failed:', e); }
+    };
+    const av=document.getElementById("avatar");
+    const uname=user.displayName||(user.email?user.email.split("@")[0]:"User");
+    document.getElementById("profileUsername").textContent=uname;
+    document.getElementById("profileEmail").textContent=user.email||"";
+    /* textContent, never innerHTML — a display name must never inject markup */
+    document.getElementById("pp-name").textContent=uname;
+    document.getElementById("pp-mail").textContent=user.email||"";
+    document.getElementById("pp-avatar").textContent=uname.trim().charAt(0).toUpperCase()||"U";
+
+    document.getElementById("pp-photo").addEventListener("click",()=>{
+        if(window._closeProfilePanel) window._closeProfilePanel();
+        window._openPicModal(user.uid,false);
+    });
+    document.getElementById("pp-signout").addEventListener("click",()=>logout());
+    av.style.cssText="width:50px;height:50px;border-radius:50%;outline:2.5px solid #5c4ee5;display:flex;align-items:center;justify-content:center;font-size:19px;font-weight:700;background:#5c4ee5;color:#fff;overflow:hidden;background-size:cover;background-position:center;";
+    av.textContent=(user.displayName||user.email||"?")[0].toUpperCase();
+    initModal();
+
+    const url=await loadExistingPic(user.uid);
+    /* the photo prompt no longer opens by itself — the student can set a
+       photo whenever they like from the profile panel */
+    if(url){applyAvatarUrl(url);}
+    startUsageTracking(user.uid);
+});
+
+window.logout=async()=>{
+    window._loggingOut=true;
+    window.sendGoodbyeEmail();
+    await signOut(auth);
+    window.location.href="main.html";
+};
+</script>
+
+<!-- UI Logic -->
+<script>
+(function(){
+    var now=new Date(),m=now.getHours()*60+now.getMinutes();
+    if(!(m>=540&&m<1170)){
+        document.addEventListener("DOMContentLoaded",function(){
+            document.querySelector(".sandbox-container").style.filter="blur(2.5px)";
+            document.querySelector(".sandbox-container").style.pointerEvents="none";
+            document.getElementById("access-restrict-modal").style.display="flex";
+        });
+    }
+})();
+
+var sandboxStarted=false;
+
+document.getElementById("btn-start").addEventListener("click",function(){
+    if(sandboxStarted)return;
+    var btn=this,
+        icon=document.getElementById("start-icon"),
+        lbl=document.getElementById("start-label"),
+        badge=document.getElementById("sandbox-status-badge");
+
+    btn.disabled=true;
+    btn.classList.remove("pulse-glow");
+    icon.className="fas fa-circle-notch spin";
+    lbl.textContent="Starting…";
+    badge.className="badge-starting";
+    badge.innerHTML='<span class="badge-dot"></span> Starting…';
+
+    /* daily points for starting the sandbox — the award itself is guarded
+       server-side, so calling it more than once a day is harmless */
+    if(window.__awardStartBonus) window.__awardStartBonus();
+
+    setTimeout(function(){
+        sandboxStarted=true;
+        btn.style.display="none";
+        badge.className="badge-running";
+        badge.innerHTML='<span class="badge-dot"></span> Running';
+        if(window._animBadgeRunning)window._animBadgeRunning();
+
+        document.getElementById("btn-delete").style.display="inline-flex";
+        document.getElementById("btn-open").style.display="inline-block";
+        document.getElementById("btn-delete").disabled=false;
+        document.getElementById("btn-open").disabled=false;
+
+        /* Unblur the encrypted notice — never reveal the URL */
+        document.getElementById("url-locked-notice").classList.add("unblurred");
+        if(window._animUnlock)window._animUnlock("#url-locked-notice");
+
+        /* Silently open sandbox URL in background tab */
+        window.open("https://339713094763.signin.aws.amazon.com/console?region=us-east-1","_blank","noopener,noreferrer");
+
+        /* Unlock credentials */
+        document.getElementById("creds-wrapper").classList.remove("creds-locked");
+        if(window._animUnlock)window._animUnlock("#creds-wrapper");
+
+        showStatus("✅ Sandbox started! Credentials unlocked.",2500);
+    },2500);
+});
+
+
+
+/* Delete sandbox */
+document.getElementById("btn-delete").addEventListener("click",function(){
+    /* confirm() was synchronous; uiConfirm() returns a promise, so the whole
+       delete sequence moves inside .then(). Guarded so a missing ui-dialog.js
+       cannot silently delete without asking. */
+    if(typeof uiConfirm!=="function"){console.error("ui-dialog.js not loaded — delete aborted");return;}
+    uiConfirm("This cannot be undone. The sandbox and its credentials will be removed.",{
+        title:"Delete this sandbox?",
+        confirmText:"Delete",
+        cancelText:"Keep it",
+        tone:"danger"
+    }).then(function(ok){
+    if(!ok)return;
+    ["btn-open","btn-delete","btn-start"].forEach(id=>{var el=document.getElementById(id);if(el)el.disabled=true;});
+    var b=document.getElementById("sandbox-status-badge");
+    b.className="badge-stopped";
+    b.innerHTML='<span class="badge-dot"></span> Deleted';
+    document.getElementById("status-bar").innerHTML=
+        '<div class="stat-tile stat-tile--danger" style="flex:1 1 100%">'+
+          '<span class="stat-ico"><i class="fas fa-triangle-exclamation"></i></span>'+
+          '<div><span class="stat-key">Sandbox</span>'+
+          '<span class="stat-val">Deleted &mdash; contact your admin</span></div>'+
+        '</div>';
+    document.querySelectorAll(".inputs-grid input").forEach(i=>{i.value="";i.disabled=true;i.style.opacity=0.45;});
+    /* Re-blur the encrypted notice on delete */
+    document.getElementById("url-locked-notice").classList.remove("unblurred");
+    document.getElementById("creds-wrapper").classList.add("creds-locked");    showStatus("Sandbox deleted",1600);
+    });
+});
+
+function copyToClipboard(t){
+    if(navigator.clipboard){navigator.clipboard.writeText(t).then(()=>showStatus("Copied!",1400),()=>fb(t));}else fb(t);
+}
+function fb(t){var x=document.createElement("textarea");x.value=t;document.body.appendChild(x);x.select();document.execCommand("copy");document.body.removeChild(x);showStatus("Copied!",1200);}
+function showStatus(msg,ms,err){
+    var s=document.createElement("div");
+    s.className="glass-toast"+(err?" is-error":"");
+    s.innerHTML='<span class="toast-ico"><i class="fas '+(err?'fa-circle-exclamation':'fa-circle-check')+'"></i></span>';
+    s.appendChild(document.createTextNode(msg));
+    document.body.appendChild(s);
+    requestAnimationFrame(()=>s.classList.add("in"));
+    setTimeout(()=>{s.classList.remove("in");setTimeout(()=>s.remove(),260);},ms||1400);
+}
+
+document.addEventListener("click",function(e){
+    if(e.target.matches("[data-copy-target]")){var i=document.getElementById(e.target.getAttribute("data-copy-target"));if(i)copyToClipboard(i.value||i.innerText);}
+    if(e.target.matches("[data-toggle-pass]")){var i=document.getElementById(e.target.getAttribute("data-toggle-pass"));if(i.type==="password"){i.type="text";e.target.classList.replace("fa-eye","fa-eye-slash");}else{i.type="password";e.target.classList.replace("fa-eye-slash","fa-eye");}}
+});
+
+/* Open Sandbox button */
+document.getElementById("btn-open").addEventListener("click",function(){
+    window.open("https://339713094763.signin.aws.amazon.com/console?region=us-east-1","_blank","noopener,noreferrer");
+});
+
+document.getElementById("help-fab").addEventListener("click",function(){document.getElementById("help-modal").style.display="flex";});
+document.getElementById("help-modal").addEventListener("click",function(e){if(e.target===this)this.style.display="none";});
+document.querySelectorAll(".inputs-grid input").forEach(i=>i.addEventListener("click",function(){this.select();}));
+</script>
+
+<!-- ===================== PEACH NIGHT — MOTION ===================== -->
+<script id="deck-motion-v3">
+/* UI-only layer. Observes state the page scripts already write (badge class,
+   practice bar width) and never touches auth, Firestore or sandbox logic. */
+(function(){
+    var reduce = window.matchMedia && matchMedia("(prefers-reduced-motion: reduce)").matches;
+    var fine   = window.matchMedia && matchMedia("(hover: hover) and (pointer: fine)").matches;
+    var hasG   = function(){ return typeof gsap !== "undefined"; };
+
+    /* hooks the sandbox script calls after start */
+    window._animBadgeRunning = function(){
+        var b=document.getElementById("sandbox-status-badge");
+        if(b&&hasG()&&!reduce) gsap.fromTo(b,{scale:.6,opacity:0},{scale:1,opacity:1,duration:.5,ease:"back.out(2)"});
+    };
+    window._animUnlock = function(sel){
+        var el=document.querySelector(sel);
+        if(el&&hasG()&&!reduce) gsap.fromTo(el,{scale:.96},{scale:1,duration:.6,ease:"back.out(1.8)",clearProps:"transform"});
+    };
+
+    function run(){
+        var deck=document.getElementById("deck"), hero=document.getElementById("hero");
+
+        /* ── entrance (no hidden CSS defaults, so a stalled timeline never hides content) ── */
+        if(hasG()&&!reduce){
+            var tl=gsap.timeline({defaults:{ease:"power3.out"}});
+            tl.from(".rail",{opacity:0,duration:.9})
+              .from(".header",{y:-24,opacity:0,duration:.8},"<.05")
+              .from(".deck-grid > *",{y:36,opacity:0,duration:.9,stagger:.06,clearProps:"transform,opacity"},"-=.55")
+              .from("#hero h1",{y:20,opacity:0,duration:.8,clearProps:"transform,opacity"},"-=1.1")
+              .from(".term .tl",{x:-10,opacity:0,duration:.4,stagger:.08,clearProps:"transform,opacity"},"-=.7")
+              .from(".help-fab",{scale:0,duration:.6,ease:"back.out(2.2)",clearProps:"transform"},"-=.5");
+            setTimeout(function(){ if(tl.progress()<1) tl.progress(1); },3000);
+            document.addEventListener("visibilitychange",function(){ if(!document.hidden&&tl.progress()<1) tl.progress(1); });
+        }
+
+        /* ── top-bar clock ── */
+        var clk=document.getElementById("deck-clock");
+        function pad(n){ return (n<10?"0":"")+n; }
+        function tick(){ if(!clk)return; var d=new Date(); clk.textContent=pad(d.getHours())+":"+pad(d.getMinutes())+":"+pad(d.getSeconds()); }
+        tick(); setInterval(tick,1000);
+
+        /* ── provisioning terminal ── */
+        var body=document.getElementById("term-body"), tstate=document.getElementById("term-state"), rstate=document.getElementById("rail-state");
+        var timers=[];
+        function clearTimers(){ timers.forEach(clearTimeout); timers=[]; }
+        function line(cls,prompt,text){
+            var d=document.createElement("div"); d.className="tl"+(cls?" tl--"+cls:"");
+            if(prompt){ var p=document.createElement("span"); p.className="pr"; p.textContent="$ "; d.appendChild(p); }
+            d.appendChild(document.createTextNode(text));
+            return d;
+        }
+        function caretLine(){ var d=line("",true,""); var c=document.createElement("span"); c.className="caret"; d.appendChild(c); return d; }
+        function play(steps){
+            clearTimers(); if(!body)return;
+            body.textContent="";
+            var caret=caretLine(); body.appendChild(caret);
+            steps.forEach(function(s){
+                timers.push(setTimeout(function(){
+                    body.insertBefore(line(s[0],s[1],s[2]),caret);
+                    while(body.children.length>10) body.removeChild(body.firstChild);
+                },reduce?0:s[3]));
+            });
+        }
+        var SCRIPTS={
+            starting:[
+                ["",true,"sandbox up --region us-east-1",0],
+                ["dim",false,"→ allocating isolated AWS account …",350],
+                ["dim",false,"→ attaching lab IAM policy … ok",800],
+                ["dim",false,"→ enabling us-east-1, us-west-2 … ok",1250],
+                ["dim",false,"→ issuing console credentials … ok",1700],
+                ["warn",false,"→ opening console session …",2150]
+            ],
+            running:[
+                ["",true,"sandbox status",0],
+                ["ok",false,"✔ sandbox live · credentials unlocked",120],
+                ["dim",false,"  console opened in a new tab",240],
+                ["dim",false,"  regions: us-east-1, us-west-2 · max 9 instances",360]
+            ],
+            deleted:[
+                ["",true,"sandbox destroy --force",0],
+                ["err",false,"✖ sandbox deleted · credentials revoked",300],
+                ["dim",false,"  contact your admin for a new sandbox",500]
+            ]
+        };
+        var LABEL={stopped:"idle",starting:"provisioning",running:"live",deleted:"deleted"};
+
+        function setState(st){
+            if(!hero||hero.dataset.state===st)return;
+            hero.dataset.state=st; if(deck) deck.dataset.state=st;
+            if(tstate) tstate.textContent=LABEL[st];
+            if(rstate) rstate.textContent=LABEL[st];
+            if(SCRIPTS[st]) play(SCRIPTS[st]);
+        }
+        function syncState(){
+            var b=document.getElementById("sandbox-status-badge"); if(!b)return;
+            setState(/Deleted/.test(b.textContent)?"deleted":b.className.indexOf("running")>=0?"running":b.className.indexOf("starting")>=0?"starting":"stopped");
+        }
+        var badge=document.getElementById("sandbox-status-badge");
+        if(badge) new MutationObserver(syncState).observe(badge,{attributes:true,childList:true,subtree:true,characterData:true});
+        /* delete rewrites the whole status strip, replacing the badge */
+        var sb=document.getElementById("status-bar");
+        if(sb) new MutationObserver(function(){ if(!document.getElementById("sandbox-status-badge")) setState("deleted"); }).observe(sb,{childList:true});
+
+        /* ── segmented practice ring: 8 arcs, one per hour, fed by the bar the auth script writes ── */
+        var svg=document.getElementById("seg-svg"), fill=document.getElementById("practiceFill"), pctEl=document.getElementById("seg-pct");
+        var fills=[];
+        if(svg){
+            var NS="http://www.w3.org/2000/svg", R=50, C=60, GAP=7;
+            function pt(a){ var r=(a-90)*Math.PI/180; return (C+R*Math.cos(r)).toFixed(2)+" "+(C+R*Math.sin(r)).toFixed(2); }
+            for(var i=0;i<8;i++){
+                var a0=i*45+GAP/2, a1=(i+1)*45-GAP/2, d="M "+pt(a0)+" A "+R+" "+R+" 0 0 1 "+pt(a1);
+                var t=document.createElementNS(NS,"path"); t.setAttribute("d",d); t.setAttribute("class","seg-track"); svg.appendChild(t);
+                var f=document.createElementNS(NS,"path"); f.setAttribute("d",d); f.setAttribute("class","seg-fill is-zero"); f.setAttribute("pathLength","100"); svg.appendChild(f);
+                fills.push(f);
+            }
+        }
+        var shown=-1;
+        function syncRing(){
+            if(!fill)return;
+            var p=Math.max(0,Math.min(100,parseFloat(fill.style.width)||0)), h=p/100*8;
+            fills.forEach(function(f,i){
+                var v=Math.max(0,Math.min(1,h-i))*100;
+                f.style.strokeDasharray=v.toFixed(1)+" 100";
+                f.classList.toggle("is-zero",v<=0);
+            });
+            var r=Math.floor(p); if(r!==shown){ shown=r; if(pctEl) pctEl.textContent=r+"%"; }
+        }
+        if(fill){ new MutationObserver(syncRing).observe(fill,{attributes:true,attributeFilter:["style"]}); syncRing(); }
+
+        /* ── rail: highlight the section in view ── */
+        var links=[].slice.call(document.querySelectorAll(".rail-link"));
+        if("IntersectionObserver" in window && links.length){
+            var seen={};
+            var io=new IntersectionObserver(function(entries){
+                entries.forEach(function(en){ seen[en.target.id]=en.isIntersecting; });
+                /* first visible section in document order wins */
+                var pick=null;
+                links.some(function(l){ var id=l.getAttribute("href").slice(1); if(seen[id]){ pick=id; return true; } return false; });
+                if(pick) links.forEach(function(l){ l.classList.toggle("is-active",l.getAttribute("href")==="#"+pick); });
+            },{rootMargin:"-30% 0px -60% 0px"});
+            links.forEach(function(l){ var s=document.querySelector(l.getAttribute("href")); if(s) io.observe(s); });
+        }
+
+        /* ── ripple ── */
+        document.addEventListener("pointerdown",function(e){
+            var b=e.target.closest&&e.target.closest(".start-btn,.open-btn,.delete-btn,.pic-btn-save,.pic-btn-skip,.pp-btn");
+            if(!b||b.disabled)return;
+            var r=b.getBoundingClientRect(), d=Math.max(r.width,r.height)*2.2, s=document.createElement("span");
+            s.className="dk-ripple";
+            s.style.cssText="width:"+d+"px;height:"+d+"px;left:"+(e.clientX-r.left-d/2)+"px;top:"+(e.clientY-r.top-d/2)+"px";
+            b.appendChild(s); setTimeout(function(){ s.remove(); },650);
+        });
+
+        /* help button is a div — make it keyboard-operable */
+        var fab=document.getElementById("help-fab");
+        if(fab) fab.addEventListener("keydown",function(e){ if(e.key==="Enter"||e.key===" "){ e.preventDefault(); fab.click(); } });
+
+        if(reduce)return;
+
+        if(!fine)return;
+
+        /* ── pointer spotlight on panels (one rAF-batched handler) ── */
+        var last=null, queued=false;
+        function frame(){
+            queued=false; if(!last)return;
+            var el=last.target.closest&&last.target.closest(".panel"); if(!el)return;
+            var r=el.getBoundingClientRect();
+            el.style.setProperty("--mx",(last.clientX-r.left)+"px"); el.style.setProperty("--my",(last.clientY-r.top)+"px");
+        }
+        document.addEventListener("pointermove",function(e){ last=e; if(!queued){ queued=true; requestAnimationFrame(frame); } },{passive:true});
+
+        /* ── magnetic primary buttons ── */
+        document.querySelectorAll(".start-btn,.open-btn").forEach(function(b){
+            b.addEventListener("pointermove",function(e){
+                if(b.disabled)return; var r=b.getBoundingClientRect();
+                b.style.translate=((e.clientX-r.left-r.width/2)*.15).toFixed(1)+"px "+((e.clientY-r.top-r.height/2)*.2).toFixed(1)+"px";
+            });
+            b.addEventListener("pointerleave",function(){ b.style.translate="0px 0px"; });
+        });
+    }
+
+    if(document.readyState==="loading") document.addEventListener("DOMContentLoaded",run); else run();
+})();
+</script>
+
+<!-- Analytics -->
+<script async="" src="https://www.googletagmanager.com/gtag/js?id=G-MBJM2CCKJ6"></script>
+<script>window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments);}gtag("js",new Date());gtag("config","G-MBJM2CCKJ6");</script>
+<script>(function(c,l,a,r,i,t,y){c[a]=c[a]||function(){(c[a].q=c[a].q||[]).push(arguments)};t=l.createElement(r);t.async=1;t.src="https://www.clarity.ms/tag/"+i;y=l.getElementsByTagName(r)[0];y.parentNode.insertBefore(t,y);})(window,document,"clarity","script","vv8bw0cwsp");</script>
+<script type="text/javascript">(function(e,c){if(!c.__SV){var l,h;window.mixpanel=c;c._i=[];c.init=function(q,r,f){function t(d,a){var g=a.split(".");2==g.length&&(d=d[g[0]],a=g[1]);d[a]=function(){d.push([a].concat(Array.prototype.slice.call(arguments,0)))}}var b=c;"undefined"!==typeof f?b=c[f]=[]:f="mixpanel";b.people=b.people||[];b.toString=function(d){var a="mixpanel";"mixpanel"!==f&&(a+="."+f);d||(a+=" (stub)");return a};b.people.toString=function(){return b.toString(1)+".people (stub)"};l="disable time_event track track_pageview track_links track_forms track_with_groups add_group set_group remove_group register register_once alias unregister identify name_tag set_config reset opt_in_tracking opt_out_tracking has_opted_in_tracking has_opted_out_tracking clear_opt_in_out_tracking start_batch_senders start_session_recording stop_session_recording people.set people.set_once people.unset people.increment people.append people.union people.track_charge people.clear_charges people.delete_user people.remove".split(" ");for(h=0;h<l.length;h++)t(b,l[h]);var n="set set_once union unset remove delete".split(" ");b.get_group=function(){function d(p){a[p]=function(){b.push([g,[p].concat(Array.prototype.slice.call(arguments,0))])}}for(var a={},g=["get_group"].concat(Array.prototype.slice.call(arguments,0)),m=0;m<n.length;m++)d(n[m]);return a};c._i.push([q,r,f])};c.__SV=1.2;var k=e.createElement("script");k.type="text/javascript";k.async=!0;k.src="undefined"!==typeof MIXPANEL_CUSTOM_LIB_URL?MIXPANEL_CUSTOM_LIB_URL:"file:"===e.location.protocol&&"//cdn.mxpnl.com/libs/mixpanel-2-latest.min.js".match(/^\/\//)?"https://cdn.mxpnl.com/libs/mixpanel-2-latest.min.js":"//cdn.mxpnl.com/libs/mixpanel-2-latest min.js";e=e.getElementsByTagName("script")[0];e.parentNode.insertBefore(k,e)}})(document,window.mixpanel||[]);mixpanel.init("89c48b1d28413f9f6d544345a141e8c0",{autocapture:true,record_sessions_percent:100,api_host:"https://api-eu.mixpanel.com"});</script>
+<script type="text/javascript">
+    (function(c,l,a,r,i,t,y){
+        c[a]=c[a]||function(){(c[a].q=c[a].q||[]).push(arguments)};
+        t=l.createElement(r);t.async=1;t.src="https://www.clarity.ms/tag/"+i;
+        y=l.getElementsByTagName(r)[0];y.parentNode.insertBefore(t,y);
+    })(window, document, "clarity", "script", "wvhlpevow5");
+</script>
+
+<script src="../ai-agent-widget.js"></script>
+
+
+
+<!-- motion-primitives-static:runtime -->
+<script src="../motion-primitives.js" defer="" data-motion-primitives-static=""></script>
+</body></html>

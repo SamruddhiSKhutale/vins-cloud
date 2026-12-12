@@ -1,0 +1,24 @@
+/* ==================================================================
+   Vins Cloud — Apple-style typography layer
+   SF Pro on Apple devices, Inter everywhere else; tight bold headlines,
+   pill buttons. Linked on every page except the dashboard (whose look is
+   kept as-is) and the home page (which carries its own refined layer).
+   Remove the <link data-vins-apple> tag on a page to opt it out.
+   ================================================================== */
+@import url("https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap");
+
+:root{
+  --ap-font: -apple-system, BlinkMacSystemFont, "SF Pro Display", "SF Pro Text", "Inter", "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+}
+
+/* One clean sans-serif everywhere — icon fonts, code and monospace labels are left alone */
+html body,
+html body :is(h1,h2,h3,h4,h5,h6,p,a,button,input,select,textarea,label,li,td,th,dt,dd,small,strong,b,em,span,div,section,header,footer,nav,main,article,aside):not(i):not(code):not(pre):not(kbd):not(samp):not(svg):not(svg *):not([class*="fa-"]):not([class^="fa"]):not([class*="mono"]):not([class*="icon"]):not([class*="code"]){
+  font-family: var(--ap-font) !important;
+}
+
+/* Apple-like headline rhythm */
+html body h1{ letter-spacing:-0.035em; font-weight:700; }
+html body h2{ letter-spacing:-0.03em; font-weight:700; }
+html body h3, html body h4{ letter-spacing:-0.015em; }
+html body p{ letter-spacing:-0.005em; }

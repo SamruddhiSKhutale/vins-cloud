@@ -1,0 +1,669 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Sandbox Plans · Vins Cloud</title>
+<meta name="description" content="Vins Cloud AWS, Azure &amp; GCP sandbox plans — 1 month, 6 months and 12 months of hands-on cloud practice.">
+<link rel="icon" type="image/png" href="assets/vins-cloud-logo.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#f8f9ff; --bg-2:#f3f1fe; --surface:#ffffff; --surface-2:#f5f3ff;
+  --line:#e7e4f8; --line-2:#d6cff7;
+  --text:#1e1b4b; --muted:#55527c; --faint:#625f8d;
+  --lilac:#c4b5fd; --lilac-2:#a78bfa; --indigo:#4f46e5; --indigo-2:#4338ca; --deep:#3730a3;
+  --grad:linear-gradient(135deg,#a78bfa 0%,#4f46e5 55%,#3730a3 100%);
+  --ok:#16a34a; --radius:18px;
+  --shadow:0 1px 2px rgba(30,27,75,.04), 0 12px 32px -20px rgba(79,70,229,.35);
+  --font:'Inter',-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html{scroll-behavior:smooth}
+body{font-family:var(--font);background:var(--bg);color:var(--text);line-height:1.55;-webkit-font-smoothing:antialiased;min-height:100vh;overflow-x:hidden}
+a{color:inherit;text-decoration:none}
+ul{list-style:none}
+.wrap{position:relative;z-index:1;max-width:1160px;margin:0 auto;padding:0 24px}
+:focus-visible{outline:2px solid var(--lilac-2);outline-offset:2px;border-radius:6px}
+
+/* nav */
+.nav{position:sticky;top:0;z-index:20;background:rgba(255,255,255,.88);backdrop-filter:saturate(160%) blur(14px);-webkit-backdrop-filter:saturate(160%) blur(14px);border-bottom:1px solid var(--line)}
+.nav .wrap{display:flex;align-items:center;justify-content:space-between;height:64px;gap:16px}
+.brand{display:flex;align-items:center;gap:10px;font-weight:700;font-size:17px;letter-spacing:-.01em}
+.brand img{width:30px;height:30px;object-fit:contain}
+.nav-links{display:flex;align-items:center;gap:4px}
+.nav-links a{padding:8px 14px;border-radius:10px;font-size:14px;color:var(--muted);font-weight:500;transition:color .15s,background .15s}
+.nav-links a:hover{color:var(--text);background:var(--surface-2)}
+.nav-links a.active{color:var(--indigo);font-weight:600}
+.nav-links .cta{color:#fff;background:var(--indigo)}
+.nav-links .cta:hover{color:#fff;background:var(--indigo-2)}
+
+/* hero */
+.hero-band{position:relative;overflow:hidden;background:
+  radial-gradient(45% 70% at 15% 0%,rgba(196,181,253,.45),transparent 70%),
+  radial-gradient(40% 60% at 90% 10%,rgba(167,139,250,.25),transparent 70%),
+  linear-gradient(180deg,#f3f0ff 0%,var(--bg) 100%)}
+.hero-band::after{content:"";position:absolute;inset:0;pointer-events:none;opacity:.5;
+  background-image:linear-gradient(rgba(79,70,229,.06) 1px,transparent 1px),linear-gradient(90deg,rgba(79,70,229,.06) 1px,transparent 1px);
+  background-size:48px 48px;-webkit-mask-image:radial-gradient(60% 70% at 50% 0%,#000,transparent);mask-image:radial-gradient(60% 70% at 50% 0%,#000,transparent)}
+.hero{text-align:center;padding:72px 0 120px}
+.eyebrow{display:inline-flex;align-items:center;gap:8px;font-size:12px;font-weight:700;letter-spacing:.1em;text-transform:uppercase;color:var(--indigo);background:#fff;border:1px solid var(--line-2);padding:6px 12px;border-radius:999px;box-shadow:var(--shadow)}
+.eyebrow i{width:7px;height:7px;border-radius:50%;background:var(--ok);box-shadow:0 0 0 3px rgba(22,163,74,.18)}
+.hero h1{font-size:clamp(32px,5vw,54px);line-height:1.08;letter-spacing:-.035em;font-weight:800;margin:22px auto 16px;max-width:820px}
+.hero h1 span{color:var(--indigo)}
+.hero p{color:var(--muted);font-size:17.5px;max-width:620px;margin:0 auto}
+.providers{display:flex;align-items:center;justify-content:center;gap:12px;flex-wrap:wrap;margin-top:28px}
+.providers span{display:inline-flex;align-items:center;gap:8px;padding:8px 14px;border-radius:12px;background:#fff;border:1px solid var(--line);font-size:13.5px;font-weight:600;color:var(--text);box-shadow:0 1px 2px rgba(30,27,75,.04)}
+.providers img{height:18px;width:auto;object-fit:contain}
+
+/* plans */
+.plans{display:grid;grid-template-columns:repeat(3,1fr);gap:22px;margin-top:-84px;align-items:stretch}
+.plan{position:relative;display:flex;flex-direction:column;background:var(--surface);border:1px solid var(--line);border-radius:22px;padding:30px 28px 28px;box-shadow:var(--shadow);transition:transform .2s,border-color .2s,box-shadow .2s}
+.plan:hover{transform:translateY(-4px);border-color:var(--line-2);box-shadow:0 2px 4px rgba(30,27,75,.05),0 24px 48px -24px rgba(79,70,229,.45)}
+.plan.featured{background:linear-gradient(#fff,#fff) padding-box,var(--grad) border-box;border:2px solid transparent;box-shadow:0 2px 4px rgba(30,27,75,.05),0 30px 60px -28px rgba(79,70,229,.6)}
+.badge{position:absolute;top:-13px;left:28px;font-size:11px;font-weight:700;letter-spacing:.07em;text-transform:uppercase;padding:5px 12px;border-radius:999px;background:var(--grad);color:#fff;white-space:nowrap;box-shadow:0 6px 14px -6px rgba(79,70,229,.7)}
+.badge.alt{background:#fff;color:var(--deep);border:1px solid var(--line-2);box-shadow:none}
+.plan-top{display:flex;align-items:center;justify-content:space-between;gap:10px}
+.plan-name{font-size:13px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--indigo)}
+.plan-ico{display:grid;place-items:center;width:38px;height:38px;border-radius:12px;background:var(--surface-2);border:1px solid var(--line);color:var(--indigo)}
+.plan.featured .plan-ico{background:var(--indigo);border-color:var(--indigo);color:#fff}
+.plan-term{font-size:24px;font-weight:800;letter-spacing:-.02em;margin-top:6px}
+.plan-for{font-size:14px;color:var(--muted);margin-top:4px;min-height:44px}
+.price{display:flex;align-items:flex-start;gap:4px;margin:18px 0 2px}
+.price .cur{font-size:22px;font-weight:700;color:var(--muted);margin-top:6px}
+.price .amt{font-size:48px;font-weight:800;letter-spacing:-.04em;line-height:1}
+.per{font-size:13.5px;color:var(--faint)}
+.save{align-self:flex-start;margin-top:10px;font-size:12.5px;font-weight:600;color:var(--ok);background:#ecfdf3;border:1px solid #bbf0cf;padding:3px 10px;border-radius:999px}
+.save.hidden{visibility:hidden}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;width:100%;margin-top:22px;padding:13px 18px;border-radius:12px;font:600 15px var(--font);cursor:pointer;border:1px solid var(--line-2);background:#fff;color:var(--text);transition:background .15s,transform .1s,box-shadow .15s}
+.btn:hover{background:var(--surface-2)}
+.btn:active{transform:scale(.985)}
+.btn.primary{background:var(--indigo);border-color:var(--indigo);color:#fff;box-shadow:0 10px 22px -10px rgba(79,70,229,.8)}
+.btn.primary:hover{background:var(--indigo-2)}
+.incl{margin-top:24px;padding-top:20px;border-top:1px solid var(--line);font-size:12px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--faint)}
+.features{display:grid;gap:12px;margin-top:14px;font-size:14.5px;color:#2c2669;flex:1}
+.features li{display:flex;gap:10px;align-items:flex-start}
+.features li::before{content:"";flex:none;width:20px;height:20px;margin-top:1px;border-radius:50%;
+  background:#ede9fe url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%234f46e5' stroke-width='3.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpolyline points='20 6 9 17 4 12'/%3E%3C/svg%3E") center/11px no-repeat}
+.note{text-align:center;color:var(--faint);font-size:13px;margin-top:22px}
+
+/* benefits */
+.benefits{display:grid;grid-template-columns:repeat(4,1fr);gap:16px;margin:64px 0 0}
+.benefit{background:#fff;border:1px solid var(--line);border-radius:16px;padding:20px;box-shadow:0 1px 2px rgba(30,27,75,.04)}
+.b-ico{display:grid;place-items:center;width:40px;height:40px;border-radius:12px;margin-bottom:14px;background:var(--surface-2);color:var(--indigo)}
+.benefit b{display:block;font-size:15px;margin-bottom:4px}
+.benefit span{font-size:13.5px;color:var(--muted)}
+
+/* section headings */
+.sec-head{text-align:center;max-width:640px;margin:88px auto 30px}
+.sec-head .kicker{font-size:12px;font-weight:700;letter-spacing:.1em;text-transform:uppercase;color:var(--indigo)}
+.sec-head h2{font-size:clamp(26px,3vw,34px);letter-spacing:-.025em;font-weight:800;margin:8px 0 8px}
+.sec-head p{color:var(--muted)}
+
+/* compare table */
+.table-wrap{overflow-x:auto;border:1px solid var(--line);border-radius:20px;background:#fff;box-shadow:var(--shadow)}
+table{width:100%;border-collapse:collapse;min-width:620px;font-size:14.5px}
+th,td{padding:15px 22px;text-align:left;border-bottom:1px solid var(--line)}
+td:not(:first-child),th:not(:first-child){text-align:center}
+thead th{background:#fbfaff;vertical-align:bottom;padding-top:20px;padding-bottom:18px}
+thead th:first-child{font-size:12px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--faint)}
+.th-plan{display:block;font-size:15px;font-weight:700;color:var(--text)}
+.th-price{display:block;font-size:13px;font-weight:500;color:var(--muted);margin-top:2px}
+.th-tag{display:inline-block;margin-bottom:6px;font-size:10.5px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:#fff;background:var(--indigo);padding:3px 8px;border-radius:999px}
+tbody tr:hover td{background:#fcfbff}
+tr.group td{background:#fbfaff;font-size:12px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--faint);padding-top:12px;padding-bottom:12px}
+tr:last-child td{border-bottom:none}
+td.hl,th.hl{background:rgba(79,70,229,.045)}
+tbody tr:hover td.hl{background:rgba(79,70,229,.07)}
+.yes{display:inline-grid;place-items:center;width:22px;height:22px;border-radius:50%;background:#ecfdf3;color:var(--ok);font-weight:800;font-size:12px}
+
+/* faq */
+.faq{display:grid;grid-template-columns:1fr 1fr;gap:12px;align-items:start}
+.faq details{background:#fff;border:1px solid var(--line);border-radius:14px;padding:0 20px;transition:border-color .15s,box-shadow .15s}
+.faq details[open]{border-color:var(--line-2);box-shadow:var(--shadow)}
+.faq summary{cursor:pointer;list-style:none;padding:18px 0;font-weight:600;display:flex;justify-content:space-between;align-items:center;gap:16px}
+.faq summary::-webkit-details-marker{display:none}
+.faq summary::after{content:"+";flex:none;display:grid;place-items:center;width:26px;height:26px;border-radius:50%;background:var(--surface-2);color:var(--indigo);font-size:18px;line-height:1;transition:transform .2s}
+.faq details[open] summary::after{transform:rotate(45deg)}
+.faq details p{color:var(--muted);font-size:14.5px;padding-bottom:18px}
+
+/* closing CTA */
+.cta-band{position:relative;overflow:hidden;margin-top:88px;border-radius:24px;padding:40px 44px;color:#fff;display:flex;align-items:center;justify-content:space-between;gap:24px;flex-wrap:wrap;
+  background:radial-gradient(50% 80% at 10% 0%,rgba(196,181,253,.5),transparent 70%),linear-gradient(135deg,#4f46e5,#3730a3 60%,#1e1b4b)}
+.cta-band h2{font-size:clamp(22px,2.6vw,30px);letter-spacing:-.02em;font-weight:800}
+.cta-band p{color:rgba(255,255,255,.8);margin-top:6px}
+.cta-actions{display:flex;gap:10px;flex-wrap:wrap}
+.cta-actions a{display:inline-flex;align-items:center;gap:8px;padding:12px 20px;border-radius:12px;font-weight:600;font-size:15px}
+.cta-actions .light{background:#fff;color:var(--deep)}
+.cta-actions .light:hover{background:#f3f0ff}
+.cta-actions .ghost{border:1px solid rgba(255,255,255,.4);color:#fff}
+.cta-actions .ghost:hover{background:rgba(255,255,255,.1)}
+
+/* footer */
+footer{border-top:1px solid var(--line);margin-top:72px;padding:36px 0;background:#fff}
+footer .wrap{display:grid;grid-template-columns:1.4fr 1fr 1fr;gap:24px}
+footer .brand{font-size:16px}
+footer .brand img{width:26px;height:26px}
+.f-about{color:var(--muted);font-size:14px;margin-top:10px;max-width:320px}
+footer h4{font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:var(--faint);margin-bottom:10px}
+footer nav{display:grid;gap:8px;font-size:14px;color:var(--muted)}
+footer nav a:hover{color:var(--indigo)}
+.f-copy{grid-column:1/-1;border-top:1px solid var(--line);padding-top:18px;margin-top:8px;font-size:13px;color:var(--faint)}
+
+/* checkout modal */
+.modal{position:fixed;inset:0;z-index:50;display:none;align-items:center;justify-content:center;padding:16px;background:rgba(30,27,75,.3);backdrop-filter:blur(6px)}
+.modal.open{display:flex}
+.sheet{width:100%;max-width:440px;background:#fff;border:1px solid var(--line-2);border-radius:20px;padding:26px;box-shadow:0 30px 80px rgba(30,27,75,.2);animation:pop .22s cubic-bezier(.2,.9,.3,1.2)}
+@keyframes pop{from{opacity:0;transform:translateY(10px) scale(.98)}to{opacity:1;transform:none}}
+.sheet-head{display:flex;justify-content:space-between;align-items:center;margin-bottom:18px}
+.sheet-head h3{font-size:19px;letter-spacing:-.01em}
+.x{background:none;border:none;color:var(--muted);font-size:24px;cursor:pointer;line-height:1;padding:4px 8px;border-radius:8px}
+.x:hover{color:var(--text);background:var(--surface-2)}
+.summary{background:#fbfaff;border:1px solid var(--line);border-radius:14px;padding:16px 18px;display:grid;gap:10px;font-size:14.5px}
+.summary .row{display:flex;justify-content:space-between;color:var(--muted)}
+.summary .row b{color:var(--text);font-weight:600}
+.summary .total{border-top:1px dashed var(--line-2);padding-top:12px;font-size:16px}
+.summary .total b{font-size:20px}
+.notice{margin-top:16px;display:flex;gap:10px;font-size:13.5px;color:var(--deep);background:#f1effe;border:1px solid rgba(79,70,229,.22);border-radius:12px;padding:12px 14px}
+.notice svg{flex:none;margin-top:2px}
+.sheet .btn{margin-top:18px}
+.sheet .btn[disabled]{opacity:.55;cursor:not-allowed}
+.fine{text-align:center;font-size:12.5px;color:var(--faint);margin-top:12px}
+
+@media (max-width:980px){
+  .plans{grid-template-columns:1fr;max-width:480px;margin-left:auto;margin-right:auto}
+  .plan.featured{order:-1}
+  .plan-for{min-height:0}
+  .benefits{grid-template-columns:repeat(2,1fr)}
+  .faq{grid-template-columns:1fr}
+}
+@media (max-width:640px){
+  .wrap{padding:0 16px}
+  .nav-links a:not(.cta){display:none}
+  .hero{padding:48px 0 104px}
+  .benefits{grid-template-columns:1fr}
+  .cta-band{padding:28px 22px}
+  .cta-actions,.cta-actions a{width:100%;justify-content:center}
+  footer .wrap{grid-template-columns:1fr}
+}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+<link rel="stylesheet" href="assets/vins-glass.css" data-vins-glass>
+<style>
+/* ─── 4 plans incl. Custom ─── */
+.plans{ grid-template-columns:repeat(4,1fr); gap:18px; }
+.plan{ padding:30px 22px 26px; }
+.price .amt-text{ font-size:40px; background:var(--grad); -webkit-background-clip:text; background-clip:text; color:transparent; }
+.plan-custom{ background:linear-gradient(180deg,#ffffff,#f7f5ff); }
+@media (max-width:1100px) and (min-width:861px){ .plans{ grid-template-columns:repeat(2,1fr); max-width:760px; margin-left:auto; margin-right:auto; } }
+
+/* ─── Custom plan builder ─── */
+.cb{ margin:72px 0 0; scroll-margin-top:24px; }
+.cb-head{ text-align:center; max-width:640px; margin:0 auto 28px; }
+.cb-eyebrow{ display:inline-block; padding:5px 12px; border-radius:999px; font-size:12px; font-weight:700; letter-spacing:.06em; text-transform:uppercase;
+  background:var(--surface-2); border:1px solid var(--line-2); color:var(--indigo); }
+.cb-head h2{ font-size:clamp(26px,3vw,34px); letter-spacing:-.02em; margin:12px 0 8px; }
+.cb-head p{ color:var(--muted); }
+.cb-grid{ display:grid; grid-template-columns:1.4fr 1fr; gap:22px; align-items:start; }
+.cb-form, .cb-summary{ background:var(--surface); border:1px solid var(--line); border-radius:22px; box-shadow:var(--shadow); }
+.cb-form{ padding:26px 26px 18px; display:grid; gap:22px; }
+.cb-field{ border:0; padding:0; margin:0; min-width:0; }
+.cb-field legend{ display:flex; justify-content:space-between; width:100%; font-weight:700; font-size:15px; margin-bottom:12px; }
+.cb-field legend b{ color:var(--indigo); }
+.cb-clouds{ display:grid; grid-template-columns:repeat(3,1fr); gap:10px; }
+.cb-cloud input{ position:absolute; opacity:0; pointer-events:none; }
+.cb-cloud span{ display:flex; align-items:center; gap:10px; padding:12px 14px; border-radius:14px; border:1.5px solid var(--line-2); background:#fff;
+  font-weight:600; font-size:14.5px; cursor:pointer; transition:border-color .15s, background .15s, box-shadow .15s; }
+.cb-cloud span img{ width:28px; height:28px; object-fit:contain; }
+.cb-cloud input:checked + span{ border-color:var(--indigo); background:var(--surface-2); box-shadow:0 0 0 3px rgba(79,70,229,.12); }
+.cb-cloud input:focus-visible + span{ outline:2px solid var(--lilac-2); outline-offset:2px; }
+#cb-months{ width:100%; accent-color:var(--indigo); height:6px; }
+.cb-scale{ display:flex; justify-content:space-between; font-size:12px; color:var(--faint); margin-top:6px; }
+.cb-stepper{ display:flex; align-items:center; gap:8px; flex-wrap:wrap; }
+.cb-stepper button{ width:40px; height:40px; border-radius:12px; border:1.5px solid var(--line-2); background:#fff; font-size:20px; font-weight:600; color:var(--indigo); cursor:pointer; }
+.cb-stepper button:hover{ background:var(--surface-2); }
+.cb-stepper input{ width:72px; height:40px; text-align:center; border-radius:12px; border:1.5px solid var(--line-2); font:600 16px var(--font); color:var(--text); }
+.cb-hint{ font-size:12.5px; color:var(--faint); margin-left:6px; }
+.cb-inputs{ display:grid; grid-template-columns:1fr 1fr; gap:10px; margin-bottom:10px; }
+.cb-inputs input, .cb-field textarea{ width:100%; padding:11px 14px; border-radius:12px; border:1.5px solid var(--line-2); font:14.5px var(--font); color:var(--text); background:#fff; resize:vertical; }
+.cb-inputs input:focus, .cb-field textarea:focus, .cb-stepper input:focus{ outline:none; border-color:var(--indigo); box-shadow:0 0 0 3px rgba(79,70,229,.12); }
+.cb-summary{ position:sticky; top:20px; padding:24px; display:flex; flex-direction:column;
+  background:linear-gradient(#fff,#fff) padding-box, var(--grad) border-box; border:2px solid transparent; }
+.cb-sum-label{ font-size:12px; font-weight:700; letter-spacing:.06em; text-transform:uppercase; color:var(--faint); }
+.cb-lines{ display:grid; gap:10px; margin:14px 0 16px; padding-bottom:16px; border-bottom:1px solid var(--line); }
+.cb-lines li{ display:flex; justify-content:space-between; gap:12px; font-size:14px; color:var(--muted); }
+.cb-lines b{ color:var(--text); text-align:right; }
+.cb-total{ display:flex; justify-content:space-between; align-items:baseline; }
+.cb-total span{ font-weight:600; }
+.cb-total b{ font-size:34px; font-weight:800; letter-spacing:-.03em; }
+.cb-fine{ font-size:12.5px; color:var(--faint); margin-top:12px; }
+.cb-fine a{ color:var(--indigo); font-weight:600; }
+@media (max-width:860px){
+  .cb-grid{ grid-template-columns:1fr; }
+  .cb-summary{ position:static; }
+  .cb-clouds{ grid-template-columns:1fr; }
+  .cb-inputs{ grid-template-columns:1fr; }
+}
+</style>
+<link rel="stylesheet" href="assets/vins-apple.css" data-vins-apple>
+</head>
+<body>
+
+<header class="nav">
+  <div class="wrap">
+    <a class="brand" href="loading.html"><img src="assets/vins-cloud-logo.png" alt="">Vins Cloud</a>
+    <nav class="nav-links" aria-label="Main">
+      <a href="dashboard.html">Dashboard</a>
+      <a href="hand-on.html">Sandboxes</a>
+      <a href="pricing.html" class="active" aria-current="page">Plans</a>
+      <a href="login.html" class="cta">Sign in</a>
+    </nav>
+  </div>
+</header>
+
+<div class="hero-band">
+  <section class="wrap hero">
+    <span class="eyebrow"><i></i>Sandbox plans</span>
+    <h1>Real cloud practice, <span>one simple price.</span></h1>
+    <p>Hands-on AWS, Azure and Google Cloud sandboxes with no billing risk. Pick how long you need, and longer plans cost less per month.</p>
+    <div class="providers" aria-label="Included clouds">
+      <span><img src="https://upload.wikimedia.org/wikipedia/commons/9/93/Amazon_Web_Services_Logo.svg" alt="">AWS</span>
+      <span><img src="https://upload.wikimedia.org/wikipedia/commons/f/fa/Microsoft_Azure.svg" alt="">Azure</span>
+      <span><img src="https://upload.wikimedia.org/wikipedia/commons/0/01/Google-cloud-platform.svg" alt="">Google Cloud</span>
+    </div>
+  </section>
+</div>
+
+<main class="wrap">
+  <section class="plans" aria-label="Plans">
+    <article class="plan" data-plan="1m">
+      <div class="plan-top">
+        <span class="plan-name">Starter</span>
+        <span class="plan-ico" aria-hidden="true"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M7 18a4.5 4.5 0 0 1-.4-8.98A5.5 5.5 0 0 1 17 8.06 4 4 0 0 1 17.5 16"/></svg></span>
+      </div>
+      <div class="plan-term">1 Month</div>
+      <p class="plan-for">Try the sandboxes or prepare for a single exam.</p>
+      <div class="price"><span class="cur">₹</span><span class="amt">1,499</span></div>
+      <div class="per">₹1,499 / month</div>
+      <span class="save hidden">—</span>
+      <button class="btn" type="button" data-buy="1m">Choose 1 Month</button>
+      <div class="incl">What's included</div>
+      <ul class="features">
+        <li>30 days of AWS, Azure &amp; GCP sandbox access</li>
+        <li>Daily lab window, 9:00 AM – 7:30 PM IST</li>
+        <li>Hands-on labs &amp; MCQ practice</li>
+        <li>No cloud billing risk on your card</li>
+      </ul>
+    </article>
+
+    <article class="plan featured" data-plan="6m">
+      <span class="badge">Most popular</span>
+      <div class="plan-top">
+        <span class="plan-name">Professional</span>
+        <span class="plan-ico" aria-hidden="true"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="12 2 15.1 8.3 22 9.3 17 14.1 18.2 21 12 17.8 5.8 21 7 14.1 2 9.3 8.9 8.3 12 2"/></svg></span>
+      </div>
+      <div class="plan-term">6 Months</div>
+      <p class="plan-for">Ideal for a full course batch, from basics to certification.</p>
+      <div class="price"><span class="cur">₹</span><span class="amt">4,999</span></div>
+      <div class="per">≈ ₹833 / month</div>
+      <span class="save">Save ₹3,995 · 44% off</span>
+      <button class="btn primary" type="button" data-buy="6m">Choose 6 Months</button>
+      <div class="incl">What's included</div>
+      <ul class="features">
+        <li>6 months of AWS, Azure &amp; GCP sandbox access</li>
+        <li>Daily lab window, 9:00 AM – 7:30 PM IST</li>
+        <li>Hands-on labs &amp; MCQ practice</li>
+        <li>No cloud billing risk on your card</li>
+      </ul>
+    </article>
+
+    <article class="plan" data-plan="12m">
+      <span class="badge alt">Best value</span>
+      <div class="plan-top">
+        <span class="plan-name">Annual</span>
+        <span class="plan-ico" aria-hidden="true"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2l3 6 6 .9-4.5 4.4 1 6.2L12 16.8 6.5 19.5l1-6.2L3 8.9 9 8z" opacity="0"/><path d="M6 3h12l4 6-10 12L2 9z"/><path d="M2 9h20M12 21 8 9l4-6 4 6-4 12"/></svg></span>
+      </div>
+      <div class="plan-term">12 Months</div>
+      <p class="plan-for">Long-term practice across all three clouds, at the lowest monthly cost.</p>
+      <div class="price"><span class="cur">₹</span><span class="amt">8,999</span></div>
+      <div class="per">≈ ₹750 / month</div>
+      <span class="save">Save ₹8,989 · 50% off</span>
+      <button class="btn" type="button" data-buy="12m">Choose 12 Months</button>
+      <div class="incl">What's included</div>
+      <ul class="features">
+        <li>12 months of AWS, Azure &amp; GCP sandbox access</li>
+        <li>Daily lab window, 9:00 AM – 7:30 PM IST</li>
+        <li>Hands-on labs &amp; MCQ practice</li>
+        <li>No cloud billing risk on your card</li>
+      </ul>
+    </article>
+
+    <article class="plan plan-custom" data-plan="custom">
+      <span class="badge alt">Build your own</span>
+      <div class="plan-top">
+        <span class="plan-name">Custom</span>
+        <span class="plan-ico" aria-hidden="true"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 21v-7"/><path d="M4 10V3"/><path d="M12 21v-9"/><path d="M12 8V3"/><path d="M20 21v-5"/><path d="M20 12V3"/><path d="M1 14h6"/><path d="M9 8h6"/><path d="M17 16h6"/></svg></span>
+      </div>
+      <div class="plan-term">Your choice</div>
+      <p class="plan-for">Pick your clouds, duration and number of learners. Great for teams and batches.</p>
+      <div class="price"><span class="amt amt-text">Custom</span></div>
+      <div class="per">Priced for exactly what you choose</div>
+      <span class="save hidden">—</span>
+      <a class="btn" href="#custom-builder">Build my plan</a>
+      <div class="incl">What you can choose</div>
+      <ul class="features">
+        <li>Any mix of AWS, Azure &amp; GCP</li>
+        <li>1 to 12 months of access</li>
+        <li>Single learner, team or full batch</li>
+        <li>No cloud billing risk on your card</li>
+      </ul>
+    </article>
+  </section>
+  <p class="note">Savings are compared with paying the 1-month price every month. All prices in Indian Rupees.</p>
+
+
+  <section class="cb" id="custom-builder" aria-labelledby="cb-title">
+    <div class="cb-head">
+      <span class="cb-eyebrow">Custom plan</span>
+      <h2 id="cb-title">Build your own sandbox plan</h2>
+      <p>Choose what you need. Your estimated price updates as you go, then send it to us and we will confirm it.</p>
+    </div>
+    <div class="cb-grid">
+      <form class="cb-form" id="cb-form" onsubmit="return false">
+        <fieldset class="cb-field">
+          <legend>1. Choose your clouds</legend>
+          <div class="cb-clouds">
+            <label class="cb-cloud"><input type="checkbox" name="cloud" value="AWS" checked><span><img src="https://cdn.jsdelivr.net/gh/devicons/devicon@v2.16.0/icons/amazonwebservices/amazonwebservices-plain-wordmark.svg" alt="" width="28" height="28">AWS</span></label>
+            <label class="cb-cloud"><input type="checkbox" name="cloud" value="Azure" checked><span><img src="https://cdn.jsdelivr.net/gh/devicons/devicon@v2.16.0/icons/azure/azure-original.svg" alt="" width="28" height="28">Azure</span></label>
+            <label class="cb-cloud"><input type="checkbox" name="cloud" value="GCP" checked><span><img src="https://cdn.jsdelivr.net/gh/devicons/devicon@v2.16.0/icons/googlecloud/googlecloud-original.svg" alt="" width="28" height="28">Google Cloud</span></label>
+          </div>
+        </fieldset>
+        <fieldset class="cb-field">
+          <legend>2. How long? <b id="cb-months-out">3 months</b></legend>
+          <input type="range" id="cb-months" min="1" max="12" step="1" value="3" aria-describedby="cb-months-out">
+          <div class="cb-scale"><span>1</span><span>3</span><span>6</span><span>9</span><span>12 months</span></div>
+        </fieldset>
+        <fieldset class="cb-field">
+          <legend>3. How many learners?</legend>
+          <div class="cb-stepper">
+            <button type="button" id="cb-minus" aria-label="Fewer learners">−</button>
+            <input type="number" id="cb-learners" min="1" max="200" value="1" inputmode="numeric" aria-label="Number of learners">
+            <button type="button" id="cb-plus" aria-label="More learners">+</button>
+            <span class="cb-hint">5+ learners get 10% off, 10+ get 15% off</span>
+          </div>
+        </fieldset>
+        <fieldset class="cb-field">
+          <legend>4. Your details</legend>
+          <div class="cb-inputs">
+            <input type="text" id="cb-name" placeholder="Your name" autocomplete="name">
+            <input type="email" id="cb-email" placeholder="Email address" autocomplete="email">
+          </div>
+          <textarea id="cb-note" rows="2" placeholder="Anything else? (batch dates, exams you are preparing for…)"></textarea>
+        </fieldset>
+      </form>
+
+      <aside class="cb-summary" aria-live="polite">
+        <div class="cb-sum-label">Your plan</div>
+        <ul class="cb-lines">
+          <li><span>Clouds</span><b id="cb-s-clouds">AWS, Azure, GCP</b></li>
+          <li><span>Duration</span><b id="cb-s-months">3 months</b></li>
+          <li><span>Learners</span><b id="cb-s-learners">1</b></li>
+          <li><span>Rate</span><b id="cb-s-rate">₹1,199 / learner / month</b></li>
+        </ul>
+        <div class="cb-total"><span>Estimated total</span><b id="cb-s-total">₹3,597</b></div>
+        <span class="save" id="cb-s-save">Save ₹900</span>
+        <button class="btn primary" type="button" id="cb-send">Request this plan</button>
+        <p class="cb-fine">Estimate only. Havins Technology confirms the final price by email at <a href="mailto:info@havins.in">info@havins.in</a>.</p>
+      </aside>
+    </div>
+  </section>
+
+  <section class="benefits" aria-label="Why Vins Cloud">
+    <div class="benefit">
+      <span class="b-ico" aria-hidden="true"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="4" width="20" height="14" rx="2"/><path d="M8 21h8M12 18v3"/></svg></span>
+      <b>Real cloud consoles</b><span>Practise on live AWS, Azure and GCP accounts, not simulations.</span>
+    </div>
+    <div class="benefit">
+      <span class="b-ico" aria-hidden="true"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg></span>
+      <b>Zero billing risk</b><span>No credit card is attached to your lab account.</span>
+    </div>
+    <div class="benefit">
+      <span class="b-ico" aria-hidden="true"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 11l3 3L22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/></svg></span>
+      <b>Guided practice</b><span>Daily tasks and MCQs alongside your labs.</span>
+    </div>
+    <div class="benefit">
+      <span class="b-ico" aria-hidden="true"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 10 12 5 2 10l10 5 10-5z"/><path d="M6 12v5c3 2 9 2 12 0v-5"/></svg></span>
+      <b>Instructor-led</b><span>Built for live cloud &amp; DevOps batches.</span>
+    </div>
+  </section>
+
+  <div class="sec-head">
+    <span class="kicker">Compare</span>
+    <h2>Every plan, side by side</h2>
+    <p>All plans include the same features. Only the duration and price per month change.</p>
+  </div>
+  <div class="table-wrap">
+    <table>
+      <thead>
+        <tr>
+          <th>Features</th>
+          <th><span class="th-plan">1 Month</span><span class="th-price">₹1,499</span></th>
+          <th class="hl"><span class="th-tag">Popular</span><span class="th-plan">6 Months</span><span class="th-price">₹4,999</span></th>
+          <th><span class="th-plan">12 Months</span><span class="th-price">₹8,999</span></th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr class="group"><td colspan="4">Pricing</td></tr>
+        <tr><td>Effective monthly cost</td><td>₹1,499</td><td class="hl">≈ ₹833</td><td>≈ ₹750</td></tr>
+        <tr><td>Access duration</td><td>30 days</td><td class="hl">6 months</td><td>12 months</td></tr>
+        <tr class="group"><td colspan="4">Cloud sandboxes</td></tr>
+        <tr><td>AWS sandbox</td><td><span class="yes">✓</span></td><td class="hl"><span class="yes">✓</span></td><td><span class="yes">✓</span></td></tr>
+        <tr><td>Azure sandbox</td><td><span class="yes">✓</span></td><td class="hl"><span class="yes">✓</span></td><td><span class="yes">✓</span></td></tr>
+        <tr><td>GCP sandbox</td><td><span class="yes">✓</span></td><td class="hl"><span class="yes">✓</span></td><td><span class="yes">✓</span></td></tr>
+        <tr class="group"><td colspan="4">Learning</td></tr>
+        <tr><td>Hands-on labs &amp; daily tasks</td><td><span class="yes">✓</span></td><td class="hl"><span class="yes">✓</span></td><td><span class="yes">✓</span></td></tr>
+        <tr><td>MCQ practice</td><td><span class="yes">✓</span></td><td class="hl"><span class="yes">✓</span></td><td><span class="yes">✓</span></td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <div class="sec-head">
+    <span class="kicker">FAQ</span>
+    <h2>Frequently asked questions</h2>
+    <p>Can't find your answer? Contact your batch admin.</p>
+  </div>
+  <div class="faq">
+    <details><summary>When can I use the sandbox?</summary><p>Sandboxes are open every day from 9:00 AM to 7:30 PM IST. Outside those hours, the launch buttons stay locked.</p></details>
+    <details><summary>Will I be charged by AWS, Azure or GCP?</summary><p>No. You practise in sandbox accounts managed by Vins Cloud. Your own card is never connected to any cloud provider.</p></details>
+    <details><summary>When does my plan start?</summary><p>Your plan starts on the day your payment is confirmed. It lasts 30 days, 6 months or 12 months, depending on the plan you choose.</p></details>
+    <details><summary>How do I pay?</summary><p>Online payment is coming soon. Until then, choose a plan and contact your batch admin to activate it.</p></details>
+    <details><summary>Are the other tools free?</summary><p>Yes. AI Studio, the ATS score calculator, resume builder, daily tasks, tests and games are free for every student. Only the cloud sandboxes need a plan.</p></details>
+    <details><summary>Which plan should I choose?</summary><p>Pick 1 month to try things out, 6 months to cover a full course batch, or 12 months for the lowest monthly price.</p></details>
+  </div>
+
+  <section class="cta-band">
+    <div>
+      <h2>Start practising on real cloud today</h2>
+      <p>Choose a plan, or sign in to explore the free tools first.</p>
+    </div>
+    <div class="cta-actions">
+      <a class="light" href="#" data-buy="6m">Get 6 Months →</a>
+      <a class="ghost" href="login.html">Sign in</a>
+    </div>
+  </section>
+</main>
+
+<footer>
+  <div class="wrap">
+    <div>
+      <a class="brand" href="loading.html"><img src="assets/vins-cloud-logo.png" alt="">Vins Cloud</a>
+      <p class="f-about">Hands-on cloud sandboxes, certification practice tests and AI mock interviews.</p>
+    </div>
+    <div>
+      <h4>Platform</h4>
+      <nav><a href="hand-on.html">Sandboxes</a><a href="dashboard.html">Dashboard</a><a href="pricing.html">Plans</a></nav>
+    </div>
+    <div>
+      <h4>Help</h4>
+      <nav><a href="policy.html">Sandbox policy</a><a href="login.html">Sign in</a><a href="loading.html">Home</a></nav>
+    </div>
+    <p class="f-copy">© 2026 Vins Cloud. All prices in Indian Rupees.</p>
+  </div>
+</footer>
+
+<!-- Checkout -->
+<div class="modal" id="checkout" role="dialog" aria-modal="true" aria-labelledby="co-title">
+  <div class="sheet">
+    <div class="sheet-head">
+      <h3 id="co-title">Confirm your plan</h3>
+      <button class="x" type="button" data-close aria-label="Close">×</button>
+    </div>
+    <div class="summary">
+      <div class="row"><span>Plan</span><b id="co-plan">—</b></div>
+      <div class="row"><span>Access</span><b id="co-term">—</b></div>
+      <div class="row"><span>Per month</span><b id="co-per">—</b></div>
+      <div class="row total"><span>Total</span><b id="co-total">—</b></div>
+    </div>
+    <div class="notice" id="co-notice">
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg>
+      <span>Online payment is coming soon. To activate this plan now, contact your batch admin.</span>
+    </div>
+    <button class="btn primary" type="button" id="co-pay" disabled>Pay ₹—</button>
+    <p class="fine">Payments are processed securely. Your plan starts once payment is confirmed.</p>
+  </div>
+</div>
+
+<script>
+/* ------------------------------------------------------------------
+   Vins Cloud — sandbox plans.
+   Single source of truth for plan pricing. Amounts are in paise
+   (₹1 = 100 paise) so they can go straight to a payment gateway.
+
+   To turn on online payments later:
+     1. Set PAYMENTS_ENABLED = true.
+     2. Implement startPayment(plan). For example, with Razorpay, create the
+        order on a server (Cloudflare Worker / Cloud Function), open
+        Razorpay Checkout with the order id, verify the signature on the
+        server, then write the plan's expiry to the user's record.
+   Never grant access from this page alone. Client-side code can be
+   changed by anyone, so the server must confirm payment.
+------------------------------------------------------------------- */
+const PAYMENTS_ENABLED = false;
+
+const PLANS = {
+  '1m':  { id:'1m',  name:'Starter',      term:'1 Month',   months:1,  amount:149900 },
+  '6m':  { id:'6m',  name:'Professional', term:'6 Months',  months:6,  amount:499900 },
+  '12m': { id:'12m', name:'Annual',       term:'12 Months', months:12, amount:899900 },
+};
+
+const inr = paise => '₹' + Math.round(paise / 100).toLocaleString('en-IN');
+
+async function startPayment(plan){
+  // TODO: integrate payment gateway here (see note above).
+  throw new Error('Payment gateway not configured');
+}
+
+const modal = document.getElementById('checkout');
+const payBtn = document.getElementById('co-pay');
+let current = null, lastFocus = null;
+
+function openCheckout(id){
+  current = PLANS[id]; if(!current) return;
+  lastFocus = document.activeElement;
+  document.getElementById('co-plan').textContent  = current.name;
+  document.getElementById('co-term').textContent  = current.term;
+  document.getElementById('co-per').textContent   = inr(current.amount / current.months);
+  document.getElementById('co-total').textContent = inr(current.amount);
+  payBtn.textContent = 'Pay ' + inr(current.amount);
+  payBtn.disabled = !PAYMENTS_ENABLED;
+  document.getElementById('co-notice').style.display = PAYMENTS_ENABLED ? 'none' : 'flex';
+  modal.classList.add('open');
+  document.body.style.overflow = 'hidden';
+  modal.querySelector('[data-close]').focus();
+}
+function closeCheckout(){
+  modal.classList.remove('open');
+  document.body.style.overflow = '';
+  if(lastFocus) lastFocus.focus();
+}
+
+document.querySelectorAll('[data-buy]').forEach(b => b.addEventListener('click', e => { e.preventDefault(); openCheckout(b.dataset.buy); }));
+modal.addEventListener('click', e => { if(e.target === modal || e.target.closest('[data-close]')) closeCheckout(); });
+document.addEventListener('keydown', e => { if(e.key === 'Escape' && modal.classList.contains('open')) closeCheckout(); });
+payBtn.addEventListener('click', async () => {
+  if(!PAYMENTS_ENABLED || !current) return;
+  payBtn.disabled = true; payBtn.textContent = 'Processing…';
+  try { await startPayment(current); }
+  catch(err){ alert('Payment could not be started: ' + err.message); }
+  finally { payBtn.disabled = false; payBtn.textContent = 'Pay ' + inr(current.amount); }
+});
+
+// Deep link support: pricing.html?plan=6m opens checkout directly.
+const q = new URLSearchParams(location.search).get('plan');
+if(q && PLANS[q]) openCheckout(q);
+</script>
+<script>
+/* ─── Custom plan builder ───
+   RATES are estimates shown to the student; Havins Technology confirms the final price.
+   Edit these numbers to change custom pricing. */
+const CB_RATES = {
+  monthly: [ [12, 750], [6, 833], [3, 1199], [1, 1499] ],   // [min months, ₹ per learner per month for all 3 clouds]
+  clouds:  { 1: 0.6, 2: 0.8, 3: 1 },                         // share of the 3-cloud price
+  group:   [ [10, 0.15], [5, 0.10] ]                         // [min learners, discount]
+};
+(function(){
+  const $ = id => document.getElementById(id);
+  const fmt = n => '₹' + Math.round(n).toLocaleString('en-IN');
+  const months = $('cb-months'), learners = $('cb-learners');
+  let last = null;
+  function calc(){
+    const clouds = [...document.querySelectorAll('.cb-cloud input:checked')].map(i => i.value);
+    const m = +months.value;
+    let n = Math.max(1, Math.min(200, parseInt(learners.value, 10) || 1));
+    const base = CB_RATES.monthly.find(r => m >= r[0])[1];
+    const share = CB_RATES.clouds[clouds.length] || 0;
+    const disc = (CB_RATES.group.find(r => n >= r[0]) || [0, 0])[1];
+    const rate = base * share * (1 - disc);
+    const total = rate * m * n;
+    const full = 1499 * share * m * n;
+    $('cb-months-out').textContent = m + (m === 1 ? ' month' : ' months');
+    $('cb-s-clouds').textContent = clouds.length ? clouds.join(', ') : 'Pick at least one';
+    $('cb-s-months').textContent = $('cb-months-out').textContent;
+    $('cb-s-learners').textContent = n + (disc ? ' (' + Math.round(disc * 100) + '% group discount)' : '');
+    $('cb-s-rate').textContent = clouds.length ? fmt(rate) + ' / learner / month' : '—';
+    $('cb-s-total').textContent = clouds.length ? fmt(total) : '—';
+    const save = full - total;
+    $('cb-s-save').textContent = 'Save ' + fmt(save);
+    $('cb-s-save').classList.toggle('hidden', !(clouds.length && save >= 1));
+    $('cb-send').disabled = !clouds.length;
+    last = { clouds, m, n, rate, total };
+  }
+  document.querySelectorAll('.cb-cloud input').forEach(i => i.addEventListener('change', calc));
+  months.addEventListener('input', calc);
+  learners.addEventListener('input', calc);
+  learners.addEventListener('blur', () => { learners.value = Math.max(1, Math.min(200, parseInt(learners.value, 10) || 1)); calc(); });
+  $('cb-minus').addEventListener('click', () => { learners.value = Math.max(1, (parseInt(learners.value, 10) || 1) - 1); calc(); });
+  $('cb-plus').addEventListener('click', () => { learners.value = Math.min(200, (parseInt(learners.value, 10) || 1) + 1); calc(); });
+  $('cb-send').addEventListener('click', () => {
+    if (!last || !last.clouds.length) return;
+    const name = $('cb-name').value.trim(), email = $('cb-email').value.trim(), note = $('cb-note').value.trim();
+    const body = [
+      'Hello Havins Technology,', '', 'I would like a custom Vins Cloud sandbox plan:', '',
+      'Clouds: ' + last.clouds.join(', '),
+      'Duration: ' + last.m + (last.m === 1 ? ' month' : ' months'),
+      'Learners: ' + last.n,
+      'Estimated total: ' + fmt(last.total) + ' (' + fmt(last.rate) + ' per learner per month)', '',
+      'Name: ' + (name || '-'), 'Email: ' + (email || '-'), note ? 'Notes: ' + note : ''
+    ].join('\n');
+    location.href = 'mailto:info@havins.in?subject=' + encodeURIComponent('Custom plan request – ' + last.clouds.join('/') + ', ' + last.m + ' mo, ' + last.n + ' learner(s)') + '&body=' + encodeURIComponent(body);
+  });
+  calc();
+  if (new URLSearchParams(location.search).get('plan') === 'custom') {
+    setTimeout(() => $('custom-builder').scrollIntoView({ behavior: 'smooth', block: 'start' }), 250);
+  }
+})();
+</script>
+</body>
+</html>
