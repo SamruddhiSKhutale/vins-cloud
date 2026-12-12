@@ -1,0 +1,217 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Azure Sandbox · Vins Cloud</title>
+<link rel="icon" type="image/png" href="../assets/vins-cloud-logo.png">
+<style>
+  :root{
+    --bg:#f3f3fb; --card:#ffffff; --ink:#1e1b4b; --muted:#4b4880; --faint:#625f8d;
+    --accent:#4f46e5; --accent-2:#4338ca; --soft:#eef0ff; --line:rgba(79,70,229,.12);
+    --good:#059669; --good-soft:#ecfdf5; --warn:#92400e; --warn-soft:#fffbeb;
+  }
+  *{ box-sizing:border-box; }
+  html,body{ margin:0; min-height:100%; }
+  body{ color:var(--ink); background:var(--bg); padding:28px 16px 48px;
+    font-family:-apple-system,BlinkMacSystemFont,"SF Pro Text","Inter","Segoe UI",Roboto,Helvetica,Arial,sans-serif;
+    -webkit-font-smoothing:auto;
+    background-image:
+      radial-gradient(46vw 40vw at 0% 0%, rgba(167,139,250,.22), transparent 60%),
+      radial-gradient(40vw 36vw at 100% 100%, rgba(129,140,248,.18), transparent 60%);
+    background-attachment:fixed; }
+  svg{ display:block; }
+  a{ color:var(--accent); }
+  button{ font:inherit; }
+  .wrap{ max-width:1080px; margin:0 auto; background:var(--card); border:1px solid var(--line); border-radius:28px; padding:32px;
+    box-shadow:0 1px 2px rgba(30,27,75,.05), 0 30px 70px -28px rgba(30,27,75,.22); }
+
+  .head{ display:flex; align-items:center; gap:22px; }
+  .tile{ width:84px; height:84px; flex:none; border-radius:22px; background:#fff; display:grid; place-items:center;
+    box-shadow:0 0 0 1px var(--line), 0 16px 32px -16px rgba(49,40,140,.45); }
+  .tile img{ width:52px; height:52px; object-fit:contain; }
+  .head-copy{ flex:1; min-width:0; }
+  .head h1{ margin:0 0 6px; font-size:28px; font-weight:700; letter-spacing:-.025em; }
+  .head p{ margin:0; font-size:15px; line-height:1.55; color:var(--muted); }
+  .head p b{ color:var(--ink); }
+  .close{ align-self:flex-start; flex:none; padding:10px 20px; border-radius:999px; border:1px solid var(--line); background:#fff;
+    color:var(--muted); font-weight:600; font-size:14px; text-decoration:none; }
+  .close:hover{ color:var(--accent); border-color:rgba(79,70,229,.3); }
+
+  .launch{ display:flex; align-items:center; gap:20px; flex-wrap:wrap; margin-top:26px; padding:20px; border-radius:20px;
+    background:linear-gradient(90deg,#eef0ff,#f5f0ff); border:1px solid var(--line); }
+  .btn{ display:inline-flex; align-items:center; gap:10px; height:52px; padding:0 24px; border-radius:999px; border:0; cursor:pointer;
+    font-weight:700; font-size:15px; text-decoration:none; }
+  .btn-primary{ background:var(--accent); color:#fff; box-shadow:0 12px 24px -12px rgba(79,70,229,.8); }
+  .btn-primary:hover{ background:var(--accent-2); }
+  .btn-light{ background:#fff; color:var(--ink); border:1px solid var(--line); }
+  .btn-light:hover{ border-color:rgba(79,70,229,.3); color:var(--accent); }
+  .btn[disabled]{ opacity:.5; cursor:default; }
+  .btn[hidden]{ display:none; }
+  .status{ margin-left:auto; display:flex; align-items:center; gap:10px; font-size:14px; font-weight:600; color:var(--muted); }
+  .status i{ width:10px; height:10px; border-radius:50%; background:#c7c4e6; }
+  .status.on i{ background:var(--good); box-shadow:0 0 0 4px rgba(5,150,105,.15); }
+  .status.on{ color:var(--good); }
+  .status.busy i{ background:var(--accent); animation:pulse 1s ease-in-out infinite; }
+  @keyframes pulse{ 50%{ opacity:.35; } }
+
+  .msg{ margin:12px 2px 0; font-size:14px; color:var(--accent-2); }
+  .msg:empty{ display:none; }
+  .msg.warn{ color:var(--warn); background:var(--warn-soft); padding:10px 14px; border-radius:12px; }
+
+  .note{ display:flex; gap:12px; margin-top:22px; color:var(--accent); }
+  .note b{ display:block; color:var(--ink); font-size:15px; }
+  .note p{ margin:3px 0 0; color:var(--muted); font-size:14.5px; }
+
+  .body{ display:grid; grid-template-columns:minmax(0,1fr) 360px; gap:28px; margin-top:26px; align-items:start; }
+  .creds{ position:relative; }
+  .grid{ display:grid; grid-template-columns:1fr 1fr; gap:18px; }
+  .field label{ display:block; margin-bottom:8px; font-size:14px; font-weight:600; color:var(--muted); }
+  .box{ display:flex; align-items:center; height:52px; padding:0 8px 0 14px; border-radius:14px; background:#fff; border:1.5px solid #dcd8fa; }
+  .box input{ flex:1; min-width:0; border:0; outline:0; background:transparent; font:500 14.5px ui-monospace,SFMono-Regular,Consolas,monospace; color:var(--ink); }
+  .box input.empty{ font-family:inherit; color:var(--faint); font-style:italic; }
+  .ico{ border:0; background:none; color:var(--faint); padding:7px; border-radius:8px; cursor:pointer; display:grid; place-items:center; }
+  .ico:hover{ color:var(--accent); background:var(--soft); }
+  .ico[disabled]{ opacity:.35; cursor:default; background:none; }
+  .locked .grid{ filter:blur(5px); pointer-events:none; user-select:none; }
+  .veil{ display:none; position:absolute; inset:0; place-items:center; }
+  .locked .veil{ display:grid; }
+  .veil span{ display:inline-flex; align-items:center; gap:8px; font-size:14px; font-weight:700; color:var(--accent-2); background:#fff;
+    border:1px solid var(--line); border-radius:999px; padding:10px 16px; box-shadow:0 10px 24px -12px rgba(49,40,140,.4); }
+  .rules{ list-style:none; padding:0; margin:22px 0 0; display:grid; gap:10px; }
+  .rules li{ display:flex; gap:10px; align-items:flex-start; font-size:14.5px; color:var(--muted); }
+  .rules li svg{ flex:none; color:var(--accent); margin-top:1px; }
+  .rules b{ color:var(--ink); }
+
+  .info{ padding:24px; border-radius:20px; background:#fbfbff; border:1px solid var(--line); }
+  .info h2{ margin:0 0 10px; font-size:18px; line-height:1.3; }
+  .info p{ margin:0 0 10px; font-size:14px; line-height:1.65; color:var(--muted); }
+  .info p:last-child{ margin:0; }
+
+  .toast{ position:fixed; left:50%; bottom:24px; transform:translateX(-50%) translateY(20px); opacity:0; pointer-events:none;
+    background:var(--ink); color:#fff; font-size:14px; font-weight:600; padding:10px 18px; border-radius:999px; transition:.25s; }
+  .toast.show{ opacity:1; transform:translateX(-50%); }
+
+  @media (max-width:860px){
+    .wrap{ padding:22px 18px; border-radius:22px; }
+    .head{ flex-wrap:wrap; gap:14px; }
+    .tile{ width:64px; height:64px; border-radius:18px; } .tile img{ width:40px; height:40px; }
+    .head h1{ font-size:22px; }
+    .close{ order:-1; margin-left:auto; }
+    .body{ grid-template-columns:1fr; }
+    .grid{ grid-template-columns:1fr; }
+    .status{ margin-left:0; width:100%; }
+    .btn{ flex:1; justify-content:center; }
+  }
+  @media (prefers-reduced-motion:reduce){ *{ animation:none !important; transition:none !important; } }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <section class="head">
+    <div class="tile"><img src="../assets/logos/azure.svg" alt="Microsoft Azure"></div>
+    <div class="head-copy">
+      <h1>Azure Sandbox</h1>
+      <p>Tip: <b>right-click</b> the portal button and choose <b>"Open link in incognito window"</b> for a clean sign-in.</p>
+    </div>
+    <a class="close" href="../hand-on.html">Close</a>
+  </section>
+
+  <section class="launch">
+    <button class="btn btn-primary" id="btn-start" type="button">
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M7 4v16l13-8z"/></svg>
+      <span id="start-label">Start Sandbox</span>
+    </button>
+    <a class="btn btn-light" id="btn-open" href="https://portal.azure.com/" target="_blank" rel="noopener noreferrer" hidden>
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 4h6v6M20 4l-9 9M18 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h5"/></svg>
+      Open the Azure portal
+    </a>
+    <button class="btn btn-light" id="btn-stop" type="button" hidden>Stop</button>
+    <div class="status" id="status" role="status" aria-live="polite"><i></i><span id="status-text">Stopped</span></div>
+  </section>
+  <p class="msg" id="msg" role="status" aria-live="polite"></p>
+
+  <section class="note">
+    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>
+    <div><b>Auto shutdown</b><p>Cloud sandboxes are valid for four hours. Lab hours are 9:10 AM – 7:30 PM IST.</p></div>
+  </section>
+
+  <div class="body">
+    <section class="creds locked" id="creds">
+      <div class="grid" id="grid"></div>
+      <div class="veil"><span>
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg>
+        Start the sandbox to see your sign-in details</span></div>
+      <ul class="rules"><li><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3 4 6v6c0 4.5 3.4 8.3 8 9 4.6-.7 8-4.5 8-9V6z"/><path d="m9 12 2 2 4-4"/></svg><span>Use only the <b>resource group</b> assigned to you</span></li><li><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3 4 6v6c0 4.5 3.4 8.3 8 9 4.6-.7 8-4.5 8-9V6z"/><path d="m9 12 2 2 4-4"/></svg><span>Name every resource with <b>your name</b></span></li><li><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3 4 6v6c0 4.5 3.4 8.3 8 9 4.6-.7 8-4.5 8-9V6z"/><path d="m9 12 2 2 4-4"/></svg><span>All activity is monitored and logged</span></li></ul>
+    </section>
+    <aside class="info">
+      <h2>Why use an incognito window?</h2>
+      <p>Saved cookies and earlier sign-ins to the Azure portal can interfere with a clean sandbox session. Opening the link in "Incognito" or "Private browsing" mode avoids that.</p>
+      <p>Questions? <a href="mailto:info@havins.in">info@havins.in</a></p>
+    </aside>
+  </div>
+</div>
+<div class="toast" id="toast"></div>
+
+<script>
+(function () {
+  /* ══ Sign-in details shown after "Start Sandbox".
+     Values left empty show "Shared by your trainer".
+     Do NOT paste real passwords here: this file is public. ══ */
+  var FIELDS = [{"label": "Username", "value": "", "secret": false}, {"label": "Password", "value": "", "secret": true}, {"label": "Subscription ID", "value": "", "secret": false}, {"label": "Tenant ID", "value": "", "secret": false}];
+  var LAB_START = '09:10', LAB_END = '19:30';   // IST
+
+  var $ = function (id) { return document.getElementById(id); };
+  var EYE = '<svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg>';
+  var COPY = '<svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="12" height="12" rx="2"/><path d="M5 15V5a2 2 0 0 1 2-2h10"/></svg>';
+
+  $('grid').innerHTML = FIELDS.map(function (f, i) {
+    var empty = !f.value;
+    var type = (f.secret && !empty) ? 'password' : 'text';
+    return '<div class="field"><label for="f' + i + '">' + f.label + '</label><div class="box">' +
+      '<input id="f' + i + '" type="' + type + '" readonly class="' + (empty ? 'empty' : '') + '" value="' + (empty ? 'Shared by your trainer' : f.value.replace(/"/g, '&quot;')) + '">' +
+      (f.secret && !empty ? '<button class="ico" type="button" data-eye="f' + i + '" aria-label="Show or hide ' + f.label + '">' + EYE + '</button>' : '') +
+      '<button class="ico" type="button" data-copy="f' + i + '" aria-label="Copy ' + f.label + '"' + (empty ? ' disabled' : '') + '>' + COPY + '</button>' +
+      '</div></div>';
+  }).join('');
+
+  function toast(t) { var el = $('toast'); el.textContent = t; el.classList.add('show'); clearTimeout(el._t); el._t = setTimeout(function () { el.classList.remove('show'); }, 1800); }
+  function setStatus(state, text) { var s = $('status'); s.className = 'status' + (state ? ' ' + state : ''); $('status-text').textContent = text; }
+  function istMinutes() {
+    var parts = new Intl.DateTimeFormat('en-GB', { timeZone: 'Asia/Kolkata', hour: '2-digit', minute: '2-digit', hour12: false }).formatToParts(new Date());
+    var h = +parts.find(function (p) { return p.type === 'hour'; }).value, m = +parts.find(function (p) { return p.type === 'minute'; }).value;
+    return h * 60 + m;
+  }
+  function toMin(t) { var a = t.split(':'); return +a[0] * 60 + +a[1]; }
+
+  $('btn-start').addEventListener('click', function () {
+    var now = istMinutes();
+    if (now < toMin(LAB_START) || now > toMin(LAB_END)) {
+      $('msg').className = 'msg warn';
+      $('msg').textContent = 'The sandbox can be started during lab hours, daily 9:10 AM – 7:30 PM IST. Please come back then.';
+      return;
+    }
+    var btn = this; btn.disabled = true; $('start-label').textContent = 'Starting…'; setStatus('busy', 'Starting');
+    $('msg').className = 'msg'; $('msg').textContent = '';
+    setTimeout(function () {
+      btn.hidden = true; $('btn-open').hidden = false; $('btn-stop').hidden = false;
+      $('creds').classList.remove('locked');
+      setStatus('on', 'Running');
+      $('msg').textContent = 'Sandbox started. Copy your sign-in details, then open the Azure portal.';
+    }, 1400);
+  });
+  $('btn-stop').addEventListener('click', function () {
+    $('btn-start').hidden = false; $('btn-start').disabled = false; $('start-label').textContent = 'Start Sandbox';
+    $('btn-open').hidden = true; this.hidden = true; $('creds').classList.add('locked');
+    setStatus('', 'Stopped'); $('msg').textContent = '';
+  });
+  document.addEventListener('click', function (e) {
+    var c = e.target.closest('[data-copy]'), v = e.target.closest('[data-eye]');
+    if (c) { var inp = $(c.getAttribute('data-copy'));
+      (navigator.clipboard ? navigator.clipboard.writeText(inp.value) : Promise.reject()).then(function () { toast('Copied'); }, function () { inp.type = 'text'; inp.select(); document.execCommand('copy'); toast('Copied'); }); }
+    if (v) { var i2 = $(v.getAttribute('data-eye')); i2.type = i2.type === 'password' ? 'text' : 'password'; }
+  });
+})();
+</script>
+</body>
+</html>

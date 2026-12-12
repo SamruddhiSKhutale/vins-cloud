@@ -1,0 +1,417 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Azure Sandbox · Vins Cloud</title>
+<link rel="icon" type="image/png" href="../assets/vins-cloud-logo.png">
+<style>
+  :root{
+    --bg:#f3f3fb; --card:#ffffff; --ink:#1e1b4b; --muted:#4b4880; --faint:#625f8d;
+    --accent:#4f46e5; --accent-2:#4338ca; --soft:#eef0ff; --line:rgba(79,70,229,.12);
+    --good:#059669; --good-soft:#ecfdf5; --bad:#b42318; --bad-soft:#fef3f2;
+  }
+  *{ box-sizing:border-box; }
+  html,body{ margin:0; min-height:100%; }
+  body{ min-height:100vh; display:grid; place-items:center; padding:24px 16px; color:var(--ink); background:var(--bg);
+    font-family:-apple-system,BlinkMacSystemFont,"SF Pro Text","Inter","Segoe UI",Roboto,Helvetica,Arial,sans-serif;
+    -webkit-font-smoothing:auto;
+    background-image:
+      radial-gradient(46vw 40vw at 0% 0%, rgba(167,139,250,.24), transparent 60%),
+      radial-gradient(40vw 36vw at 100% 100%, rgba(129,140,248,.20), transparent 60%);
+    background-attachment:fixed; }
+  svg{ display:block; }
+  a{ color:inherit; }
+
+  .gate{ display:grid; grid-template-columns:380px 1fr; width:min(940px,100%); min-height:540px; background:var(--card);
+    border:1px solid var(--line); border-radius:28px; overflow:hidden;
+    box-shadow:0 1px 2px rgba(30,27,75,.05), 0 30px 70px -24px rgba(30,27,75,.25); animation:in .5s ease both; }
+  @keyframes in{ from{ opacity:0; transform:translateY(10px); } to{ opacity:1; transform:none; } }
+
+  /* Left: brand panel */
+  .side{ position:relative; padding:32px; color:#fff; display:flex; flex-direction:column; overflow:hidden;
+    background:linear-gradient(155deg,#5b54f0 0%,#4f46e5 45%,#3730a3 100%); }
+  .side::before{ content:""; position:absolute; inset:0; pointer-events:none;
+    background-image:linear-gradient(rgba(255,255,255,.07) 1px,transparent 1px),linear-gradient(90deg,rgba(255,255,255,.07) 1px,transparent 1px);
+    background-size:26px 26px; -webkit-mask-image:linear-gradient(180deg,#000 10%,transparent 85%); mask-image:linear-gradient(180deg,#000 10%,transparent 85%); }
+  .side::after{ content:""; position:absolute; width:340px; height:340px; right:-140px; bottom:-140px; border-radius:50%;
+    background:radial-gradient(circle,rgba(167,139,250,.55),transparent 65%); pointer-events:none; }
+  .side > *{ position:relative; z-index:1; }
+  .brand{ display:flex; align-items:center; gap:10px; font-weight:700; font-size:15px; }
+  .brand img{ width:28px; height:28px; border-radius:8px; background:#fff; padding:3px; }
+  .aws-tile{ width:76px; height:76px; border-radius:20px; background:#fff; display:grid; place-items:center; margin:46px 0 22px;
+    box-shadow:0 18px 36px -14px rgba(10,6,50,.6); }
+  .aws-tile img{ width:48px; height:48px; object-fit:contain; }
+  .side h1{ margin:0 0 8px; font-size:30px; font-weight:700; letter-spacing:-.03em; line-height:1.1; }
+  .side > p{ margin:0; color:rgba(255,255,255,.86); font-size:15px; line-height:1.55; }
+  .points{ list-style:none; padding:0; margin:28px 0 0; display:grid; gap:14px; }
+  .points li{ display:flex; gap:12px; align-items:flex-start; font-size:14px; line-height:1.45; color:rgba(255,255,255,.92); }
+  .points i{ flex:none; width:30px; height:30px; border-radius:9px; display:grid; place-items:center; background:rgba(255,255,255,.14); }
+  .points b{ display:block; color:#fff; font-size:14.5px; }
+  .side-foot{ margin-top:auto; padding-top:28px; font-size:12.5px; color:rgba(255,255,255,.72); }
+
+  /* Right: status panel */
+  .main{ padding:40px 40px 34px; display:flex; flex-direction:column; justify-content:center; }
+  .view{ display:none; }
+  .view.on{ display:block; animation:in .35s ease both; }
+  .eyebrow{ display:inline-flex; align-items:center; gap:8px; font-size:12.5px; font-weight:700; letter-spacing:.02em; color:var(--accent);
+    background:var(--soft); border-radius:999px; padding:6px 12px; }
+  .eyebrow.ok{ color:var(--good); background:var(--good-soft); }
+  .main h2{ margin:16px 0 6px; font-size:26px; font-weight:700; letter-spacing:-.025em; }
+  .sub{ margin:0 0 26px; color:var(--muted); font-size:15px; line-height:1.55; }
+
+  .steps{ display:grid; gap:12px; }
+  .step{ display:flex; align-items:center; gap:14px; padding:16px 18px; border:1px solid var(--line); border-radius:16px; background:#fff;
+    transition:border-color .25s, background .25s; }
+  .step .dot{ width:22px; height:22px; flex:none; border-radius:50%; border:2px solid #d9d6f5; display:grid; place-items:center; color:#fff; }
+  .step .dot svg{ opacity:0; }
+  .step .label{ flex:1; font-weight:600; font-size:15px; color:var(--faint); }
+  .step .state{ font-size:13px; font-weight:600; color:var(--faint); }
+  .step.active{ border-color:rgba(79,70,229,.35); background:#fbfbff; }
+  .step.active .label{ color:var(--ink); }
+  .step.active .dot{ border-color:#c7d2fe; border-top-color:var(--accent); animation:spin .8s linear infinite; }
+  .step.active .state{ color:var(--accent); }
+  .step.done .label{ color:var(--ink); }
+  .step.done .dot{ background:var(--accent); border-color:var(--accent); }
+  .step.done .dot svg{ opacity:1; }
+  .step.done .state{ color:var(--good); }
+  .step.fail .dot{ background:var(--bad); border-color:var(--bad); }
+  .step.fail .state{ color:var(--bad); }
+  @keyframes spin{ to{ transform:rotate(360deg); } }
+
+  .who{ display:flex; align-items:center; gap:14px; padding:16px; border:1px solid var(--line); border-radius:18px; background:#fbfbff; }
+  .who-avatar{ width:48px; height:48px; flex:none; border-radius:50%; display:grid; place-items:center; color:#fff; font-weight:700; font-size:19px;
+    background:linear-gradient(135deg,#6366f1,#a78bfa) center/cover no-repeat; }
+  .who-avatar.photo{ color:transparent; }
+  .who-meta{ min-width:0; }
+  .who-name{ font-weight:700; font-size:16px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+  .who-mail{ font-size:13.5px; color:var(--muted); margin-top:2px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+  .who-tag{ margin-left:auto; flex:none; font-size:12px; font-weight:700; color:var(--good); background:var(--good-soft); border-radius:999px; padding:5px 10px; }
+
+  .loc{ position:relative; margin-top:14px; height:150px; border-radius:18px; overflow:hidden; border:1px solid var(--line); background:var(--soft); }
+  .loc iframe{ width:100%; height:100%; border:0; opacity:0; transition:opacity .4s; filter:saturate(.85); }
+  .loc.loaded iframe{ opacity:1; }
+  .loc-skel{ position:absolute; inset:0; display:grid; place-items:center; font-size:13px; color:var(--faint); font-weight:600; }
+  .loc.loaded .loc-skel{ display:none; }
+  .loc-label{ position:absolute; left:10px; top:10px; font-size:12px; font-weight:600; color:var(--ink); background:rgba(255,255,255,.92);
+    border-radius:999px; padding:5px 10px; box-shadow:0 2px 8px rgba(30,27,75,.12); }
+
+  .bar{ margin-top:22px; height:6px; border-radius:999px; background:#e6e4f7; overflow:hidden; }
+  .bar i{ display:block; height:100%; width:0; border-radius:inherit; background:linear-gradient(90deg,#4f46e5,#a78bfa); }
+  .bar-row{ display:flex; justify-content:space-between; margin-top:8px; font-size:13px; font-weight:600; color:var(--muted); }
+  .bar-row b{ color:var(--accent); font-variant-numeric:tabular-nums; }
+
+  .btn{ display:inline-flex; align-items:center; gap:8px; margin-top:6px; padding:13px 22px; border-radius:999px; background:var(--accent); color:#fff;
+    font-weight:700; font-size:15px; text-decoration:none; box-shadow:0 12px 24px -12px rgba(79,70,229,.8); }
+  .btn:hover{ background:var(--accent-2); }
+  .notice-ico{ width:52px; height:52px; border-radius:16px; display:grid; place-items:center; background:var(--soft); color:var(--accent); }
+
+  .help{ margin-top:26px; font-size:13px; color:var(--faint); }
+  .help a{ color:var(--accent); font-weight:600; text-decoration:none; }
+
+  @media (max-width:820px){
+    .gate{ grid-template-columns:1fr; min-height:0; }
+    .side{ padding:24px; }
+    .aws-tile{ width:60px; height:60px; border-radius:16px; margin:24px 0 16px; }
+    .aws-tile img{ width:38px; height:38px; }
+    .side h1{ font-size:24px; }
+    .points{ display:none; }
+    .side-foot{ display:none; }
+    .main{ padding:28px 22px 26px; }
+    .main h2{ font-size:22px; }
+  }
+  @media (prefers-reduced-motion:reduce){ *{ animation:none !important; transition:none !important; } }
+</style>
+</head>
+<body>
+
+<div class="gate" id="card">
+  <aside class="side">
+    <div class="brand"><img src="../assets/vins-cloud-logo.png" alt="">Vins Cloud</div>
+    <div class="aws-tile"><img src="../assets/logos/azure.svg" alt="Microsoft Azure"></div>
+    <h1>Azure Sandbox</h1>
+    <p>A real Microsoft Azure portal in a safe, isolated subscription. Practise virtual machines, storage and networking without touching production.</p>
+    <ul class="points">
+      <li><i><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg></i>
+        <span><b>Secure session</b>Signed in with your Vins Cloud account</span></li>
+      <li><i><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3 4 6v6c0 4.5 3.4 8.3 8 9 4.6-.7 8-4.5 8-9V6z"/><path d="m9 12 2 2 4-4"/></svg></i>
+        <span><b>Guardrails applied</b>Safe limits keep your lab costs and resources in check</span></li>
+      <li><i><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg></i>
+        <span><b>Lab hours</b>Daily 9:10 AM – 7:30 PM IST</span></li>
+    </ul>
+    <div class="side-foot">Provided by Havins Technology</div>
+  </aside>
+
+  <main class="main">
+
+    <section class="view on" id="viewChecking" aria-live="polite">
+      <span class="eyebrow">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M21 12a9 9 0 1 1-6.2-8.6"/></svg>
+        Preparing access
+      </span>
+      <h2>Getting your sandbox ready</h2>
+      <p class="sub">This only takes a moment. We'll open the Azure portal for you automatically.</p>
+      <div class="steps">
+        <div class="step active" id="stepAuth">
+          <span class="dot"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg></span>
+          <span class="label">Verifying your session</span><span class="state">Checking…</span>
+        </div>
+        <div class="step" id="stepWifi">
+          <span class="dot"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg></span>
+          <span class="label">Securing your connection</span><span class="state">Waiting</span>
+        </div>
+        <div class="step" id="stepOpen">
+          <span class="dot"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg></span>
+          <span class="label">Opening the Azure portal</span><span class="state">Waiting</span>
+        </div>
+      </div>
+      <p class="help">Trouble getting in? <a href="mailto:info@havins.in">info@havins.in</a></p>
+    </section>
+
+    <section class="view" id="viewGranted" aria-live="polite">
+      <span class="eyebrow ok">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3 4 6v6c0 4.5 3.4 8.3 8 9 4.6-.7 8-4.5 8-9V6z"/><path d="m9 12 2 2 4-4"/></svg>
+        Access granted
+      </span>
+      <h2>Welcome back</h2>
+      <p class="sub">You're signed in. Your Azure portal is opening now.</p>
+      <div class="who">
+        <div class="who-avatar" id="whoAvatar">U</div>
+        <div class="who-meta">
+          <div class="who-name" id="whoName">User</div>
+          <div class="who-mail" id="whoMail"></div>
+        </div>
+        <span class="who-tag">Verified</span>
+      </div>
+      <div class="loc" id="locMap">
+        <iframe id="locMapFrame" title="Sign-in location" loading="lazy" referrerpolicy="no-referrer"></iframe>
+        <div class="loc-skel">Locating…</div>
+        <span class="loc-label" id="locLabel" hidden></span>
+      </div>
+      <div class="bar"><i id="goBar"></i></div>
+      <div class="bar-row"><span>Opening your Azure portal…</span><b id="goPct">0%</b></div>
+    </section>
+
+    <section class="view" id="viewNoSession">
+      <div class="notice-ico">
+        <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="8" cy="15" r="4"/><path d="m10.8 12.2 9.2-9.2M17 6l3 3M15 8l2 2"/></svg>
+      </div>
+      <h2>Please sign in first</h2>
+      <p class="sub">The Azure Sandbox uses your Vins Cloud sign-in. Sign in once, then open the sandbox from Hands-on.</p>
+      <a class="btn" href="../login.html">Sign in
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a>
+      <p class="help">Already signed in? <a href="../hand-on.html">Back to Hands-on</a></p>
+    </section>
+
+  </main>
+</div>
+
+<script>
+/* ══════════ presentation ══════════ */
+(function () {
+  const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  window._gate = {
+    show(id) {
+      document.querySelectorAll('.view').forEach(v => v.classList.remove('on'));
+      const v = document.getElementById(id);
+      if (v) v.classList.add('on');
+    },
+    step(id, state, text) {
+      const el = document.getElementById(id);
+      if (!el) return;
+      el.classList.remove('active', 'done', 'fail');
+      if (state) el.classList.add(state);
+      const s = el.querySelector('.state');
+      if (s && text) s.textContent = text;
+    },
+    bar(ms) {
+      const el = document.getElementById('goBar'), pct = document.getElementById('goPct');
+      if (!el) return;
+      if (reduce) { el.style.width = '100%'; if (pct) pct.textContent = '100%'; return; }
+      const t0 = performance.now();
+      const tick = () => {
+        const k = Math.min(1, (performance.now() - t0) / ms);
+        el.style.width = (k * 100) + '%';
+        if (pct) pct.textContent = Math.round(k * 100) + '%';
+        if (k < 1) requestAnimationFrame(tick);
+      };
+      tick();
+    }
+  };
+})();
+</script>
+
+<script type="module">
+/* ══════════════════════════════════════════════════════════════
+   AUTOMATIC SIGN-IN DETECTION
+   hand-on.html, dashboard.html and this page all use the same Firebase
+   project, so the session the student already has is picked up directly.
+   ══════════════════════════════════════════════════════════════ */
+import { initializeApp }   from "https://www.gstatic.com/firebasejs/12.12.1/firebase-app.js";
+import { getAnalytics }    from "https://www.gstatic.com/firebasejs/12.12.1/firebase-analytics.js";
+import { getAuth, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/12.12.1/firebase-auth.js";
+import {
+  getFirestore, doc, getDoc, setDoc, addDoc, collection, serverTimestamp
+} from "https://www.gstatic.com/firebasejs/12.12.1/firebase-firestore.js";
+
+const firebaseConfig = {
+  apiKey: "AIzaSyCnuw9gryQYmk3SXVyJyw9piH5VpuapDj4",
+  authDomain: "veera730pmoffline.firebaseapp.com",
+  projectId: "veera730pmoffline",
+  storageBucket: "veera730pmoffline.firebasestorage.app",
+  messagingSenderId: "302438121216",
+  appId: "1:302438121216:web:bb010db38d4225d656bde5",
+  measurementId: "G-624V2DN4F8"
+};
+
+const app  = initializeApp(firebaseConfig);
+try { getAnalytics(app); } catch (e) { /* analytics is optional */ }
+const auth = getAuth(app);
+const db   = getFirestore(app);
+
+const gate = window._gate;
+const $ = id => document.getElementById(id);
+
+/* ══ NETWORK DETAILS ══
+   Looked up only to record where each access came from (access log).
+   There is no WiFi / IP restriction any more: any network may open the console. */
+const NET_TIMEOUT_MS = 6000;
+
+async function fetchJSON(url){
+  const ctl = new AbortController();
+  const t = setTimeout(() => ctl.abort(), NET_TIMEOUT_MS);
+  try {
+    const res = await fetch(url, { signal: ctl.signal, cache: 'no-store' });
+    if(!res.ok) return null;
+    return await res.json();
+  } catch(e){ return null; }
+  finally { clearTimeout(t); }
+}
+
+async function lookupNetwork(){
+  const d1 = await fetchJSON('https://ipwho.is/');
+  if(d1 && d1.success !== false && d1.ip){
+    return { ip:d1.ip, city:d1.city||'', region:d1.region||'', country:d1.country||'', countryCode:d1.country_code||'',
+      postal:d1.postal||'', latitude:d1.latitude ?? null, longitude:d1.longitude ?? null,
+      isp:(d1.connection && d1.connection.isp)||'', org:(d1.connection && d1.connection.org)||'',
+      timezone:(d1.timezone && d1.timezone.id)||'', source:'ipwho.is' };
+  }
+  const d2 = await fetchJSON('https://ipapi.co/json/');
+  if(d2 && !d2.error && d2.ip){
+    return { ip:d2.ip, city:d2.city||'', region:d2.region||'', country:d2.country_name||'', countryCode:d2.country_code||'',
+      postal:d2.postal||'', latitude:d2.latitude ?? null, longitude:d2.longitude ?? null,
+      isp:d2.org||'', org:d2.org||'', timezone:d2.timezone||'', source:'ipapi.co' };
+  }
+  return null;
+}
+
+function placeLabel(net){
+  if(!net) return '';
+  return [net.city, net.region, net.country].filter(Boolean).join(', ');
+}
+
+function showLocationMap(net){
+  const wrap = $('locMap'), frame = $('locMapFrame');
+  if(!wrap || !frame) return;
+  const lat = net ? Number(net.latitude) : NaN, lon = net ? Number(net.longitude) : NaN;
+  if(!isFinite(lat) || !isFinite(lon)){ wrap.style.display = 'none'; return; }
+  const d = 0.02;
+  const bbox = [lon - d, lat - d, lon + d, lat + d].map(n => n.toFixed(5)).join('%2C');
+  frame.addEventListener('load', () => wrap.classList.add('loaded'), { once:true });
+  frame.src = 'https://www.openstreetmap.org/export/embed.html?bbox=' + bbox +
+              '&layer=mapnik&marker=' + lat.toFixed(5) + '%2C' + lon.toFixed(5);
+  const label = placeLabel(net);
+  if(label){ $('locLabel').textContent = label; $('locLabel').hidden = false; }
+}
+
+/* Writes one immutable log entry, and a last-seen summary on the profile. */
+async function recordAccess(user, net){
+  const entry = {
+    uid: user.uid, email: user.email || '', name: user.displayName || '',
+    sandbox: 'azure', page: (location.pathname.split('/').pop() || 'main.html'),
+    ip: net ? net.ip : null, city: net ? net.city : '', region: net ? net.region : '', country: net ? net.country : '',
+    countryCode: net ? net.countryCode : '', postal: net ? net.postal : '',
+    latitude: net ? net.latitude : null, longitude: net ? net.longitude : null,
+    isp: net ? net.isp : '', org: net ? net.org : '', ipTimezone: net ? net.timezone : '',
+    lookupSource: net ? net.source : 'unavailable',
+    userAgent: navigator.userAgent || '', language: navigator.language || '',
+    platform: (navigator.userAgentData && navigator.userAgentData.platform) || navigator.platform || '',
+    screen: (window.screen ? screen.width + 'x' + screen.height : ''),
+    deviceTimezone: (Intl.DateTimeFormat().resolvedOptions().timeZone) || '',
+    at: serverTimestamp()
+  };
+  await addDoc(collection(db, 'accessLogs'), entry);
+  await setDoc(doc(db, 'veeraUsers', user.uid), {
+    lastIp: entry.ip, lastCity: entry.city, lastRegion: entry.region, lastCountry: entry.country,
+    lastIsp: entry.isp, lastSandbox: entry.sandbox, lastSeenAt: serverTimestamp()
+  }, { merge: true });
+}
+
+const sleep = ms => new Promise(r => setTimeout(r, ms));
+const sessionCheck = new Promise(resolve => {
+  const stop = onAuthStateChanged(auth, user => { stop(); resolve(user || null); });
+});
+const netCheck = lookupNetwork();
+
+(async () => {
+  /* 1 — who is already signed in? */
+  gate.step('stepAuth', 'active', 'Checking…');
+  const user = await sessionCheck;
+  if (!user) {
+    gate.step('stepAuth', 'fail', 'Not signed in');
+    setTimeout(() => gate.show('viewNoSession'), 450);
+    return;
+  }
+  gate.step('stepAuth', 'done', 'Verified');
+
+  const name  = user.displayName || (user.email ? user.email.split('@')[0] : 'User');
+  $('whoName').textContent = name;
+  $('whoMail').textContent = user.email || '';
+  $('whoAvatar').textContent = name.trim().charAt(0).toUpperCase() || 'U';
+  getDoc(doc(db, 'veeraUsers', user.uid)).then(snap => {
+    const url = snap.exists() ? snap.data().photoURL : '';
+    if (url) { const av = $('whoAvatar'); av.style.backgroundImage = 'url("' + url + '")'; av.classList.add('photo'); }
+  }).catch(() => {});
+
+  /* 2 — secure connection: network details are only logged, never used to block */
+  gate.step('stepWifi', 'active', 'Securing…');
+  const net = await Promise.race([ netCheck, sleep(2500).then(() => null) ]);
+  const saved = netCheck.then(n => recordAccess(user, n))
+    .catch(e => console.error('Could not record this access:', e));
+  await sleep(350);
+  gate.step('stepWifi', 'done', 'Secured');
+
+  /* 3 — open the console */
+  const HOLD = 3000;
+  gate.step('stepOpen', 'active', 'Opening…');
+  await sleep(300);
+  gate.show('viewGranted');
+  gate.bar(HOLD);
+  showLocationMap(net);
+
+  await Promise.all([ sleep(HOLD), Promise.race([ saved, sleep(4000) ]) ]);
+  window.location.href = 'console.html';
+})();
+</script>
+
+<script type="text/javascript">
+  (function(c,l,a,r,i,t,y){
+    c[a]=c[a]||function(){(c[a].q=c[a].q||[]).push(arguments)};
+    t=l.createElement(r);t.async=1;t.src="https://www.clarity.ms/tag/"+i;
+    y=l.getElementsByTagName(r)[0];y.parentNode.insertBefore(t,y);
+  })(window, document, "clarity", "script", "wvhlpevow5");
+</script>
+
+<script type="text/javascript">
+  (function(e,c){if(!c.__SV){var l,h;window.mixpanel=c;c._i=[];c.init=function(q,r,f){function t(d,a){var g=a.split(".");2==g.length&&(d=d[g[0]],a=g[1]);d[a]=function(){d.push([a].concat(Array.prototype.slice.call(arguments,0)))}}var b=c;"undefined"!==typeof f?b=c[f]=[]:f="mixpanel";b.people=b.people||[];b.toString=function(d){var a="mixpanel";"mixpanel"!==f&&(a+="."+f);d||(a+=" (stub)");return a};b.people.toString=function(){return b.toString(1)+".people (stub)"};l="disable time_event track track_pageview track_links track_forms track_with_groups add_group set_group remove_group register register_once alias unregister identify name_tag set_config reset opt_in_tracking opt_out_tracking has_opted_in_tracking has_opted_out_tracking clear_opt_in_out_tracking start_batch_senders start_session_recording stop_session_recording people.set people.set_once people.unset people.increment people.append people.union people.track_charge people.clear_charges people.delete_user people.remove".split(" ");
+  for(h=0;h<l.length;h++)t(b,l[h]);var n="set set_once union unset remove delete".split(" ");b.get_group=function(){function d(p){a[p]=function(){b.push([g,[p].concat(Array.prototype.slice.call(arguments,0))])}}for(var a={},g=["get_group"].concat(Array.prototype.slice.call(arguments,0)),m=0;m<n.length;m++)d(n[m]);return a};c._i.push([q,r,f])};c.__SV=1.2;var k=e.createElement("script");k.type="text/javascript";k.async=!0;k.src="undefined"!==typeof MIXPANEL_CUSTOM_LIB_URL?MIXPANEL_CUSTOM_LIB_URL:"file:"===
+  e.location.protocol&&"//cdn.mxpnl.com/libs/mixpanel-2-latest.min.js".match(/^\/\//)?"https://cdn.mxpnl.com/libs/mixpanel-2-latest.min.js":"//cdn.mxpnl.com/libs/mixpanel-2-latest.min.js";e=e.getElementsByTagName("script")[0];e.parentNode.insertBefore(k,e)}})(document,window.mixpanel||[])
+
+  mixpanel.init('89c48b1d28413f9f6d544345a141e8c0', {
+    autocapture: true,
+    record_sessions_percent: 100,
+    api_host: 'https://api-eu.mixpanel.com',
+  })
+</script>
+</body>
+</html>

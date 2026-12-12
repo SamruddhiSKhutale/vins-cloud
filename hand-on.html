@@ -795,22 +795,22 @@ html body dialog.sbx-dlg[open]{ position:fixed !important; inset:0 !important; m
 <div class="sbx-actions"><a href="policy.html" class="sbx-btn sbx-learn js-policy">Learn More <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 17 17 7M9 7h8v8"/></svg></a><button type="button" class="sbx-btn sbx-open js-open">Open Sandbox</button></div>
 </div></div>
 
-<div class="card cloud3 sbx azure coming-soon" aria-disabled="true">
-<div class="banner sbx-banner"><span class="sbx-dots d1"></span><span class="sbx-dots d2"></span><div class="sbx-tile"><div class="sbx-face"><img class="banner-logo" src="assets/logos/azure.svg" alt="Microsoft Azure"></div></div><div class="banner-status soon"><span class="banner-status-dot"></span><span class="bs-txt">COMING SOON</span></div></div>
+<div class="card cloud3 sbx azure" data-start="09:00" data-end="19:30" data-href="azure/main.html" tabindex="0" role="link">
+<div class="banner sbx-banner"><span class="sbx-dots d1"></span><span class="sbx-dots d2"></span><div class="sbx-tile"><div class="sbx-face"><img class="banner-logo" src="assets/logos/azure.svg" alt="Microsoft Azure"></div></div></div>
 <div class="card-body">
 <h3 class="sbx-title">Azure Sandbox</h3>
 <p class="card-desc">Get hands-on with a Microsoft Azure sandbox and learn by building virtual machines, storage and networks.</p>
 <div class="sbx-meta"><svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg> 9:10 AM – 7:30 PM IST · 4-hour sessions</div>
-<div class="sbx-actions"><a href="policy.html" class="sbx-btn sbx-learn js-policy">Learn More <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 17 17 7M9 7h8v8"/></svg></a><button type="button" class="sbx-btn sbx-open" data-cloud="azure" title="Opening shortly for your plan">Open Sandbox</button></div>
+<div class="sbx-actions"><a href="policy.html" class="sbx-btn sbx-learn js-policy">Learn More <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 17 17 7M9 7h8v8"/></svg></a><button type="button" class="sbx-btn sbx-open js-open">Open Sandbox</button></div>
 </div></div>
 
-<div class="card cloud3 sbx gcp coming-soon" aria-disabled="true">
-<div class="banner sbx-banner"><span class="sbx-dots d1"></span><span class="sbx-dots d2"></span><div class="sbx-tile"><div class="sbx-face"><img class="banner-logo" src="assets/logos/google-cloud-icon.svg" alt="Google Cloud"></div></div><div class="banner-status soon"><span class="banner-status-dot"></span><span class="bs-txt">COMING SOON</span></div></div>
+<div class="card cloud3 sbx gcp" data-start="09:00" data-end="19:30" data-href="gcp/main.html" tabindex="0" role="link">
+<div class="banner sbx-banner"><span class="sbx-dots d1"></span><span class="sbx-dots d2"></span><div class="sbx-tile"><div class="sbx-face"><img class="banner-logo" src="assets/logos/google-cloud-icon.svg" alt="Google Cloud"></div></div></div>
 <div class="card-body">
 <h3 class="sbx-title">Google Cloud Sandbox</h3>
 <p class="card-desc">Open a Google Cloud Platform sandbox session and try Compute Engine, Cloud Storage and VPC on your own.</p>
 <div class="sbx-meta"><svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg> 9:10 AM – 7:30 PM IST · 4-hour sessions</div>
-<div class="sbx-actions"><a href="policy.html" class="sbx-btn sbx-learn js-policy">Learn More <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 17 17 7M9 7h8v8"/></svg></a><button type="button" class="sbx-btn sbx-open" data-cloud="gcp" title="Opening shortly for your plan">Open Sandbox</button></div>
+<div class="sbx-actions"><a href="policy.html" class="sbx-btn sbx-learn js-policy">Learn More <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 17 17 7M9 7h8v8"/></svg></a><button type="button" class="sbx-btn sbx-open js-open">Open Sandbox</button></div>
 </div></div>
 
 </section>
@@ -1048,7 +1048,7 @@ if(window.feather)feather.replace({'stroke-width':1.5,width:14,height:14})});
 
 document.querySelectorAll('.btn').forEach(b=>b.addEventListener('click',addRipple));
 // the whole card is the click target; the Policy link opts out
-document.querySelectorAll('.card[data-href] .js-open').forEach(b=>b.addEventListener('click',function(e){e.preventDefault();e.stopPropagation();if(window.__openSbxDlg)window.__openSbxDlg('aws',this.closest('.card'));else launchSandbox(this.closest('.card'),e)}));
+document.querySelectorAll('.card[data-href] .js-open').forEach(b=>b.addEventListener('click',function(e){e.preventDefault();e.stopPropagation();if(window.__openSbxDlg)window.__openSbxDlg(['azure','gcp'].find(k=>this.closest('.card').classList.contains(k))||'aws',this.closest('.card'));else launchSandbox(this.closest('.card'),e)}));
 document.querySelectorAll('.card[data-href]').forEach(card=>{
 card.addEventListener('click',function(e){
   if(e.target.closest('a,button'))return;      // let Policy and the logo do their thing
@@ -1305,11 +1305,11 @@ else boot();
   d.addEventListener('click',function(e){if(e.target===d)d.close();});
   document.getElementById('sd-start').addEventListener('click',function(e){
     var note=document.getElementById('sd-note');
-    if(curKey==='aws'){
+    if(curCard && curCard.getAttribute('data-href')){
       if(curCard && !curCard.classList.contains('deactivated') && typeof launchSandbox==='function'){
         d.close(); launchSandbox(curCard,e); return;
       }
-      note.textContent='The AWS sandbox can be started during lab hours, daily 9:10 AM – 7:30 PM IST. Please come back then.';
+      note.textContent='The '+document.getElementById('sd-title').textContent+' can be started during lab hours, daily 9:10 AM – 7:30 PM IST. Please come back then.';
       return;
     }
     note.innerHTML='Your '+document.getElementById('sd-title').textContent+' is being prepared. Email <a href="mailto:info@havins.in">info@havins.in</a> to get access for your plan.';
