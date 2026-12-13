@@ -92,3 +92,45 @@ svg{ display:block; flex:none; }
 .crumb{ font-size:13.5px; color:var(--faint); font-weight:600; margin-bottom:14px; }
 .crumb a{ color:var(--muted); }
 .crumb a:hover{ color:var(--accent); }
+
+/* ═══ Glass + colour layer ═══ */
+:root{
+  --c-aws:#d97706; --c-aws-bg:#fff4e5;        /* validated categorical trio (light surface) */
+  --c-devops:#0d9488; --c-devops-bg:#e6f7f5;
+  --c-assess:#4f46e5; --c-assess-bg:#eef0ff;
+  --glass:rgba(255,255,255,.68); --glass-line:rgba(255,255,255,.85);
+}
+body{
+  background:#f3f2fb;
+  background-image:
+    radial-gradient(42vw 34vw at 0% 0%, rgba(167,139,250,.34), transparent 62%),
+    radial-gradient(36vw 30vw at 100% 4%, rgba(56,189,248,.22), transparent 60%),
+    radial-gradient(40vw 34vw at 88% 92%, rgba(244,114,182,.18), transparent 62%),
+    radial-gradient(38vw 32vw at 6% 96%, rgba(45,212,191,.18), transparent 62%);
+  background-attachment:fixed;
+}
+.card{
+  background:var(--glass);
+  -webkit-backdrop-filter:saturate(170%) blur(18px); backdrop-filter:saturate(170%) blur(18px);
+  border:1px solid var(--glass-line);
+  box-shadow:0 1px 0 rgba(255,255,255,.9) inset, 0 1px 2px rgba(30,27,75,.04), 0 10px 30px rgba(30,27,75,.07);
+}
+.tb{ background:rgba(255,255,255,.62); border-bottom-color:rgba(255,255,255,.8); }
+.tb-back{ display:inline-flex; align-items:center; gap:6px; height:34px; padding:0 12px; border-radius:999px; font-size:13px; font-weight:600; color:var(--muted); border:1px solid var(--line); background:rgba(255,255,255,.7); }
+.tb-back:hover{ color:var(--accent); border-color:#c9c4f2; }
+@media (max-width:620px){ .tb-back span{ display:none; } }
+/* area identity */
+[data-area="aws"]{ --ac:var(--c-aws); --ac-bg:var(--c-aws-bg); }
+[data-area="devops"]{ --ac:var(--c-devops); --ac-bg:var(--c-devops-bg); }
+[data-area="aws-devops"]{ --ac:var(--c-assess); --ac-bg:var(--c-assess-bg); }
+.adot{ display:inline-block; width:10px; height:10px; border-radius:3px; background:var(--ac,var(--accent)); flex:none; }
+.tb-nav a{ white-space:nowrap; }
+@media (max-width:560px){
+  .tb-in{ gap:8px; padding:0 12px; }
+  .brand{ font-size:0; gap:0; }
+  .brand img{ width:30px; height:30px; }
+  .tb-nav{ margin-left:2px; gap:0; }
+  .tb-nav a{ padding:7px 9px; font-size:13px; }
+  .tb-back{ padding:0 9px; }
+  .who-name{ display:none; }
+}

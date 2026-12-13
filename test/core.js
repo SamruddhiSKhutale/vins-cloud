@@ -55,11 +55,11 @@ function paintUser(u) {
 
 /* ── top bar (same on every page) ── */
 export function topbar(active) {
-  const links = [['index', '/test/', 'All tests'], ['results', '/test/results.html', 'My results'], ['dash', '/dashboard.html', 'Dashboard', 'hide-sm']];
+  const links = [['index', '/test/', 'All tests'], ['dash', '/test/dashboard.html', 'Dashboard'], ['results', '/test/results.html', 'My results']];
   return `<header class="tb"><div class="tb-in">
     <a class="brand" href="/test/"><img src="/assets/vins-cloud-logo.png" alt="">Vins Cloud <span>Assessments</span></a>
-    <nav class="tb-nav">${links.map(([k, h, t, c]) => `<a href="${h}" class="${k === active ? 'on' : ''} ${c || ''}">${t}</a>`).join('')}</nav>
-    <div class="tb-right"><div class="who" id="who"></div></div>
+    <nav class="tb-nav">${links.map(([k, h, t]) => `<a href="${h}" class="${k === active ? 'on' : ''}">${t}</a>`).join('')}</nav>
+    <div class="tb-right"><a class="tb-back" href="/dashboard.html" title="Back to Vins Cloud"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M19 12H5M11 6l-6 6 6 6"/></svg><span>Vins Cloud</span></a><div class="who" id="who"></div></div>
   </div></header>`;
 }
 
