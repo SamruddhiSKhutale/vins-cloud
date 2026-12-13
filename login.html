@@ -1540,7 +1540,9 @@ html body .lx-dialog .lx-dialog-close{ width:auto !important; height:auto !impor
     setLoading(false, 'Success');
     btnText.textContent = 'Success ✓';
     await successPulse();
-    window.location.href = 'dashboard.html';
+    // Return to the page that sent the user here (same-site paths only), else the dashboard.
+    const nextParam = new URLSearchParams(location.search).get('next') || '';
+    window.location.href = /^\/(?!\/)[\w\-\/.]*$/.test(nextParam) ? nextParam : 'dashboard.html';
   }
 
   // ── Google sign-in (existing Vins Cloud accounts only) ──

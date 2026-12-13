@@ -173,40 +173,17 @@ async function signedOut(message) {
     const tok = await portalSessionToken(locked.firebase);
     if (tok) return ssoSignIn(tok);
   }
-  const key = (p) => `${p.batch.id}:${p.mode}`;
-  const last = localStorage.getItem(LAST_SLOT);
-  const opts = (mode) => slots.filter((p) => p.mode === mode)
-    .map((p) => `<option value="${esc(key(p))}" ${key(p) === last ? 'selected' : ''}>${esc(p.batch.name)} · ${esc(mode === 'online' ? 'Online' : 'Offline')}</option>`).join('');
+  // No separate Test login: students use the main Vins Cloud sign-in only.
+  const loginUrl = '/login.html?next=' + encodeURIComponent(location.pathname);
+  if (!message) { location.replace(loginUrl); return; }
   render(`<section class="auth">
     <div class="auth-card">
       <div class="auth-brand"><img class="brand-mark lg logo" src="${esc(BASE)}logo.jpg" alt="Vins Cloud" width="96" height="96"><h1>Vins Cloud</h1><p class="tag">Learn. Practice. Assess. Improve.</p></div>
-      ${message ? `<div class="alert error" role="alert">${esc(message)}</div>` : ''}
-      <form id="slogin" class="form" novalidate>
-        ${locked ? `<input type="hidden" name="slot" value="${esc(key(locked))}"><p class="batch-lock">Batch: <strong>${esc(locked.batch.name)} · ${esc(locked.mode === 'online' ? 'Online' : 'Offline')}</strong></p>`
-    : `<label>Your batch<select name="slot" required><option value="">Select your batch</option>
-          <optgroup label="Online">${opts('online')}</optgroup><optgroup label="Offline">${opts('offline')}</optgroup></select></label>`}
-        <label>Email<input name="email" type="email" autocomplete="username" required></label>
-        <label>Password<input name="password" type="password" autocomplete="current-password" required></label>
-        <p class="form-error" id="serr" role="alert"></p>
-        <button class="btn primary block lg">Sign in</button>
-      </form>
-      <p class="small muted center admin-link"><a href="${esc(BASE)}admin/index.html">Admin sign in</a></p>
+      <div class="alert error" role="alert">${esc(message)}</div>
+      <p class="small muted center">Tests use your Vins Cloud account. There is no separate login.</p>
+      <a class="btn primary block lg" href="${esc(loginUrl)}">Sign in to Vins Cloud</a>
+      <p class="small muted center admin-link"><a href="/dashboard.html">Back to dashboard</a></p>
     </div></section>`);
-  const form = $('#slogin');
-  const slotOf = () => slots.find((p) => key(p) === form.slot.value);
-  form.addEventListener('submit', async (e) => {
-    e.preventDefault();
-    const btn = form.querySelector('button.primary'); const slot = slotOf();
-    $('#serr').textContent = '';
-    if (!slot) { $('#serr').textContent = 'Please select your batch.'; return; }
-    if (!form.email.value.trim() || !form.password.value) { $('#serr').textContent = 'Enter your email and password.'; return; }
-    btn.disabled = true;
-    try {
-      const idToken = await firebaseSignIn(slot.firebase, form.email.value.trim(), form.password.value);
-      localStorage.setItem(LAST_SLOT, key(slot));
-      await ssoSignIn(idToken);
-    } catch (err) { $('#serr').textContent = err.message; btn.disabled = false; }
-  });
 }
 
 function adminLogin(message) {
@@ -244,7 +221,10 @@ async function ssoSignIn(token) {
     return navigate();
   } catch (e) {
     auth.clear(); session.user = null;
-    return signedOut(e.message);
+    const msg = e && e.code === 'network'
+      ? 'Tests are not connected to this website yet. Please try again later or contact support@havins.in.'
+      : e.message;
+    return signedOut(msg);
   }
 }
 
