@@ -1,0 +1,348 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Assessment · Vins Cloud</title>
+<link rel="icon" type="image/png" href="/assets/vins-cloud-logo.png">
+<link rel="stylesheet" href="/test/app.css">
+<style>
+  /* intro */
+  .intro{ max-width:760px; margin:8px auto 0; padding:32px; }
+  .crumb{ font-size:13.5px; color:var(--faint); font-weight:600; margin-bottom:14px; }
+  .crumb a{ color:var(--muted); }
+  .facts{ display:grid; grid-template-columns:repeat(4,1fr); gap:10px; margin:22px 0; }
+  .fact{ padding:14px; border:1px solid var(--line); border-radius:var(--r-md); background:var(--soft); }
+  .fact b{ display:block; font-size:20px; letter-spacing:-.01em; }
+  .fact span{ font-size:12.5px; color:var(--muted); font-weight:600; }
+  .rules{ margin:0 0 24px; padding:0; list-style:none; display:grid; gap:8px; }
+  .rules li{ display:flex; gap:10px; font-size:14.5px; color:var(--ink-2); }
+  .rules li::before{ content:""; flex:none; width:6px; height:6px; margin-top:9px; border-radius:50%; background:var(--accent); }
+  .intro-actions{ display:flex; gap:10px; flex-wrap:wrap; }
+  .resume{ margin:0 0 18px; padding:12px 14px; border-radius:var(--r-md); background:var(--warn-bg); color:var(--warn); border:1px solid var(--warn-line); font-size:14px; font-weight:600; }
+  @media (max-width:640px){ .intro{ padding:22px; } .facts{ grid-template-columns:1fr 1fr; } }
+
+  /* exam */
+  .ex-bar{ position:sticky; top:60px; z-index:10; background:rgba(245,246,251,.94); -webkit-backdrop-filter:blur(10px); backdrop-filter:blur(10px); border-bottom:1px solid var(--line); }
+  .ex-bar-in{ max-width:1200px; margin:0 auto; padding:10px 20px; display:flex; align-items:center; gap:14px; }
+  .ex-title{ font-weight:700; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; min-width:0; }
+  .ex-title small{ display:block; font-size:12.5px; color:var(--faint); font-weight:600; }
+  .timer{ margin-left:auto; display:inline-flex; align-items:center; gap:8px; height:38px; padding:0 14px; border-radius:10px; background:#fff; border:1px solid var(--line); font:700 16px var(--mono); }
+  .timer.low{ color:var(--bad); border-color:var(--bad-line); background:var(--bad-bg); }
+  .progress{ height:3px; background:var(--line); }
+  .progress i{ display:block; height:100%; background:var(--accent); transition:width .25s; }
+  .exam{ display:grid; grid-template-columns:minmax(0,1fr) 300px; gap:22px; align-items:start; }
+  .qcard{ padding:28px; }
+  .qhead{ display:flex; align-items:center; justify-content:space-between; gap:10px; margin-bottom:12px; }
+  .qnum{ font-size:13px; font-weight:700; color:var(--accent); letter-spacing:.04em; text-transform:uppercase; }
+  .qtext{ font-size:19px; line-height:1.5; font-weight:600; margin:0 0 22px; letter-spacing:-.005em; }
+  .opts{ display:grid; gap:10px; }
+  .opt{ display:flex; align-items:flex-start; gap:14px; width:100%; text-align:left; padding:14px 16px; border:1.5px solid var(--line); border-radius:var(--r-md); background:#fff; cursor:pointer; font-size:15.5px; line-height:1.45; transition:border-color .12s, background .12s; }
+  .opt:hover{ border-color:#c9c4f2; background:#fcfcff; }
+  .opt .k{ flex:none; width:28px; height:28px; border-radius:8px; display:grid; place-items:center; font:700 13px var(--mono); background:var(--soft); color:var(--muted); }
+  .opt[aria-checked="true"]{ border-color:var(--accent); background:var(--tint); }
+  .opt[aria-checked="true"] .k{ background:var(--accent); color:#fff; }
+  .qfoot{ display:flex; align-items:center; gap:10px; margin-top:24px; flex-wrap:wrap; }
+  .qfoot .sp{ flex:1; }
+  .flag[aria-pressed="true"]{ color:var(--warn); border-color:var(--warn-line); background:var(--warn-bg); }
+  .side{ position:sticky; top:130px; padding:18px; }
+  .side h3{ margin:0 0 4px; font-size:14px; }
+  .legend{ display:flex; gap:12px; flex-wrap:wrap; font-size:12px; color:var(--muted); margin:8px 0 14px; }
+  .legend i{ display:inline-block; width:10px; height:10px; border-radius:3px; margin-right:5px; vertical-align:-1px; border:1px solid var(--line-2); }
+  .pal{ display:grid; grid-template-columns:repeat(6,1fr); gap:6px; max-height:46vh; overflow:auto; padding:2px; }
+  .pal button{ height:36px; border-radius:8px; border:1px solid var(--line-2); background:#fff; font:600 13px var(--mono); color:var(--muted); cursor:pointer; position:relative; }
+  .pal button.ans{ background:var(--tint); border-color:#c7c3f5; color:var(--accent); }
+  .pal button.flg::after{ content:""; position:absolute; top:3px; right:3px; width:7px; height:7px; border-radius:50%; background:#f59e0b; }
+  .pal button.cur{ outline:2px solid var(--accent); outline-offset:1px; }
+  .side-sum{ display:flex; justify-content:space-between; font-size:13px; color:var(--muted); margin:14px 0; font-weight:600; }
+  .kbd{ font-size:12px; color:var(--faint); margin-top:12px; }
+  .kbd kbd{ font:600 11px var(--mono); padding:1px 5px; border:1px solid var(--line-2); border-radius:4px; background:#fff; }
+  @media (max-width:960px){ .exam{ grid-template-columns:1fr; } .side{ position:static; } .pal{ grid-template-columns:repeat(10,1fr); max-height:none; } }
+  @media (max-width:560px){ .qcard{ padding:20px; } .qtext{ font-size:17px; } .pal{ grid-template-columns:repeat(7,1fr); } .ex-title small{ display:none; } }
+
+  /* result */
+  .res-top{ display:grid; grid-template-columns:auto minmax(0,1fr); gap:28px; align-items:center; padding:28px; }
+  .ring{ position:relative; width:150px; height:150px; }
+  .ring b{ position:absolute; inset:0; display:grid; place-items:center; font-size:34px; font-weight:800; letter-spacing:-.03em; }
+  .ring small{ position:absolute; left:0; right:0; bottom:40px; text-align:center; font-size:12.5px; color:var(--muted); font-weight:600; }
+  .verdict{ display:inline-flex; margin-bottom:8px; }
+  .res-grid{ display:grid; grid-template-columns:repeat(4,1fr); gap:10px; margin:18px 0 20px; }
+  .res-grid div{ padding:12px 14px; border-radius:var(--r-md); background:var(--soft); }
+  .res-grid b{ display:block; font-size:20px; }
+  .res-grid span{ font-size:12.5px; color:var(--muted); font-weight:600; }
+  .res-actions{ display:flex; gap:10px; flex-wrap:wrap; }
+  .saved{ margin-top:14px; font-size:13.5px; font-weight:600; }
+  .saved.ok{ color:var(--good); } .saved.err{ color:var(--bad); }
+  @media (max-width:700px){ .res-top{ grid-template-columns:1fr; justify-items:center; text-align:center; } .res-grid{ grid-template-columns:1fr 1fr; } .res-actions{ justify-content:center; } }
+  .rv-bar{ display:flex; align-items:center; gap:10px; flex-wrap:wrap; margin:28px 0 14px; }
+  .rv-bar h2{ margin-right:auto; }
+  .rv{ padding:20px 22px; margin-bottom:12px; }
+  .rv-h{ display:flex; gap:10px; align-items:center; margin-bottom:8px; }
+  .rv-q{ font-weight:600; font-size:16px; margin:0 0 12px; }
+  .rv-o{ display:flex; gap:10px; align-items:flex-start; padding:9px 12px; border-radius:10px; font-size:14.5px; margin-bottom:6px; border:1px solid transparent; }
+  .rv-o .k{ flex:none; font:700 12px var(--mono); width:22px; height:22px; border-radius:6px; display:grid; place-items:center; background:var(--soft); color:var(--muted); }
+  .rv-o.right{ background:var(--good-bg); border-color:var(--good-line); }
+  .rv-o.right .k{ background:#10b981; color:#fff; }
+  .rv-o.wrong{ background:var(--bad-bg); border-color:var(--bad-line); }
+  .rv-o.wrong .k{ background:#ef4444; color:#fff; }
+  .rv-o em{ margin-left:auto; font-style:normal; font-size:12px; font-weight:700; white-space:nowrap; }
+  .rv-o.right em{ color:var(--good); } .rv-o.wrong em{ color:var(--bad); }
+  .rv-x{ margin-top:10px; padding:10px 12px; border-radius:10px; background:var(--soft); font-size:14px; color:var(--ink-2); }
+  .rv-x b{ color:var(--ink); }
+</style>
+</head>
+<body>
+<div id="top"></div>
+<div id="exbar"></div>
+<main class="wrap" id="app"><div class="boot"><div><div class="spin"></div>Loading test…</div></div></main>
+
+<script type="module">
+import { requireUser, topbar, loadCatalog, loadBank, loadResult, saveAttempt, loadStats, $, $$, esc, fmtTime, fmtDur, fmtDate, toast, confirmBox, PASS } from '/test/core.js';
+$('#top').innerHTML = topbar('index');
+const KEYS = ['A', 'B', 'C', 'D', 'E', 'F'];
+const params = new URLSearchParams(location.search);
+const testId = params.get('t') || '';
+const reviewId = params.get('r') || '';
+
+const { user } = await requireUser();
+let cat, meta, bank;
+try {
+  cat = await loadCatalog();
+  meta = cat.byId[testId];
+  if (!meta) throw new Error('This test does not exist.');
+  bank = (await loadBank(testId)).questions;
+} catch (e) {
+  $('#app').innerHTML = `<div class="card intro"><h1 class="h1">Test not found</h1><p class="lead">${esc(e.message)}</p><div class="hero-cta" style="margin-top:20px"><a class="btn btn-primary" href="/test/">Back to all tests</a></div></div>`;
+  throw e;
+}
+document.title = `${meta.title} · Vins Cloud`;
+
+const STORE = `vins-test:${user.uid}:${testId}`;
+const shuffle = (a) => { a = a.slice(); for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
+const store = { get() { try { return JSON.parse(localStorage.getItem(STORE) || 'null'); } catch { return null; } }, set(v) { try { localStorage.setItem(STORE, JSON.stringify(v)); } catch {} }, clear() { try { localStorage.removeItem(STORE); } catch {} } };
+
+let S = null;       // live attempt state
+let tick = null;
+
+/* ───────────── review of a saved attempt (from My results) ───────────── */
+if (reviewId) {
+  const r = await loadResult(user.uid, reviewId).catch(() => null);
+  if (!r || r.testId !== testId) {
+    $('#app').innerHTML = `<div class="card intro"><h1 class="h1">Result not found</h1><p class="lead">This attempt could not be loaded.</p><div style="margin-top:20px"><a class="btn btn-primary" href="/test/results.html">Back to my results</a></div></div>`;
+  } else {
+    showResult(r, { fromHistory: true });
+  }
+} else {
+  intro();
+}
+
+/* ───────────── intro ───────────── */
+async function intro() {
+  $('#exbar').innerHTML = '';
+  const saved = store.get();
+  const stats = (await loadStats(user.uid))[testId];
+  $('#app').innerHTML = `<div class="card intro">
+    <div class="crumb"><a href="/test/">All tests</a> / <a href="/test/#${meta.area}">${esc(meta.areaName)}</a></div>
+    <div class="eyebrow">${esc(meta.areaName)}</div>
+    <h1 class="h1">${esc(meta.title)}</h1>
+    <p class="lead">${esc(meta.summary)}</p>
+    <div class="facts">
+      <div class="fact"><b>${meta.questions}</b><span>Questions</span></div>
+      <div class="fact"><b>${meta.minutes} min</b><span>Time limit</span></div>
+      <div class="fact"><b>${PASS}%</b><span>Pass mark</span></div>
+      <div class="fact"><b>${stats ? stats.best + '%' : '—'}</b><span>${stats ? `Your best · ${stats.attempts} attempt${stats.attempts === 1 ? '' : 's'}` : 'Your best'}</span></div>
+    </div>
+    ${saved ? `<div class="resume">You have an unfinished attempt (${Object.keys(saved.answers || {}).length} of ${saved.order.length} answered, ${fmtTime(saved.left)} left).</div>` : ''}
+    <ul class="rules">
+      <li>${meta.questions < meta.bankSize ? `${meta.questions} questions are picked at random from a bank of ${meta.bankSize}, so every attempt is different.` : `All ${meta.bankSize} questions, in a random order every attempt.`}</li>
+      <li>One correct answer per question. Skipped questions count as wrong.</li>
+      <li>You can move between questions and flag any to come back to before you submit.</li>
+      <li>The test submits automatically when the timer reaches zero.</li>
+      <li>Your score, every answer and the time taken are saved to your Vins Cloud account.</li>
+    </ul>
+    <div class="intro-actions">
+      ${saved ? `<button class="btn btn-primary btn-lg" id="resume">Resume attempt</button><button class="btn btn-lg" id="start">Start over</button>`
+              : `<button class="btn btn-primary btn-lg" id="start">Start test</button>`}
+      <a class="btn btn-ghost btn-lg" href="/test/">Back</a>
+    </div>
+  </div>`;
+  $('#start').addEventListener('click', async () => {
+    if (saved && !(await confirmBox({ title: 'Start over?', body: 'Your unfinished answers will be discarded.', ok: 'Start over' }))) return;
+    begin(null);
+  });
+  if (saved) $('#resume').addEventListener('click', () => begin(saved));
+}
+
+/* ───────────── exam ───────────── */
+function begin(saved) {
+  if (saved) S = saved;
+  else {
+    const picked = shuffle(bank.map((_, i) => i)).slice(0, meta.questions);
+    S = { order: picked, opt: picked.map((i) => shuffle(bank[i].options.map((_, k) => k))), answers: {}, flags: {}, cur: 0, left: meta.minutes * 60, startedAt: Date.now() };
+  }
+  store.set(S);
+  $('#exbar').innerHTML = `<div class="ex-bar"><div class="ex-bar-in">
+      <div class="ex-title">${esc(meta.title)}<small>${esc(meta.areaName)} · ${S.order.length} questions</small></div>
+      <div class="timer" id="timer" role="timer" aria-live="off"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="12" cy="13" r="8"/><path d="M12 9v4l2 2M9 2h6"/></svg><span id="tleft">${fmtTime(S.left)}</span></div>
+      <button class="btn btn-primary" id="submitTop">Submit</button>
+    </div><div class="progress"><i id="pbar"></i></div></div>`;
+  $('#app').innerHTML = `<div class="exam">
+    <section class="card qcard" id="qcard" aria-live="polite"></section>
+    <aside class="card side">
+      <h3>Questions</h3>
+      <div class="legend"><span><i style="background:var(--tint);border-color:#c7c3f5"></i>Answered</span><span><i></i>Not answered</span><span><i style="background:#f59e0b;border-color:#f59e0b;border-radius:50%"></i>Flagged</span></div>
+      <div class="pal" id="pal"></div>
+      <div class="side-sum"><span id="sumA"></span><span id="sumF"></span></div>
+      <button class="btn btn-primary" style="width:100%" id="submitSide">Submit test</button>
+      <p class="kbd"><kbd>A</kbd>–<kbd>D</kbd> answer · <kbd>←</kbd> <kbd>→</kbd> move · <kbd>F</kbd> flag</p>
+    </aside></div>`;
+  $('#pal').innerHTML = S.order.map((_, n) => `<button data-n="${n}" aria-label="Question ${n + 1}">${n + 1}</button>`).join('');
+  $('#pal').addEventListener('click', (e) => { const b = e.target.closest('[data-n]'); if (b) go(+b.dataset.n); });
+  $('#submitTop').addEventListener('click', submitAsk);
+  $('#submitSide').addEventListener('click', submitAsk);
+  document.addEventListener('keydown', keys);
+  window.addEventListener('beforeunload', guard);
+  clearInterval(tick);
+  let last = Date.now();
+  tick = setInterval(() => {
+    const now = Date.now(); S.left -= (now - last) / 1000; last = now;
+    if (S.left <= 0) { S.left = 0; paintTimer(); finish(true); return; }
+    paintTimer(); store.set(S);
+  }, 1000);
+  paint();
+}
+
+function guard(e) { if (S) { e.preventDefault(); e.returnValue = ''; } }
+function paintTimer() { const t = $('#tleft'); if (!t) return; t.textContent = fmtTime(S.left); $('#timer').classList.toggle('low', S.left <= 60); }
+
+function paint() {
+  const n = S.cur, qi = S.order[n], q = bank[qi], chosen = S.answers[n];
+  $('#qcard').innerHTML = `
+    <div class="qhead"><span class="qnum">Question ${n + 1} of ${S.order.length}</span>${q.tag ? `<span class="chip">${esc(q.tag)}</span>` : ''}</div>
+    <p class="qtext">${esc(q.q)}</p>
+    <div class="opts" role="radiogroup" aria-label="Answer options">
+      ${S.opt[n].map((k, pos) => `<button class="opt" role="radio" aria-checked="${chosen === k}" data-k="${k}"><span class="k">${KEYS[pos]}</span><span>${esc(q.options[k])}</span></button>`).join('')}
+    </div>
+    <div class="qfoot">
+      <button class="btn" id="prev" ${n === 0 ? 'disabled' : ''}>← Previous</button>
+      <button class="btn flag" id="flag" aria-pressed="${!!S.flags[n]}">${S.flags[n] ? 'Flagged' : 'Flag for review'}</button>
+      ${chosen !== undefined ? '<button class="btn btn-ghost" id="clear">Clear answer</button>' : ''}
+      <span class="sp"></span>
+      ${n < S.order.length - 1 ? '<button class="btn btn-primary" id="next">Next →</button>' : '<button class="btn btn-primary" id="fin">Review &amp; submit</button>'}
+    </div>`;
+  $$('.opt').forEach((b) => b.addEventListener('click', () => pick(+b.dataset.k)));
+  $('#prev').addEventListener('click', () => go(n - 1));
+  $('#flag').addEventListener('click', toggleFlag);
+  if ($('#clear')) $('#clear').addEventListener('click', () => { delete S.answers[n]; store.set(S); paint(); });
+  if ($('#next')) $('#next').addEventListener('click', () => go(n + 1));
+  if ($('#fin')) $('#fin').addEventListener('click', submitAsk);
+  const answered = Object.keys(S.answers).length, flagged = Object.values(S.flags).filter(Boolean).length;
+  $$('#pal button').forEach((b, i) => { b.className = (S.answers[i] !== undefined ? 'ans ' : '') + (S.flags[i] ? 'flg ' : '') + (i === n ? 'cur' : ''); });
+  $('#sumA').textContent = `${answered} of ${S.order.length} answered`;
+  $('#sumF').textContent = flagged ? `${flagged} flagged` : '';
+  $('#pbar').style.width = (answered / S.order.length * 100) + '%';
+}
+
+function pick(k) { S.answers[S.cur] = k; store.set(S); paint(); }
+function toggleFlag() { S.flags[S.cur] = !S.flags[S.cur]; store.set(S); paint(); }
+function go(n) { if (n < 0 || n >= S.order.length) return; S.cur = n; store.set(S); paint(); window.scrollTo({ top: 0, behavior: 'smooth' }); }
+function keys(e) {
+  if (!S || e.target.closest('input,textarea') || document.querySelector('.modal') || e.ctrlKey || e.metaKey || e.altKey) return;
+  const k = e.key.toUpperCase(), pos = KEYS.indexOf(k);
+  if (pos > -1 && pos < S.opt[S.cur].length) { pick(S.opt[S.cur][pos]); return; }
+  if (e.key === 'ArrowRight') go(S.cur + 1);
+  else if (e.key === 'ArrowLeft') go(S.cur - 1);
+  else if (k === 'F') toggleFlag();
+}
+
+async function submitAsk() {
+  const left = S.order.length - Object.keys(S.answers).length;
+  const flagged = Object.values(S.flags).filter(Boolean).length;
+  const body = left ? `<strong>${left} question${left === 1 ? ' is' : 's are'} not answered</strong> and will count as wrong.${flagged ? ` ${flagged} flagged.` : ''}`
+                    : `All ${S.order.length} questions are answered.${flagged ? ` ${flagged} still flagged for review.` : ''} You cannot change answers after submitting.`;
+  if (await confirmBox({ title: 'Submit your test?', body, ok: 'Submit test', cancel: 'Keep working' })) finish(false);
+}
+
+/* ───────────── finish + save ───────────── */
+async function finish(timedOut) {
+  if (!S) return;
+  clearInterval(tick); document.removeEventListener('keydown', keys); window.removeEventListener('beforeunload', guard);
+  const answers = S.order.map((qi, n) => { const c = S.answers[n]; return { q: qi, c: c === undefined ? -1 : c, ok: c === bank[qi].answer, f: !!S.flags[n] }; });
+  const correct = answers.filter((a) => a.ok).length, skipped = answers.filter((a) => a.c === -1).length;
+  const total = answers.length, percent = Math.round(correct / total * 100);
+  const attempt = {
+    testId, title: meta.title, area: meta.area, areaName: meta.areaName,
+    score: correct, total, percent, correct, wrong: total - correct - skipped, skipped,
+    passed: percent >= PASS, passMark: PASS, timedOut: !!timedOut,
+    durationSec: Math.round(meta.minutes * 60 - S.left), timeLimitSec: meta.minutes * 60,
+    answers
+  };
+  S = null; store.clear(); $('#exbar').innerHTML = '';
+  if (timedOut) toast('Time is up. Your test was submitted.', '');
+  showResult({ ...attempt, at: new Date() }, { saving: true });
+  try {
+    const id = await saveAttempt(user, attempt);
+    const s = $('#saved'); if (s) { s.className = 'saved ok'; s.textContent = '✓ Saved to your Vins Cloud account'; }
+    history.replaceState(null, '', `?t=${encodeURIComponent(testId)}&r=${id}`);
+  } catch (e) {
+    console.error(e);
+    const s = $('#saved'); if (s) { s.className = 'saved err'; s.textContent = 'Could not save this result. Check your connection and retake if needed.'; }
+  }
+}
+
+/* ───────────── result + review ───────────── */
+function showResult(r, { saving, fromHistory } = {}) {
+  $('#exbar').innerHTML = '';
+  const C = 2 * Math.PI * 62, pass = r.percent >= (r.passMark || PASS);
+  const color = pass ? '#10b981' : (r.percent >= 40 ? '#f59e0b' : '#ef4444');
+  $('#app').innerHTML = `
+    <div class="crumb"><a href="/test/">All tests</a> / <a href="/test/#${meta.area}">${esc(meta.areaName)}</a> / ${esc(meta.title)}</div>
+    <section class="card res-top">
+      <div class="ring" aria-label="Score ${r.percent} percent">
+        <svg viewBox="0 0 150 150" width="150" height="150"><circle cx="75" cy="75" r="62" fill="none" stroke="#eceaf8" stroke-width="12"/>
+          <circle cx="75" cy="75" r="62" fill="none" stroke="${color}" stroke-width="12" stroke-linecap="round" stroke-dasharray="${C}" stroke-dashoffset="${C * (1 - r.percent / 100)}" transform="rotate(-90 75 75)"/></svg>
+        <b>${r.percent}%</b><small>${r.correct} / ${r.total}</small>
+      </div>
+      <div>
+        <span class="chip ${pass ? 'good' : 'bad'} verdict">${pass ? 'Passed' : 'Not passed'} · pass mark ${r.passMark || PASS}%</span>
+        <h1 class="h1" style="margin-top:4px">${esc(meta.title)}</h1>
+        <p class="muted" style="margin:0">${fromHistory ? 'Attempt on ' + esc(fmtDate(r.at)) : (r.timedOut ? 'Submitted automatically when time ran out.' : 'Well done for finishing. Review your answers below.')}</p>
+        <div class="res-grid">
+          <div><b style="color:var(--good)">${r.correct}</b><span>Correct</span></div>
+          <div><b style="color:var(--bad)">${r.wrong}</b><span>Wrong</span></div>
+          <div><b>${r.skipped}</b><span>Skipped</span></div>
+          <div><b>${fmtDur(r.durationSec)}</b><span>Time taken</span></div>
+        </div>
+        <div class="res-actions">
+          <a class="btn btn-primary" href="/test/take.html?t=${encodeURIComponent(testId)}">Retake test</a>
+          <a class="btn" href="/test/results.html">My results</a>
+          <a class="btn btn-ghost" href="/test/#${meta.area}">All ${esc(meta.areaName)} tests</a>
+        </div>
+        ${saving ? '<div class="saved" id="saved">Saving your result…</div>' : ''}
+      </div>
+    </section>
+    <div class="rv-bar"><h2 class="h2">Answer review</h2>
+      <div class="filter" role="group" aria-label="Show">
+        ${[['all', 'All'], ['wrong', 'Wrong & skipped'], ['right', 'Correct'], ['flag', 'Flagged']].map(([k, l], i) => `<button class="btn" style="height:34px" data-rv="${k}" aria-pressed="${i === 0}">${l}</button>`).join('')}
+      </div></div>
+    <div id="rv"></div>`;
+  const draw = (mode) => {
+    const items = (r.answers || []).map((a, n) => ({ ...a, n })).filter((a) => mode === 'all' || (mode === 'wrong' && !a.ok) || (mode === 'right' && a.ok) || (mode === 'flag' && a.f));
+    $('#rv').innerHTML = items.length ? items.map((a) => {
+      const q = bank[a.q]; if (!q) return '';
+      return `<article class="card rv">
+        <div class="rv-h"><span class="qnum">Q${a.n + 1}</span>${a.ok ? '<span class="chip good">Correct</span>' : a.c === -1 ? '<span class="chip warn">Skipped</span>' : '<span class="chip bad">Wrong</span>'}${a.f ? '<span class="chip warn">Flagged</span>' : ''}${q.tag ? `<span class="chip">${esc(q.tag)}</span>` : ''}</div>
+        <p class="rv-q">${esc(q.q)}</p>
+        ${q.options.map((o, k) => `<div class="rv-o ${k === q.answer ? 'right' : (k === a.c ? 'wrong' : '')}"><span class="k">${KEYS[k]}</span><span>${esc(o)}</span>${k === q.answer ? '<em>Correct answer</em>' : (k === a.c ? '<em>Your answer</em>' : '')}</div>`).join('')}
+        ${q.explanation ? `<div class="rv-x"><b>Explanation:</b> ${esc(q.explanation)}</div>` : ''}
+      </article>`;
+    }).join('') : '<div class="card" style="padding:24px;text-align:center;color:var(--muted)">Nothing to show for this filter.</div>';
+  };
+  $$('[data-rv]').forEach((b) => b.addEventListener('click', () => { $$('[data-rv]').forEach((x) => x.setAttribute('aria-pressed', String(x === b))); $$('[data-rv]').forEach((x) => x.classList.toggle('btn-primary', x === b)); draw(b.dataset.rv); }));
+  $('[data-rv="all"]').classList.add('btn-primary');
+  draw('all');
+  window.scrollTo({ top: 0 });
+}
+</script>
+</body>
+</html>

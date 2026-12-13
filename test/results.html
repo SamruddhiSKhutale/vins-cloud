@@ -1,0 +1,105 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>My results · Vins Cloud</title>
+<link rel="icon" type="image/png" href="/assets/vins-cloud-logo.png">
+<link rel="stylesheet" href="/test/app.css">
+<style>
+  .head{ display:flex; align-items:flex-end; justify-content:space-between; gap:16px; flex-wrap:wrap; margin-bottom:22px; }
+  .kpis{ display:grid; grid-template-columns:repeat(4,1fr); gap:12px; margin-bottom:22px; }
+  .kpi{ padding:18px 20px; }
+  .kpi b{ display:block; font-size:28px; font-weight:750; letter-spacing:-.02em; }
+  .kpi span{ font-size:13px; color:var(--muted); font-weight:600; }
+  @media (max-width:820px){ .kpis{ grid-template-columns:1fr 1fr; } }
+  .areas{ display:grid; grid-template-columns:repeat(3,1fr); gap:12px; margin-bottom:26px; }
+  .area{ padding:18px 20px; }
+  .area h3{ margin:0 0 2px; font-size:15px; }
+  .area p{ margin:0 0 12px; font-size:13px; color:var(--muted); }
+  .meter{ height:8px; border-radius:999px; background:var(--soft); overflow:hidden; }
+  .meter i{ display:block; height:100%; background:linear-gradient(90deg,#4f46e5,#a78bfa); border-radius:inherit; }
+  .area-foot{ display:flex; justify-content:space-between; font-size:12.5px; color:var(--faint); font-weight:600; margin-top:8px; }
+  @media (max-width:820px){ .areas{ grid-template-columns:1fr; } }
+  .tools{ display:flex; gap:10px; align-items:center; flex-wrap:wrap; margin-bottom:12px; }
+  .tools h2{ margin-right:auto; }
+  .sel, .find{ height:40px; border:1px solid var(--line); border-radius:10px; background:#fff; padding:0 12px; font:inherit; font-size:14px; color:var(--ink); }
+  .find{ min-width:220px; }
+  .find:focus, .sel:focus{ outline:none; border-color:var(--accent); box-shadow:0 0 0 3px rgba(79,70,229,.12); }
+  .tbl-wrap{ overflow-x:auto; }
+  table{ width:100%; border-collapse:collapse; font-size:14px; }
+  th{ text-align:left; font-size:12px; letter-spacing:.05em; text-transform:uppercase; color:var(--faint); font-weight:700; padding:12px 16px; border-bottom:1px solid var(--line); background:#fbfbfe; white-space:nowrap; }
+  td{ padding:13px 16px; border-bottom:1px solid var(--line); vertical-align:middle; }
+  tr:last-child td{ border-bottom:0; }
+  tbody tr:hover td{ background:#fbfbff; }
+  td.t b{ display:block; font-weight:650; }
+  td.t span{ font-size:12.5px; color:var(--faint); }
+  .pct{ font-weight:750; font-variant-numeric:tabular-nums; }
+  .num{ font-variant-numeric:tabular-nums; white-space:nowrap; }
+  .empty{ padding:44px 20px; text-align:center; color:var(--muted); }
+  .empty .btn{ margin-top:14px; }
+</style>
+</head>
+<body>
+<div id="top"></div>
+<main class="wrap" id="app"><div class="boot"><div><div class="spin"></div>Loading your results…</div></div></main>
+
+<script type="module">
+import { requireUser, topbar, loadCatalog, loadResults, loadStats, $, esc, fmtDur, fmtDate, PASS } from '/test/core.js';
+$('#top').innerHTML = topbar('results');
+
+const { user } = await requireUser();
+const [cat, results, stats] = await Promise.all([loadCatalog(), loadResults(user.uid), loadStats(user.uid)]);
+
+const n = results.length;
+const avg = n ? Math.round(results.reduce((s, r) => s + (r.percent || 0), 0) / n) : 0;
+const passes = results.filter((r) => r.passed).length;
+const time = results.reduce((s, r) => s + (r.durationSec || 0), 0);
+
+$('#app').innerHTML = `
+  <div class="head">
+    <div><div class="eyebrow">My results</div><h1 class="h1">Your progress</h1><p class="lead">Every attempt you finish is saved here, with your answers and the time taken.</p></div>
+    <a class="btn btn-primary" href="/test/">Take a test</a>
+  </div>
+  <div class="kpis">
+    <div class="card kpi"><b>${n}</b><span>Attempts</span></div>
+    <div class="card kpi"><b>${n ? avg + '%' : '—'}</b><span>Average score</span></div>
+    <div class="card kpi"><b>${n ? Math.round(passes / n * 100) + '%' : '—'}</b><span>Pass rate (${PASS}%+)</span></div>
+    <div class="card kpi"><b>${n ? fmtDur(time) : '—'}</b><span>Time practising</span></div>
+  </div>
+  <div class="areas">${cat.areas.map((a) => {
+    const ids = a.tests.map((t) => t.id), took = ids.filter((id) => stats[id]), ok = took.filter((id) => stats[id].best >= PASS);
+    const best = took.length ? Math.round(took.reduce((s, id) => s + stats[id].best, 0) / took.length) : 0;
+    return `<div class="card area"><h3>${esc(a.name)}</h3><p>${took.length} of ${ids.length} tests attempted · ${ok.length} passed</p>
+      <div class="meter"><i style="width:${Math.round(ok.length / ids.length * 100)}%"></i></div>
+      <div class="area-foot"><span>${Math.round(ok.length / ids.length * 100)}% complete</span><span>${took.length ? 'Avg best ' + best + '%' : 'Not started'}</span></div></div>`;
+  }).join('')}</div>
+  <div class="tools">
+    <h2 class="h2">Attempt history</h2>
+    <select class="sel" id="fa" aria-label="Filter by area"><option value="">All areas</option>${cat.areas.map((a) => `<option value="${a.id}">${esc(a.name)}</option>`).join('')}</select>
+    <select class="sel" id="fp" aria-label="Filter by result"><option value="">All results</option><option value="1">Passed</option><option value="0">Not passed</option></select>
+    <input class="find" id="fq" type="search" placeholder="Search tests" aria-label="Search tests">
+  </div>
+  <div class="card tbl-wrap" id="tbl"></div>`;
+
+function draw() {
+  const fa = $('#fa').value, fp = $('#fp').value, fq = $('#fq').value.trim().toLowerCase();
+  const rows = results.filter((r) => (!fa || r.area === fa) && (fp === '' || String(Number(!!r.passed)) === fp) && (!fq || (r.title || '').toLowerCase().includes(fq)));
+  if (!n) { $('#tbl').innerHTML = `<div class="empty">You haven't finished a test yet.<br><a class="btn btn-primary" href="/test/">Browse tests</a></div>`; return; }
+  if (!rows.length) { $('#tbl').innerHTML = `<div class="empty">No attempts match these filters.</div>`; return; }
+  $('#tbl').innerHTML = `<table><thead><tr><th>Test</th><th>Date</th><th>Score</th><th>Result</th><th>Time</th><th></th></tr></thead><tbody>
+    ${rows.map((r) => `<tr>
+      <td class="t"><b>${esc(r.title)}</b><span>${esc(r.areaName || (cat.areas.find((a) => a.id === r.area) || {}).name || '')}</span></td>
+      <td class="num">${esc(fmtDate(r.at))}</td>
+      <td class="num"><span class="pct">${r.percent}%</span> <span class="muted">(${r.correct ?? r.score} / ${r.total})</span></td>
+      <td>${r.passed ? '<span class="chip good">Passed</span>' : '<span class="chip bad">Not passed</span>'}${r.timedOut ? ' <span class="chip warn">Time up</span>' : ''}</td>
+      <td class="num">${fmtDur(r.durationSec)}</td>
+      <td>${r.answers && cat.byId[r.testId] ? `<a class="btn" style="height:34px" href="/test/take.html?t=${encodeURIComponent(r.testId)}&r=${r.id}">Review</a>` : ''}</td>
+    </tr>`).join('')}</tbody></table>`;
+}
+['#fa', '#fp'].forEach((s) => $(s).addEventListener('change', draw));
+$('#fq').addEventListener('input', draw);
+draw();
+</script>
+</body>
+</html>

@@ -1,0 +1,782 @@
+{
+ "generatedAt": "2026-12-13T11:45:20.683Z",
+ "areas": [
+  {
+   "id": "aws",
+   "name": "AWS Cloud",
+   "blurb": "Topic-wise MCQs across the AWS Solutions Architect curriculum, from compute to serverless.",
+   "sections": [
+    {
+     "name": "Compute Services",
+     "topics": [
+      "aws/ec2-overview",
+      "aws/ec2-management",
+      "aws/elb",
+      "aws/billing-monitoring",
+      "aws/asg",
+      "aws/security-groups"
+     ]
+    },
+    {
+     "name": "Storage Services",
+     "topics": [
+      "aws/ebs-efs"
+     ]
+    },
+    {
+     "name": "Networking",
+     "topics": [
+      "aws/vpc",
+      "aws/vpc-controls"
+     ]
+    },
+    {
+     "name": "Object Storage",
+     "topics": [
+      "aws/s3",
+      "aws/s3-advanced",
+      "aws/s3-access"
+     ]
+    },
+    {
+     "name": "Identity & Access",
+     "topics": [
+      "aws/iam"
+     ]
+    },
+    {
+     "name": "Databases",
+     "topics": [
+      "aws/rds",
+      "aws/rds-operations",
+      "aws/dynamodb-apigateway"
+     ]
+    },
+    {
+     "name": "Security Services",
+     "topics": [
+      "aws/secrets-keys",
+      "aws/security-tools"
+     ]
+    },
+    {
+     "name": "Monitoring",
+     "topics": [
+      "aws/cloudwatch",
+      "aws/cloudwatch-advanced"
+     ]
+    },
+    {
+     "name": "Serverless",
+     "topics": [
+      "aws/lambda",
+      "aws/lambda-integrations"
+     ]
+    },
+    {
+     "name": "DNS & CDN",
+     "topics": [
+      "aws/route53",
+      "aws/cloudfront"
+     ]
+    }
+   ],
+   "tests": [
+    {
+     "id": "aws/asg",
+     "area": "aws",
+     "title": "Auto Scaling Group",
+     "summary": "ASG Concepts & Policies · Target Tracking Policy · Step & Scheduled Scaling",
+     "questions": 25,
+     "bankSize": 25,
+     "minutes": 15
+    },
+    {
+     "id": "aws/billing-monitoring",
+     "area": "aws",
+     "title": "Billing & Monitoring",
+     "summary": "AWS Billing Dashboard · Cost Explorer & Budgets · CloudWatch Alarms",
+     "questions": 25,
+     "bankSize": 25,
+     "minutes": 15
+    },
+    {
+     "id": "aws/cloudfront",
+     "area": "aws",
+     "title": "CloudFront",
+     "summary": "CloudFront Overview · Distributions & Invalidations · Origins & Origin Groups",
+     "questions": 25,
+     "bankSize": 27,
+     "minutes": 15
+    },
+    {
+     "id": "aws/cloudwatch-advanced",
+     "area": "aws",
+     "title": "CloudWatch Advanced",
+     "summary": "CloudWatch EventBridge · CloudWatch Alarms · Composite Alarms & Actions",
+     "questions": 25,
+     "bankSize": 25,
+     "minutes": 15
+    },
+    {
+     "id": "aws/cloudwatch",
+     "area": "aws",
+     "title": "CloudWatch Overview",
+     "summary": "Metrics, Logs & Dashboards · CloudWatch Agent · Log Groups & Insights",
+     "questions": 25,
+     "bankSize": 25,
+     "minutes": 15
+    },
+    {
+     "id": "aws/dynamodb-apigateway",
+     "area": "aws",
+     "title": "DynamoDB & API Gateway",
+     "summary": "DynamoDB Overview & Security · DynamoDB + Lambda Integration · Lambda, API Gateway Project",
+     "questions": 25,
+     "bankSize": 25,
+     "minutes": 15
+    },
+    {
+     "id": "aws/ebs-efs",
+     "area": "aws",
+     "title": "EBS / EFS",
+     "summary": "Elastic Block Storage (EBS) · EBS Volume Types & Snapshots · Elastic File Storage (EFS) · EBS vs EFS Comparison",
+     "questions": 25,
+     "bankSize": 25,
+     "minutes": 15
+    },
+    {
+     "id": "aws/ec2-management",
+     "area": "aws",
+     "title": "EC2 Instance Management",
+     "summary": "Instance Types & Key Pairs · EC2 Connect Methods · Elastic IP, Snapshots, User Data · Storage, AMI & Launch Template",
+     "questions": 25,
+     "bankSize": 25,
+     "minutes": 15
+    },
+    {
+     "id": "aws/ec2-overview",
+     "area": "aws",
+     "title": "EC2 Overview",
+     "summary": "EC2 Overview & Architecture · Instance Launch — Windows & Linux · AMIs and Launch Templates",
+     "questions": 25,
+     "bankSize": 25,
+     "minutes": 15
+    },
+    {
+     "id": "aws/elb",
+     "area": "aws",
+     "title": "Elastic Load Balancing (ELB)",
+     "summary": "ALB & NLB — Usage & Creation · Path-Based Routing (ALB) · Target Groups & LB Integration",
+     "questions": 25,
+     "bankSize": 25,
+     "minutes": 15
+    },
+    {
+     "id": "aws/iam",
+     "area": "aws",
+     "title": "IAM",
+     "summary": "Root Account vs IAM Users, MFA · Users, Groups, Roles & Policies · AWS CLI, IAM Roles · Managed, Custom & Inline Policies",
+     "questions": 25,
+     "bankSize": 25,
+     "minutes": 15
+    },
+    {
+     "id": "aws/lambda-integrations",
+     "area": "aws",
+     "title": "Lambda Integrations",
+     "summary": "Lambda Limitations · Lambda to RDS Connection · Lambda + DynamoDB + API Gateway",
+     "questions": 25,
+     "bankSize": 26,
+     "minutes": 15
+    },
+    {
+     "id": "aws/lambda",
+     "area": "aws",
+     "title": "Lambda",
+     "summary": "Lambda Overview & Config · Lambda Boto3 & Automation · Lambda Layers & Environment",
+     "questions": 25,
+     "bankSize": 27,
+     "minutes": 15
+    },
+    {
+     "id": "aws/rds-operations",
+     "area": "aws",
+     "title": "RDS Operations",
+     "summary": "RDS to EC2 & Local Connection · DB Creation, Tables & Queries · Read Replicas & Masters",
+     "questions": 25,
+     "bankSize": 25,
+     "minutes": 15
+    },
+    {
+     "id": "aws/rds",
+     "area": "aws",
+     "title": "RDS",
+     "summary": "Launching RDS Instances · RDS vs EC2 Database · RDS Proxy & ElastiCache",
+     "questions": 25,
+     "bankSize": 25,
+     "minutes": 15
+    },
+    {
+     "id": "aws/route53",
+     "area": "aws",
+     "title": "Route 53",
+     "summary": "DNS Records & Alias Config · Simple, Weighted, Failover RP · Geo Location & Latency Routing · Cross-Region High Availability",
+     "questions": 25,
+     "bankSize": 28,
+     "minutes": 15
+    },
+    {
+     "id": "aws/s3-access",
+     "area": "aws",
+     "title": "S3 Access",
+     "summary": "Cross-Account Access for S3 · Bucket Policies & ACLs · Pre-signed URLs & Access Points",
+     "questions": 25,
+     "bankSize": 25,
+     "minutes": 15
+    },
+    {
+     "id": "aws/s3-advanced",
+     "area": "aws",
+     "title": "S3 Advanced",
+     "summary": "Data Partitioning, Copying & Moving · Cross/Same-Region Replication · Lifecycle Management · Encryption, KMS, Static Hosting",
+     "questions": 25,
+     "bankSize": 25,
+     "minutes": 15
+    },
+    {
+     "id": "aws/s3",
+     "area": "aws",
+     "title": "S3 Fundamentals",
+     "summary": "What is S3? · Storage Classes & Versioning · Bucket ACL & Permissions",
+     "questions": 25,
+     "bankSize": 25,
+     "minutes": 15
+    },
+    {
+     "id": "aws/secrets-keys",
+     "area": "aws",
+     "title": "Secrets & Keys",
+     "summary": "AWS Secrets Manager · Key Management Service (KMS) · Secrets Rotation & Access",
+     "questions": 25,
+     "bankSize": 25,
+     "minutes": 15
+    },
+    {
+     "id": "aws/security-groups",
+     "area": "aws",
+     "title": "EC2 Security",
+     "summary": "Security Groups & NACLs · Security Groups & ACLs · VPC Endpoints & Transit Gateway",
+     "questions": 20,
+     "bankSize": 20,
+     "minutes": 15
+    },
+    {
+     "id": "aws/security-tools",
+     "area": "aws",
+     "title": "AWS Security Tools",
+     "summary": "ACM, Inspector, Trusted Advisor · Shield, WAF, CloudTrail · AWS Config, SNS, CloudFront · Global Accelerator",
+     "questions": 25,
+     "bankSize": 28,
+     "minutes": 15
+    },
+    {
+     "id": "aws/vpc-controls",
+     "area": "aws",
+     "title": "VPC Controls",
+     "summary": "Network ACLs & Route Tables · VPC Peering (Same/Cross-Region) · VPC Endpoints & Transit Gateway · Private EC2 via VPC Endpoint",
+     "questions": 25,
+     "bankSize": 25,
+     "minutes": 15
+    },
+    {
+     "id": "aws/vpc",
+     "area": "aws",
+     "title": "VPC Fundamentals",
+     "summary": "Networking Basics & IPs · CIDR Range & Subnet Calculations · Public & Private Subnets · IGW, NAT Gateway, Custom VPCs",
+     "questions": 25,
+     "bankSize": 25,
+     "minutes": 15
+    }
+   ]
+  },
+  {
+   "id": "devops",
+   "name": "DevOps",
+   "blurb": "Linux shell, Git, Docker, Kubernetes, Jenkins, Terraform, Ansible and the full CI/CD toolchain.",
+   "sections": [
+    {
+     "name": "DevOps Fundamentals",
+     "topics": [
+      "devops/devops-fundamentals"
+     ]
+    },
+    {
+     "name": "Shell Scripting",
+     "topics": [
+      "devops/shell-scripting"
+     ]
+    },
+    {
+     "name": "Web Servers",
+     "topics": [
+      "devops/web-servers"
+     ]
+    },
+    {
+     "name": "Version Control (Git)",
+     "topics": [
+      "devops/git-introduction",
+      "devops/git-repositories",
+      "devops/git-setup",
+      "devops/git-commands",
+      "devops/git-remotes",
+      "devops/git-branching"
+     ]
+    },
+    {
+     "name": "Build Tools & Code Quality",
+     "topics": [
+      "devops/maven",
+      "devops/sonarqube"
+     ]
+    },
+    {
+     "name": "CI/CD Pipelines",
+     "topics": [
+      "devops/jenkins-introduction",
+      "devops/jenkins-advanced",
+      "devops/jenkins-security",
+      "devops/jenkins-integrations",
+      "devops/gitlab-cicd",
+      "devops/github-actions"
+     ]
+    },
+    {
+     "name": "Containerization",
+     "topics": [
+      "devops/docker",
+      "devops/jfrog"
+     ]
+    },
+    {
+     "name": "Container Orchestration",
+     "topics": [
+      "devops/kubernetes",
+      "devops/kubernetes-deployments",
+      "devops/kubernetes-advanced"
+     ]
+    },
+    {
+     "name": "GitOps",
+     "topics": [
+      "devops/argocd"
+     ]
+    },
+    {
+     "name": "Monitoring",
+     "topics": [
+      "devops/grafana"
+     ]
+    },
+    {
+     "name": "Configuration Management",
+     "topics": [
+      "devops/ansible-introduction",
+      "devops/ansible-inventory",
+      "devops/ansible-playbooks"
+     ]
+    },
+    {
+     "name": "Infrastructure as Code",
+     "topics": [
+      "devops/terraform-introduction",
+      "devops/terraform-basics",
+      "devops/terraform-modules",
+      "devops/terraform-state",
+      "devops/terraform-advanced",
+      "devops/opentofu"
+     ]
+    },
+    {
+     "name": "Scripting",
+     "topics": [
+      "devops/python-devops"
+     ]
+    }
+   ],
+   "tests": [
+    {
+     "id": "devops/ansible-introduction",
+     "area": "devops",
+     "title": "Ansible Introduction",
+     "summary": "Ansible Server Configuration · Infrastructure Management · SSH Connection in Ansible Master",
+     "questions": 25,
+     "bankSize": 25,
+     "minutes": 15
+    },
+    {
+     "id": "devops/ansible-inventory",
+     "area": "devops",
+     "title": "Ansible Inventory & Commands",
+     "summary": "YAML Scripts & Host Inventory · Host & Group Variables · Ad-hoc Commands",
+     "questions": 25,
+     "bankSize": 25,
+     "minutes": 15
+    },
+    {
+     "id": "devops/ansible-playbooks",
+     "area": "devops",
+     "title": "Ansible Playbooks",
+     "summary": "Playbooks, Variables & Conditionals · Loops, Blocks & Handlers · Templates, Modules & Roles",
+     "questions": 25,
+     "bankSize": 25,
+     "minutes": 15
+    },
+    {
+     "id": "devops/argocd",
+     "area": "devops",
+     "title": "ArgoCD",
+     "summary": "ArgoCD Installation · Configurations & CD · GitOps Workflow",
+     "questions": 25,
+     "bankSize": 25,
+     "minutes": 15
+    },
+    {
+     "id": "devops/devops-fundamentals",
+     "area": "devops",
+     "title": "DevOps Overview",
+     "summary": "What is DevOps? & Market Trends · DevOps Engineer Skills · Delivery Pipeline & Ecosystem · Shell Script Basics",
+     "questions": 25,
+     "bankSize": 25,
+     "minutes": 15
+    },
+    {
+     "id": "devops/docker",
+     "area": "devops",
+     "title": "Docker",
+     "summary": "Docker Images, Containers & Engine · Docker CLI, Compose & Hub · Networking & Volumes · Multi-stage Dockerfiles",
+     "questions": 25,
+     "bankSize": 25,
+     "minutes": 15
+    },
+    {
+     "id": "devops/git-branching",
+     "area": "devops",
+     "title": "Branching & Merging",
+     "summary": "Branching Basics & Merging · Branch Management & Workflows · Remote Branches & Rebasing",
+     "questions": 25,
+     "bankSize": 25,
+     "minutes": 15
+    },
+    {
+     "id": "devops/git-commands",
+     "area": "devops",
+     "title": "Git Commands",
+     "summary": "Recording Changes to Repository · Viewing Commit History · Undoing Things & Git Forking",
+     "questions": 25,
+     "bankSize": 25,
+     "minutes": 15
+    },
+    {
+     "id": "devops/git-introduction",
+     "area": "devops",
+     "title": "Git Introduction",
+     "summary": "What is Git? How Git Works · Features & Git Workflow · Working Directory & Staging",
+     "questions": 25,
+     "bankSize": 25,
+     "minutes": 15
+    },
+    {
+     "id": "devops/git-remotes",
+     "area": "devops",
+     "title": "Git Remotes",
+     "summary": "Showing & Adding Remotes · Fetching, Pulling & Pushing · Inspecting, Removing & Renaming",
+     "questions": 25,
+     "bankSize": 25,
+     "minutes": 15
+    },
+    {
+     "id": "devops/git-repositories",
+     "area": "devops",
+     "title": "Git Repositories",
+     "summary": "Local Repository · Remote Repository",
+     "questions": 25,
+     "bankSize": 25,
+     "minutes": 15
+    },
+    {
+     "id": "devops/git-setup",
+     "area": "devops",
+     "title": "Git Setup",
+     "summary": "Installing Git · First-Time Git Setup · Getting a Git Repository",
+     "questions": 25,
+     "bankSize": 25,
+     "minutes": 15
+    },
+    {
+     "id": "devops/github-actions",
+     "area": "devops",
+     "title": "GitHub Actions",
+     "summary": "GitHub Actions Workflows · Actions, Jobs & Steps · Secrets & Environment Variables",
+     "questions": 25,
+     "bankSize": 25,
+     "minutes": 15
+    },
+    {
+     "id": "devops/gitlab-cicd",
+     "area": "devops",
+     "title": "GitLab CI/CD",
+     "summary": "GitLab CI/CD Pipelines · GitLab Runners & Stages · Pipeline Configuration (.gitlab-ci.yml)",
+     "questions": 25,
+     "bankSize": 25,
+     "minutes": 15
+    },
+    {
+     "id": "devops/grafana",
+     "area": "devops",
+     "title": "Grafana & Prometheus",
+     "summary": "Introduction to Continuous Monitoring · Installing & Configuring Grafana · Prometheus + K8s Integration · Grafana Objects & Dashboards",
+     "questions": 25,
+     "bankSize": 25,
+     "minutes": 15
+    },
+    {
+     "id": "devops/jenkins-advanced",
+     "area": "devops",
+     "title": "Jenkins Advanced",
+     "summary": "Master & Slave Node Config · Workspace Management · Securing Jenkins: Authentication",
+     "questions": 25,
+     "bankSize": 25,
+     "minutes": 15
+    },
+    {
+     "id": "devops/jenkins-integrations",
+     "area": "devops",
+     "title": "Jenkins Integrations",
+     "summary": "EC2, Lambda, S3, GitHub, Docker · JFrog, SonarQube, Kubernetes · Trivy, ArgoCD Integration",
+     "questions": 25,
+     "bankSize": 25,
+     "minutes": 15
+    },
+    {
+     "id": "devops/jenkins-introduction",
+     "area": "devops",
+     "title": "Jenkins Introduction",
+     "summary": "CI with Jenkins & Configuration · Jenkins Management · POLL SCM & Scheduled Builds",
+     "questions": 25,
+     "bankSize": 25,
+     "minutes": 15
+    },
+    {
+     "id": "devops/jenkins-security",
+     "area": "devops",
+     "title": "Jenkins Security & Plugins",
+     "summary": "Authorization & Confidentiality · Creating Users · SCM, Build & Test Plugins",
+     "questions": 25,
+     "bankSize": 25,
+     "minutes": 15
+    },
+    {
+     "id": "devops/jfrog",
+     "area": "devops",
+     "title": "JFrog Artifactory",
+     "summary": "JFrog Installation · Storing Artifacts into JFrog Repo · Push and Pull Steps",
+     "questions": 25,
+     "bankSize": 25,
+     "minutes": 15
+    },
+    {
+     "id": "devops/kubernetes-advanced",
+     "area": "devops",
+     "title": "Kubernetes Advanced",
+     "summary": "Helm Charts & Schedulers · Metric Server & K8s Volumes · EKS/AKS/GKE & EFK Stack · Helm Install & Deploy",
+     "questions": 25,
+     "bankSize": 25,
+     "minutes": 15
+    },
+    {
+     "id": "devops/kubernetes-deployments",
+     "area": "devops",
+     "title": "Kubernetes Deployments",
+     "summary": "Deployments, Services & Dashboard · HPA, Cluster Autoscaler & Ingress · Rolling Updates & K8s Probes · Service Accounts",
+     "questions": 25,
+     "bankSize": 25,
+     "minutes": 15
+    },
+    {
+     "id": "devops/kubernetes",
+     "area": "devops",
+     "title": "Kubernetes",
+     "summary": "Cluster Architecture & RBAC · Spinning up K8s on EC2 VMs · Exploring Cluster & YAML",
+     "questions": 25,
+     "bankSize": 25,
+     "minutes": 15
+    },
+    {
+     "id": "devops/maven",
+     "area": "devops",
+     "title": "Maven",
+     "summary": "Maven Installation & POM Builds · Build Lifecycle & Repositories · GroupID, ArtifactID, Dependencies · Maven Plugins",
+     "questions": 25,
+     "bankSize": 25,
+     "minutes": 15
+    },
+    {
+     "id": "devops/opentofu",
+     "area": "devops",
+     "title": "OpenTofu",
+     "summary": "OpenTofu Overview · Open-Source Terraform Alternative · Migration & Compatibility",
+     "questions": 25,
+     "bankSize": 25,
+     "minutes": 15
+    },
+    {
+     "id": "devops/python-devops",
+     "area": "devops",
+     "title": "Python for DevOps",
+     "summary": "Lists, Ranges & Tuples · Input/Output & OOP · Regular Expressions · Python Necessity in DevOps",
+     "questions": 25,
+     "bankSize": 25,
+     "minutes": 80
+    },
+    {
+     "id": "devops/shell-scripting",
+     "area": "devops",
+     "title": "Shell Scripting",
+     "summary": "Types of Shells & Variables · Types of Variables & Operators · Input Arguments",
+     "questions": 25,
+     "bankSize": 25,
+     "minutes": 15
+    },
+    {
+     "id": "devops/sonarqube",
+     "area": "devops",
+     "title": "SonarQube",
+     "summary": "Installation & Configuration · Code Scan & Dashboard · Maven + SonarQube Integration · Real-Time Use Cases",
+     "questions": 25,
+     "bankSize": 25,
+     "minutes": 15
+    },
+    {
+     "id": "devops/terraform-advanced",
+     "area": "devops",
+     "title": "Terraform Best Practices",
+     "summary": "Multi-Providers & Locals · For-loops, Conditionals & Best Practices · EKS, ECS & Fargate with TF · New Features of Terraform",
+     "questions": 25,
+     "bankSize": 25,
+     "minutes": 15
+    },
+    {
+     "id": "devops/terraform-basics",
+     "area": "devops",
+     "title": "Terraform Basics",
+     "summary": "Terraform Registry & Workflow · Custom Network & EC2 Creation · Variables, Outputs & User Data · Breaking Down main.tf",
+     "questions": 25,
+     "bankSize": 25,
+     "minutes": 15
+    },
+    {
+     "id": "devops/terraform-introduction",
+     "area": "devops",
+     "title": "Terraform Introduction",
+     "summary": "Infrastructure Automation · Providers, Resources & Syntax · Your First Script (main.tf)",
+     "questions": 25,
+     "bankSize": 25,
+     "minutes": 15
+    },
+    {
+     "id": "devops/terraform-modules",
+     "area": "devops",
+     "title": "Terraform Modules",
+     "summary": "Module Repositories · Terraform & Git Registry Modules · Root Module Lab Exercises",
+     "questions": 25,
+     "bankSize": 25,
+     "minutes": 15
+    },
+    {
+     "id": "devops/terraform-state",
+     "area": "devops",
+     "title": "Terraform State & Advanced",
+     "summary": "Remote State & Data Sources · Lifecycle Rules & Conditionals · RDS, Lambda, S3, IAM with TF · Provisioners & Null Resources",
+     "questions": 25,
+     "bankSize": 25,
+     "minutes": 15
+    },
+    {
+     "id": "devops/web-servers",
+     "area": "devops",
+     "title": "Apache & Tomcat",
+     "summary": "Apache Webserver Installation & Config · Tomcat Application Server · Tomcat Manager & App Management",
+     "questions": 25,
+     "bankSize": 25,
+     "minutes": 15
+    }
+   ]
+  },
+  {
+   "id": "aws-devops",
+   "name": "Assessments",
+   "blurb": "Longer mixed assessments that simulate a real exam across AWS and DevOps.",
+   "sections": [
+    {
+     "name": "Full assessments",
+     "topics": [
+      "aws-devops/git-terraform",
+      "aws-devops/kubernetes-test",
+      "aws-devops/test-aws",
+      "aws-devops/test-devops",
+      "aws-devops/test-mixed"
+     ]
+    }
+   ],
+   "tests": [
+    {
+     "id": "aws-devops/git-terraform",
+     "area": "aws-devops",
+     "title": "Git & Terraform Test",
+     "summary": "All Git and Terraform topics — Git, Terraform, and more. Full explanations on every question.",
+     "questions": 107,
+     "bankSize": 107,
+     "minutes": 80
+    },
+    {
+     "id": "aws-devops/kubernetes-test",
+     "area": "aws-devops",
+     "title": "Kubernetes Test",
+     "summary": "Sharp, fast-paced revision for last-minute prep for k8s.",
+     "questions": 100,
+     "bankSize": 100,
+     "minutes": 80
+    },
+    {
+     "id": "aws-devops/test-aws",
+     "area": "aws-devops",
+     "title": "AWS Test",
+     "summary": "All AWS topics — EC2, S3, VPC, IAM, Lambda, RDS, Route53, CloudWatch and more. Full explanations on every question.",
+     "questions": 110,
+     "bankSize": 110,
+     "minutes": 80
+    },
+    {
+     "id": "aws-devops/test-devops",
+     "area": "aws-devops",
+     "title": "DevOps Mock Test",
+     "summary": "Git, Docker, Kubernetes, Jenkins, Terraform, Ansible, SonarQube and more. Full explanations included.",
+     "questions": 110,
+     "bankSize": 110,
+     "minutes": 80
+    },
+    {
+     "id": "aws-devops/test-mixed",
+     "area": "aws-devops",
+     "title": "Full Course Test",
+     "summary": "All AWS & DevOps topics — the ultimate exam simulation with full explanations and scoring.",
+     "questions": 75,
+     "bankSize": 75,
+     "minutes": 80
+    }
+   ]
+  }
+ ]
+}
