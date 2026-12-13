@@ -63,7 +63,11 @@ async function portalSessionTokenInner(cfg) {
       } catch { db.close(); resolve(null); }
     };
   });
-  const user = await read();
+  // The main Vins Cloud login keeps its session in localStorage (browserLocalPersistence);
+  // older pages used IndexedDB. Check localStorage first, then IndexedDB.
+  let user = null;
+  try { user = JSON.parse(localStorage.getItem(key) || 'null'); } catch { user = null; }
+  if (!user?.stsTokenManager?.refreshToken) user = await read();
   const refresh = user?.stsTokenManager?.refreshToken;
   if (!refresh) return null;
   try {
