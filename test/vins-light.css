@@ -1,0 +1,56 @@
+/* Vins Cloud light theme for the MCQ tests (matches the dashboard:
+   light lilac background, white cards, navy text, indigo accents). */
+:root, html body {
+  --bg: #f6f7fc !important;
+  --surface: #ffffff !important;
+  --card: #ffffff !important;
+  --text: #1e1b4b !important;
+  --muted: #585581 !important;
+  --border: rgba(79, 70, 229, .14) !important;
+  --border2: rgba(79, 70, 229, .24) !important;
+  --accent: #4f46e5 !important;
+  --neutral: #4f46e5 !important;
+  --correct: #059669 !important;
+  --wrong: #dc2626 !important;
+}
+html { background: #f6f7fc !important; color-scheme: light !important; }
+html body {
+  background-color: #f6f7fc !important;
+  background-image:
+    radial-gradient(40vw 40vw at 8% 6%, rgba(167, 139, 250, .28), transparent 60%),
+    radial-gradient(38vw 38vw at 92% 12%, rgba(129, 140, 248, .22), transparent 60%),
+    radial-gradient(42vw 42vw at 85% 88%, rgba(240, 171, 252, .18), transparent 62%) !important;
+  background-attachment: fixed !important;
+  color: #1e1b4b !important;
+}
+
+/* "Result saved" note */
+#vins-test-note {
+  position: fixed; left: 50%; bottom: 24px; z-index: 9999;
+  transform: translateX(-50%) translateY(16px); opacity: 0; pointer-events: none;
+  max-width: calc(100% - 32px); padding: 12px 18px; border-radius: 999px;
+  font: 600 14px/1.4 -apple-system, BlinkMacSystemFont, "Inter", "Segoe UI", Roboto, sans-serif;
+  box-shadow: 0 12px 30px -12px rgba(30, 27, 75, .45); transition: opacity .25s, transform .25s;
+}
+#vins-test-note.show { opacity: 1; transform: translateX(-50%); }
+#vins-test-note.ok { background: #ecfdf5; color: #065f46; border: 1px solid #a7f3d0; }
+#vins-test-note.err { background: #fef2f2; color: #991b1b; border: 1px solid #fecaca; }
+
+/* Top bar: frosted white instead of near-black */
+html body .topbar {
+  background: rgba(255, 255, 255, .82) !important;
+  -webkit-backdrop-filter: saturate(180%) blur(16px); backdrop-filter: saturate(180%) blur(16px);
+  border-bottom: 1px solid rgba(79, 70, 229, .12) !important;
+}
+/* White text on filled indigo / green buttons and chips (were black) */
+html body .nav-btn.primary,
+html body .option.correct-ans .option-letter,
+html body .nav-item.correct { color: #ffffff !important; }
+/* Dark badge on the hub pages */
+html body .mcq-badge, html body .badge, html body .logo-badge { background: #eef0ff !important; color: #4f46e5 !important; border-color: rgba(79, 70, 229, .2) !important; }
+/* Headlines: indigo to lilac like the rest of Vins Cloud */
+html body h1 {
+  background: linear-gradient(110deg, #4f46e5 10%, #7c6cf6 55%, #a78bfa 100%) !important;
+  -webkit-background-clip: text !important; background-clip: text !important;
+  -webkit-text-fill-color: transparent !important; color: transparent !important;
+}
