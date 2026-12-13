@@ -134,3 +134,27 @@ body{
   .tb-back{ padding:0 9px; }
   .who-name{ display:none; }
 }
+
+/* ═══ White + light-blue theme (overrides the earlier colour layer) ═══ */
+:root{
+  --ink:#0f1e3d; --ink-2:#2b3a5c; --muted:#4a5a7a; --faint:#5f6f8e;
+  --line:#e2ebf7; --line-2:#d3e0f2; --soft:#f3f8ff; --tint:#e8f1ff;
+  --accent:#2563eb; --accent-2:#1d4ed8;
+  --c-aws:#2563eb; --c-aws-bg:#e8f1ff;
+  --c-devops:#2563eb; --c-devops-bg:#e8f1ff;
+  --c-assess:#2563eb; --c-assess-bg:#e8f1ff;
+  --glass:rgba(255,255,255,.86); --glass-line:#e2ebf7;
+}
+body{
+  background:#ffffff;
+  background-image:
+    radial-gradient(60vw 36vw at 50% -6%, rgba(191,219,254,.55), transparent 65%),
+    radial-gradient(34vw 30vw at 100% 30%, rgba(219,234,254,.55), transparent 62%),
+    radial-gradient(34vw 30vw at 0% 70%, rgba(224,242,254,.6), transparent 62%);
+  background-attachment:fixed;
+}
+.card{ box-shadow:0 1px 2px rgba(15,30,61,.04), 0 8px 24px rgba(37,99,235,.07); }
+.tb{ background:rgba(255,255,255,.86); border-bottom-color:#e2ebf7; }
+.chip.accent{ background:#e8f1ff; color:#1d4ed8; }
+.btn-primary{ box-shadow:0 8px 18px -10px rgba(37,99,235,.8); }
+.av{ background:linear-gradient(135deg,#3b82f6,#60a5fa) center/cover no-repeat; }
