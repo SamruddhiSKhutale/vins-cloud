@@ -5,6 +5,10 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Test dashboard · Vins Cloud</title>
 <link rel="icon" type="image/png" href="/assets/vins-cloud-logo.png">
+<script>
+  if (/[?&]embed=1(&|$)/.test(location.search)) document.documentElement.classList.add('embed');
+  else location.replace('/dashboard.html#tests');
+</script>
 <link rel="stylesheet" href="/test/app.css">
 <style>
   .viz{ --ink-1:#1e1b4b; --ink-2:#585581; --ink-3:#6b6894; --grid:rgba(37,99,235,.10); --axis:rgba(30,27,75,.25);
@@ -61,6 +65,11 @@
   .vtable summary{ cursor:pointer; color:var(--muted); font-weight:600; }
   .vtable table{ width:100%; border-collapse:collapse; margin-top:8px; }
   .vtable td, .vtable th{ padding:5px 8px; border-bottom:1px solid var(--line); text-align:left; }
+  /* embedded in the main dashboard */
+  html.embed, html.embed body{ background:transparent !important; background-image:none !important; min-height:0 !important; }
+  html.embed #top, html.embed .head{ display:none !important; }
+  html.embed .wrap{ max-width:none; padding:2px 2px 8px; }
+  html.embed .boot{ min-height:200px; }
 </style>
 </head>
 <body>

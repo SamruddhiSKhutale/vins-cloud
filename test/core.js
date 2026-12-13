@@ -55,7 +55,7 @@ function paintUser(u) {
 
 /* ── top bar (same on every page) ── */
 export function topbar(active) {
-  const links = [['index', '/test/', 'All tests'], ['dash', '/test/dashboard.html', 'Dashboard'], ['results', '/test/results.html', 'My results']];
+  const links = [['index', '/test/', 'All tests'], ['results', '/test/results.html', 'My results']];
   return `<header class="tb"><div class="tb-in">
     <a class="brand" href="/test/"><img src="/assets/vins-cloud-logo.png" alt="">Vins Cloud <span>Assessments</span></a>
     <nav class="tb-nav">${links.map(([k, h, t]) => `<a href="${h}" class="${k === active ? 'on' : ''}">${t}</a>`).join('')}</nav>

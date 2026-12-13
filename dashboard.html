@@ -2285,6 +2285,8 @@ header::before{ display:none !important; }
 <style data-dash-analytics>
 .dash-analytics{ width:100%; max-width:1080px; }
 #dash-analytics-frame{ display:block; width:100%; height:1500px; border:0; background:transparent; color-scheme:light; }
+#dash-tests-frame{ display:block; width:100%; height:900px; border:0; background:transparent; color-scheme:light; }
+.dash-tests{ width:100%; max-width:1080px; margin-top:28px; scroll-margin-top:80px; }
 </style>
 <style data-no-analytics-btn>#analytics-btn, .hbtn-analytics{display:none !important;}</style>
 <style data-plan-menu>
@@ -2700,6 +2702,32 @@ header::before{ display:none !important; }
         try { new ResizeObserver(fit).observe(f.contentDocument.body); } catch (e) {}
         // links inside the analytics view open in the full window
         try { var b = f.contentDocument.createElement('base'); b.target = '_top'; f.contentDocument.head.appendChild(b); } catch (e) {}
+      });
+      setInterval(fit, 1500);
+      window.addEventListener('resize', fit);
+    })();
+    </script>
+
+    <div class="dash-tests" id="tests">
+      <div class="dash-section-title">Your test performance</div>
+      <iframe id="dash-tests-frame" src="test/dashboard.html?embed=1&v=1" title="Your test performance" scrolling="no" loading="lazy"></iframe>
+    </div>
+    <script>
+    (function(){
+      var f = document.getElementById('dash-tests-frame');
+      function fit(){
+        try {
+          var doc = f.contentDocument; if (!doc || !doc.body) return;
+          var box = doc.getElementById('app') || doc.body;
+          var h = Math.ceil(box.getBoundingClientRect().height) + 8;
+          if (h > 120 && Math.abs(h - f.offsetHeight) > 4) f.style.height = h + 'px';
+        } catch (e) {}
+      }
+      f.addEventListener('load', function(){
+        fit();
+        try { new ResizeObserver(fit).observe(f.contentDocument.body); } catch (e) {}
+        try { var b = f.contentDocument.createElement('base'); b.target = '_top'; f.contentDocument.head.appendChild(b); } catch (e) {}
+        if (location.hash === '#tests') setTimeout(function(){ document.getElementById('tests').scrollIntoView({ behavior:'smooth' }); }, 400);
       });
       setInterval(fit, 1500);
       window.addEventListener('resize', fit);
