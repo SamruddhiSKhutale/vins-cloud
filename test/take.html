@@ -42,6 +42,28 @@
   .opt .k{ flex:none; width:28px; height:28px; border-radius:8px; display:grid; place-items:center; font:700 13px var(--mono); background:var(--soft); color:var(--muted); }
   .opt[aria-checked="true"]{ border-color:var(--accent); background:var(--tint); }
   .opt[aria-checked="true"] .k{ background:var(--accent); color:#fff; }
+  /* instant feedback once answered */
+  .opts.locked .opt{ cursor:default; }
+  .opts.locked .opt:hover{ border-color:var(--line); background:#fff; }
+  .opt .tag{ margin-left:auto; flex:none; align-self:center; font-size:12px; font-weight:700; white-space:nowrap; }
+  .opts.locked .opt.right{ border-color:#34d399; background:var(--good-bg); }
+  .opts.locked .opt.right .k{ background:#10b981; color:#fff; }
+  .opts.locked .opt.right .tag{ color:var(--good); }
+  .opts.locked .opt.wrong{ border-color:#f87171; background:var(--bad-bg); }
+  .opts.locked .opt.wrong .k{ background:#ef4444; color:#fff; }
+  .opts.locked .opt.wrong .tag{ color:var(--bad); }
+  .opts.locked .opt.dim{ opacity:.6; }
+  .fb{ margin-top:18px; border-radius:var(--r-md); padding:16px 18px; border:1px solid; animation:fbIn .2s ease; }
+  .fb.ok{ background:var(--good-bg); border-color:var(--good-line); }
+  .fb.no{ background:var(--bad-bg); border-color:var(--bad-line); }
+  .fb-h{ display:flex; align-items:center; gap:8px; font-weight:700; font-size:15px; margin-bottom:6px; }
+  .fb.ok .fb-h{ color:var(--good); } .fb.no .fb-h{ color:var(--bad); }
+  .fb-ans{ font-size:14px; color:var(--ink-2); margin-bottom:6px; }
+  .fb-ex{ font-size:14.5px; color:var(--ink-2); line-height:1.55; }
+  .fb-ex b{ color:var(--ink); }
+  @keyframes fbIn{ from{ opacity:0; transform:translateY(4px); } to{ opacity:1; transform:none; } }
+  .live{ display:flex; gap:8px; }
+  @media (max-width:560px){ .live .chip{ height:24px; font-size:12px; } }
   .qfoot{ display:flex; align-items:center; gap:10px; margin-top:24px; flex-wrap:wrap; }
   .qfoot .sp{ flex:1; }
   .flag[aria-pressed="true"]{ color:var(--warn); border-color:var(--warn-line); background:var(--warn-bg); }
@@ -51,13 +73,15 @@
   .legend i{ display:inline-block; width:10px; height:10px; border-radius:3px; margin-right:5px; vertical-align:-1px; border:1px solid var(--line-2); }
   .pal{ display:grid; grid-template-columns:repeat(6,1fr); gap:6px; max-height:46vh; overflow:auto; padding:2px; }
   .pal button{ height:36px; border-radius:8px; border:1px solid var(--line-2); background:#fff; font:600 13px var(--mono); color:var(--muted); cursor:pointer; position:relative; }
-  .pal button.ans{ background:var(--tint); border-color:#c7c3f5; color:var(--accent); }
+  .pal button.ok{ background:#10b981; border-color:#10b981; color:#fff; }
+  .pal button.bad{ background:#ef4444; border-color:#ef4444; color:#fff; }
   .pal button.flg::after{ content:""; position:absolute; top:3px; right:3px; width:7px; height:7px; border-radius:50%; background:#f59e0b; }
   .pal button.cur{ outline:2px solid var(--accent); outline-offset:1px; }
   .side-sum{ display:flex; justify-content:space-between; font-size:13px; color:var(--muted); margin:14px 0; font-weight:600; }
   .kbd{ font-size:12px; color:var(--faint); margin-top:12px; }
   .kbd kbd{ font:600 11px var(--mono); padding:1px 5px; border:1px solid var(--line-2); border-radius:4px; background:#fff; }
   @media (max-width:960px){ .exam{ grid-template-columns:1fr; } .side{ position:static; } .pal{ grid-template-columns:repeat(10,1fr); max-height:none; } }
+  @media (max-width:560px){ .qfoot .flag{ order:3; width:100%; } .qfoot .sp{ display:none; } .qfoot #next, .qfoot #fin{ margin-left:auto; } }
   @media (max-width:560px){ .qcard{ padding:20px; } .qtext{ font-size:17px; } .pal{ grid-template-columns:repeat(7,1fr); } .ex-title small{ display:none; } }
 
   /* result */
@@ -155,7 +179,8 @@ async function intro() {
     ${saved ? `<div class="resume">You have an unfinished attempt (${Object.keys(saved.answers || {}).length} of ${saved.order.length} answered, ${fmtTime(saved.left)} left).</div>` : ''}
     <ul class="rules">
       <li>${meta.questions < meta.bankSize ? `${meta.questions} questions are picked at random from a bank of ${meta.bankSize}, so every attempt is different.` : `All ${meta.bankSize} questions, in a random order every attempt.`}</li>
-      <li>One correct answer per question. Skipped questions count as wrong.</li>
+      <li>One correct answer per question. As soon as you pick, you'll see if it's right (green) or wrong (red), with the correct answer and an explanation.</li>
+      <li>Your first choice is final for that question. Skipped questions count as wrong.</li>
       <li>You can move between questions and flag any to come back to before you submit.</li>
       <li>The test submits automatically when the timer reaches zero.</li>
       <li>Your score, every answer and the time taken are saved to your Vins Cloud account.</li>
@@ -190,7 +215,8 @@ function begin(saved) {
     <section class="card qcard" id="qcard" aria-live="polite"></section>
     <aside class="card side">
       <h3>Questions</h3>
-      <div class="legend"><span><i style="background:var(--tint);border-color:#c7c3f5"></i>Answered</span><span><i></i>Not answered</span><span><i style="background:#f59e0b;border-color:#f59e0b;border-radius:50%"></i>Flagged</span></div>
+      <div class="legend"><span><i style="background:#10b981;border-color:#10b981"></i>Correct</span><span><i style="background:#ef4444;border-color:#ef4444"></i>Wrong</span><span><i></i>Not answered</span><span><i style="background:#f59e0b;border-color:#f59e0b;border-radius:50%"></i>Flagged</span></div>
+      <div class="live" id="live"></div>
       <div class="pal" id="pal"></div>
       <div class="side-sum"><span id="sumA"></span><span id="sumF"></span></div>
       <button class="btn btn-primary" style="width:100%" id="submitSide">Submit test</button>
@@ -215,35 +241,53 @@ function begin(saved) {
 function guard(e) { if (S) { e.preventDefault(); e.returnValue = ''; } }
 function paintTimer() { const t = $('#tleft'); if (!t) return; t.textContent = fmtTime(S.left); $('#timer').classList.toggle('low', S.left <= 60); }
 
+const ICON_OK = '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="m8 12 3 3 5-6"/></svg>';
+const ICON_NO = '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="m9 9 6 6M15 9l-6 6"/></svg>';
+
 function paint() {
   const n = S.cur, qi = S.order[n], q = bank[qi], chosen = S.answers[n];
+  const done = chosen !== undefined, right = done && chosen === q.answer;
+  const posOf = (k) => KEYS[S.opt[n].indexOf(k)];
   $('#qcard').innerHTML = `
     <div class="qhead"><span class="qnum">Question ${n + 1} of ${S.order.length}</span>${q.tag ? `<span class="chip">${esc(q.tag)}</span>` : ''}</div>
     <p class="qtext">${esc(q.q)}</p>
-    <div class="opts" role="radiogroup" aria-label="Answer options">
-      ${S.opt[n].map((k, pos) => `<button class="opt" role="radio" aria-checked="${chosen === k}" data-k="${k}"><span class="k">${KEYS[pos]}</span><span>${esc(q.options[k])}</span></button>`).join('')}
+    <div class="opts ${done ? 'locked' : ''}" role="radiogroup" aria-label="Answer options">
+      ${S.opt[n].map((k, pos) => {
+        const cls = !done ? '' : k === q.answer ? 'right' : (k === chosen ? 'wrong' : 'dim');
+        const tag = !done ? '' : k === q.answer ? `<span class="tag">${k === chosen ? '✓ Your answer · Correct' : '✓ Correct answer'}</span>` : (k === chosen ? '<span class="tag">✗ Your answer</span>' : '');
+        return `<button class="opt ${cls}" role="radio" aria-checked="${chosen === k}" data-k="${k}" ${done ? 'aria-disabled="true"' : ''}><span class="k">${KEYS[pos]}</span><span>${esc(q.options[k])}</span>${tag}</button>`;
+      }).join('')}
     </div>
+    ${done ? `<div class="fb ${right ? 'ok' : 'no'}" role="status">
+      <div class="fb-h">${right ? ICON_OK + 'Correct!' : ICON_NO + 'Incorrect'}</div>
+      ${right ? '' : `<div class="fb-ans">The correct answer is <b>${posOf(q.answer)}. ${esc(q.options[q.answer])}</b></div>`}
+      <div class="fb-ex"><b>Explanation:</b> ${esc(q.explanation || 'No explanation available.')}</div>
+    </div>` : ''}
     <div class="qfoot">
       <button class="btn" id="prev" ${n === 0 ? 'disabled' : ''}>← Previous</button>
       <button class="btn flag" id="flag" aria-pressed="${!!S.flags[n]}">${S.flags[n] ? 'Flagged' : 'Flag for review'}</button>
-      ${chosen !== undefined ? '<button class="btn btn-ghost" id="clear">Clear answer</button>' : ''}
       <span class="sp"></span>
-      ${n < S.order.length - 1 ? '<button class="btn btn-primary" id="next">Next →</button>' : '<button class="btn btn-primary" id="fin">Review &amp; submit</button>'}
+      ${n < S.order.length - 1 ? '<button class="btn btn-primary" id="next">Next →</button>' : '<button class="btn btn-primary" id="fin">Finish &amp; submit</button>'}
     </div>`;
-  $$('.opt').forEach((b) => b.addEventListener('click', () => pick(+b.dataset.k)));
+  if (!done) $$('.opt').forEach((b) => b.addEventListener('click', () => pick(+b.dataset.k)));
   $('#prev').addEventListener('click', () => go(n - 1));
   $('#flag').addEventListener('click', toggleFlag);
-  if ($('#clear')) $('#clear').addEventListener('click', () => { delete S.answers[n]; store.set(S); paint(); });
   if ($('#next')) $('#next').addEventListener('click', () => go(n + 1));
   if ($('#fin')) $('#fin').addEventListener('click', submitAsk);
   const answered = Object.keys(S.answers).length, flagged = Object.values(S.flags).filter(Boolean).length;
-  $$('#pal button').forEach((b, i) => { b.className = (S.answers[i] !== undefined ? 'ans ' : '') + (S.flags[i] ? 'flg ' : '') + (i === n ? 'cur' : ''); });
+  const nRight = Object.entries(S.answers).filter(([i, c]) => c === bank[S.order[i]].answer).length;
+  $$('#pal button').forEach((b, i) => {
+    const c = S.answers[i];
+    b.className = (c === undefined ? '' : (c === bank[S.order[i]].answer ? 'ok ' : 'bad ')) + (S.flags[i] ? 'flg ' : '') + (i === n ? 'cur' : '');
+  });
+  $('#live').innerHTML = answered ? `<span class="chip good">✓ ${nRight} correct</span><span class="chip bad">✗ ${answered - nRight} wrong</span>` : '';
   $('#sumA').textContent = `${answered} of ${S.order.length} answered`;
   $('#sumF').textContent = flagged ? `${flagged} flagged` : '';
   $('#pbar').style.width = (answered / S.order.length * 100) + '%';
 }
 
-function pick(k) { S.answers[S.cur] = k; store.set(S); paint(); }
+// One try per question: the answer locks and the result + explanation show straight away.
+function pick(k) { if (S.answers[S.cur] !== undefined) return; S.answers[S.cur] = k; store.set(S); paint(); }
 function toggleFlag() { S.flags[S.cur] = !S.flags[S.cur]; store.set(S); paint(); }
 function go(n) { if (n < 0 || n >= S.order.length) return; S.cur = n; store.set(S); paint(); window.scrollTo({ top: 0, behavior: 'smooth' }); }
 function keys(e) {
