@@ -5,6 +5,12 @@
   if (window.__vinsDashBtn) return;
   window.__vinsDashBtn = true;
 
+  // Pages shown inside another page (e.g. analytics embedded on the
+  // dashboard, or the in-page sandbox) don't get their own button.
+  var framed = true;
+  try { framed = window.self !== window.top; } catch (e) {}
+  if (framed || /[?&]embed=1\b/.test(location.search)) return;
+
   var path = location.pathname.replace(/\/+$/, '').toLowerCase();
   if (/(^|\/)(dashboard)(\.html)?$/.test(path) && !/\/test\//.test(path)) return;
 
