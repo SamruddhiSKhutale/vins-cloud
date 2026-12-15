@@ -39,6 +39,8 @@
 
   function add() {
     if (document.querySelector('.vins-dash-btn')) return;
+    // Pages whose own Vins Cloud logo already links home don't need the button.
+    if (document.querySelector('[data-vins-home-link]')) return;
     var style = document.createElement('style');
     style.textContent = css;
     document.head.appendChild(style);
