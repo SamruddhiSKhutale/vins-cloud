@@ -884,10 +884,10 @@ body::after{content:'';position:fixed;inset:0;z-index:0;pointer-events:none;opac
     <div class="suc-glow-blue"></div>
   </div>
   <div class="nav" style="position:sticky;z-index:2">
-    <div class="nav-brand">
-      <div class="nav-logo" id="navLogo3">C</div>
+    <a class="nav-brand" href="/dashboard" data-vins-home-link title="Vins Cloud – go to Dashboard" aria-label="Vins Cloud – go to Dashboard" style="text-decoration:none;color:inherit">
+      <div class="nav-logo" id="navLogo3"><img src="assets/vins-cloud-logo.png" alt=""/></div>
       <span class="nav-title">Vins Cloud</span>
-    </div>
+    </a>
     <span class="nav-date" id="hDate3">—</span>
     <span class="auth-chip" id="authChip3"><span class="auth-chip-dot"></span><span id="authChip3Name"></span></span>
   </div>
@@ -940,10 +940,10 @@ body::after{content:'';position:fixed;inset:0;z-index:0;pointer-events:none;opac
   </div>
   <div class="suc-wrap">
     <div class="nav" style="position:relative;z-index:2">
-      <div class="nav-brand">
-        <div class="nav-logo" id="navLogo2">C</div>
+      <a class="nav-brand" href="/dashboard" data-vins-home-link title="Vins Cloud – go to Dashboard" aria-label="Vins Cloud – go to Dashboard" style="text-decoration:none;color:inherit">
+        <div class="nav-logo" id="navLogo2"><img src="assets/vins-cloud-logo.png" alt=""/></div>
         <span class="nav-title">Vins Cloud</span>
-      </div>
+      </a>
       <span class="nav-date" id="hDate2">—</span>
     </div>
     <div class="suc-hero">
@@ -1073,10 +1073,10 @@ body::after{content:'';position:fixed;inset:0;z-index:0;pointer-events:none;opac
 
 <div id="formWrap" class="screen">
   <div class="nav">
-    <div class="nav-brand">
-      <div class="nav-logo" id="navLogo1">C</div>
+    <a class="nav-brand" href="/dashboard" data-vins-home-link title="Vins Cloud – go to Dashboard" aria-label="Vins Cloud – go to Dashboard" style="text-decoration:none;color:inherit">
+      <div class="nav-logo" id="navLogo1"><img src="assets/vins-cloud-logo.png" alt=""/></div>
       <span class="nav-title">Vins Cloud</span>
-    </div>
+    </a>
     <div style="display:flex;align-items:center;gap:6px">
       <span class="live-pip"></span>
       <span class="nav-date" id="hDate">—</span>
@@ -1324,7 +1324,7 @@ async function loadStudents(){
 function safeKey(name){return name.trim().replace(/\s+/g,'_').toLowerCase();}
 
 function updateNavLogo(url){
-  const html=url?`<img src="${esc(url)}" alt=""/>`:'C';
+  const html=url?`<img src="${esc(url)}" alt=""/>`:'<img src="assets/vins-cloud-logo.png" alt=""/>';
   const l1=document.getElementById('navLogo1'),l2=document.getElementById('navLogo2'),l3=document.getElementById('navLogo3');
   if(l1)l1.innerHTML=html;
   if(l2)l2.innerHTML=html;

@@ -1,66 +1,75 @@
-/* Floating "Dashboard" button — shown on every page so students can always
-   get back to the home dashboard. Include with:
-   <script src="/assets/dashboard-button.js" defer></script> */
+/* Vins Cloud home mark — puts the Vins Cloud logo in every page's header so
+   students can always click back to the dashboard. Include with:
+   <script src="/assets/dashboard-button.js" defer></script>
+
+   How it's placed (first match wins):
+   1. The page already has its own logo link marked data-vins-home-link
+      -> nothing to do.
+   2. The page has a top bar (data-vins-btn-slot, .mi-top, .topbar, .back-nav)
+      -> the logo is added at the start of that bar.
+   3. No header at all -> the logo sits in the top-left corner and scrolls
+      away with the page, like a normal header would. */
 (function () {
   if (window.__vinsDashBtn) return;
   window.__vinsDashBtn = true;
 
-  // Pages shown inside another page (e.g. analytics embedded on the
-  // dashboard, or the in-page sandbox) don't get their own button.
+  // Pages shown inside another page (analytics embedded on the dashboard,
+  // the in-page sandbox) don't get their own logo.
   var framed = true;
   try { framed = window.self !== window.top; } catch (e) {}
   if (framed || /[?&]embed=1\b/.test(location.search)) return;
 
   var path = location.pathname.replace(/\/+$/, '').toLowerCase();
   if (/(^|\/)(dashboard)(\.html)?$/.test(path) && !/\/test\//.test(path)) return;
+  // The assessment app has its own Vins Cloud header and navigation.
+  if (/^\/assessment(\/|$)/.test(path)) return;
 
+  var FONT = 'Inter,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif';
   var css =
-    '.vins-dash-btn{position:fixed;right:16px;top:14px;z-index:2147482000;display:inline-flex;align-items:center;gap:8px;' +
-    'height:38px;padding:0 14px 0 10px;border-radius:10px;' +
-    'background:rgba(255,255,255,.86);-webkit-backdrop-filter:saturate(180%) blur(14px);backdrop-filter:saturate(180%) blur(14px);' +
-    'color:#0f172a;border:1px solid rgba(15,23,42,.10);' +
-    'box-shadow:0 1px 2px rgba(15,23,42,.06),0 4px 14px rgba(15,23,42,.08);' +
-    'font:600 13.5px/1 Inter,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;letter-spacing:-.005em;text-decoration:none;' +
-    'transition:background .15s ease,box-shadow .15s ease,border-color .15s ease}' +
-    '.vins-dash-btn:hover{background:#ffffff;border-color:rgba(249,115,22,.45);box-shadow:0 2px 4px rgba(15,23,42,.06),0 8px 20px rgba(15,23,42,.12)}' +
-    '.vins-dash-btn:active{transform:translateY(1px)}' +
-    '.vins-dash-btn:focus-visible{outline:2px solid #f97316;outline-offset:2px}' +
-    '.vins-dash-btn img{flex:none;width:20px;height:20px;object-fit:contain;display:block}' +
-    '@media (prefers-color-scheme:dark){.vins-dash-btn{background:rgba(24,28,40,.82);color:#f1f5f9;border-color:rgba(255,255,255,.12)}' +
-    '.vins-dash-btn:hover{background:rgba(32,38,54,.95)}}' +
-    '@media (max-width:560px){.vins-dash-btn{right:12px;top:10px;width:38px;height:38px;padding:0;justify-content:center}' +
-    '.vins-dash-btn span{display:none}}' +
-    '@media print{.vins-dash-btn{display:none}}' +
-    /* Inline variant: sits inside a page's own top bar (next to the profile)
-       instead of floating over it. */
-    '.vins-dash-btn.is-inline{position:static;flex:none;height:36px;box-shadow:none;' +
-    '-webkit-backdrop-filter:none;backdrop-filter:none;background:#ffffff}' +
-    '@media (max-width:560px){.vins-dash-btn.is-inline{width:36px;height:36px}}';
+    '.vins-home{display:inline-flex;align-items:center;gap:9px;flex:none;text-decoration:none;color:inherit;' +
+    'font:700 15px/1 ' + FONT + ';letter-spacing:-.01em;white-space:nowrap;border-radius:10px;' +
+    'transition:opacity .15s ease}' +
+    '.vins-home:hover{opacity:.82}' +
+    '.vins-home:focus-visible{outline:2px solid #f97316;outline-offset:3px}' +
+    '.vins-home img{flex:none;width:26px;height:26px;object-fit:contain;display:block}' +
+    /* inside a page's own top bar */
+    '.vins-home.in-bar{margin-right:14px}' +
+    /* pages with no header: a small brand chip in the top-left corner */
+    '.vins-home.in-corner{position:absolute;top:14px;left:16px;z-index:1000;height:38px;padding:0 13px 0 9px;' +
+    'background:rgba(255,255,255,.88);color:#0f172a;border:1px solid rgba(15,23,42,.10);' +
+    '-webkit-backdrop-filter:saturate(180%) blur(12px);backdrop-filter:saturate(180%) blur(12px);' +
+    'box-shadow:0 1px 2px rgba(15,23,42,.06),0 4px 14px rgba(15,23,42,.08);font-size:14px}' +
+    '.vins-home.in-corner img{width:22px;height:22px}' +
+    '@media (prefers-color-scheme:dark){.vins-home.in-corner{background:rgba(24,28,40,.84);color:#f1f5f9;border-color:rgba(255,255,255,.12)}}' +
+    '@media (max-width:560px){.vins-home span{display:none}.vins-home.in-corner{top:10px;left:12px;width:38px;padding:0;justify-content:center}}' +
+    '@media print{.vins-home{display:none}}';
+
+  var BAR_SELECTORS = ['[data-vins-btn-slot]', 'header.mi-top', '.topbar', '.back-nav'];
 
   function add() {
-    if (document.querySelector('.vins-dash-btn')) return;
-    // Pages whose own Vins Cloud logo already links home don't need the button.
-    if (document.querySelector('[data-vins-home-link]')) return;
+    if (document.querySelector('.vins-home, [data-vins-home-link]')) return;
+
     var style = document.createElement('style');
     style.textContent = css;
     document.head.appendChild(style);
 
     var a = document.createElement('a');
-    a.className = 'vins-dash-btn';
+    a.className = 'vins-home';
     a.href = '/dashboard';
     a.target = '_top';
     a.title = 'Vins Cloud – go to Dashboard';
     a.setAttribute('aria-label', 'Vins Cloud – go to Dashboard');
-    a.innerHTML =
-      '<img src="/assets/vins-cloud-logo.png" alt="" width="22" height="22"><span>Vins Cloud</span>';
-    // Pages whose header already has a right-hand area (profile, clock…)
-    // get the button placed inside it, so it never covers the profile.
-    // A page can opt in with data-vins-btn-slot on any container.
-    var slot = document.querySelector('[data-vins-btn-slot], .navbar-right');
-    if (slot) {
-      a.className += ' is-inline';
-      slot.insertBefore(a, slot.firstChild);
+    a.setAttribute('data-vins-home-link', '');
+    a.innerHTML = '<img src="/assets/vins-cloud-logo.png" alt="" width="26" height="26"><span>Vins Cloud</span>';
+
+    var bar = null;
+    for (var i = 0; i < BAR_SELECTORS.length && !bar; i++) bar = document.querySelector(BAR_SELECTORS[i]);
+
+    if (bar) {
+      a.className += ' in-bar';
+      bar.insertBefore(a, bar.firstChild);
     } else {
+      a.className += ' in-corner';
       document.body.appendChild(a);
     }
   }
