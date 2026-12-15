@@ -264,5 +264,6 @@ function table(head, rows) {
   return `<details class="vtable"><summary>View as table</summary><table><thead><tr>${head.map((h) => `<th>${esc(h)}</th>`).join('')}</tr></thead><tbody>${rows.map((r) => `<tr>${r.map((c) => `<td>${esc(c)}</td>`).join('')}</tr>`).join('')}</tbody></table></details>`;
 }
 </script>
+<script src="/assets/dashboard-button.js" defer></script>
 </body>
 </html>
