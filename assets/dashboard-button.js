@@ -30,7 +30,12 @@
     '.vins-dash-btn:hover{background:rgba(32,38,54,.95)}}' +
     '@media (max-width:560px){.vins-dash-btn{right:12px;top:10px;width:38px;height:38px;padding:0;justify-content:center}' +
     '.vins-dash-btn span{display:none}}' +
-    '@media print{.vins-dash-btn{display:none}}';
+    '@media print{.vins-dash-btn{display:none}}' +
+    /* Inline variant: sits inside a page's own top bar (next to the profile)
+       instead of floating over it. */
+    '.vins-dash-btn.is-inline{position:static;flex:none;height:36px;box-shadow:none;' +
+    '-webkit-backdrop-filter:none;backdrop-filter:none;background:#ffffff}' +
+    '@media (max-width:560px){.vins-dash-btn.is-inline{width:36px;height:36px}}';
 
   function add() {
     if (document.querySelector('.vins-dash-btn')) return;
@@ -46,7 +51,16 @@
     a.setAttribute('aria-label', 'Vins Cloud – go to Dashboard');
     a.innerHTML =
       '<img src="/assets/vins-cloud-logo.png" alt="" width="22" height="22"><span>Vins Cloud</span>';
-    document.body.appendChild(a);
+    // Pages whose header already has a right-hand area (profile, clock…)
+    // get the button placed inside it, so it never covers the profile.
+    // A page can opt in with data-vins-btn-slot on any container.
+    var slot = document.querySelector('[data-vins-btn-slot], .navbar-right');
+    if (slot) {
+      a.className += ' is-inline';
+      slot.insertBefore(a, slot.firstChild);
+    } else {
+      document.body.appendChild(a);
+    }
   }
 
   if (document.body) add();
