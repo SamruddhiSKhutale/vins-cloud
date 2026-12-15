@@ -23,6 +23,8 @@
   if (/(^|\/)(dashboard)(\.html)?$/.test(path) && !/\/test\//.test(path)) return;
   // The assessment app has its own Vins Cloud header and navigation.
   if (/^\/assessment(\/|$)/.test(path)) return;
+  // The test pages build their own header, whose Vins Cloud logo links home.
+  if (/^\/test(\/|$)/.test(path)) return;
 
   var FONT = 'Inter,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif';
   var css =
