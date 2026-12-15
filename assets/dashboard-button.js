@@ -15,17 +15,20 @@
   if (/(^|\/)(dashboard)(\.html)?$/.test(path) && !/\/test\//.test(path)) return;
 
   var css =
-    '.vins-dash-btn{position:fixed;left:16px;top:16px;z-index:2147482000;display:inline-flex;align-items:center;gap:8px;' +
-    'height:42px;padding:0 16px 0 13px;border-radius:999px;background:#ffffff;color:#1e293b;' +
-    'border:1px solid rgba(15,23,42,.12);box-shadow:0 6px 18px rgba(15,23,42,.14),0 1px 3px rgba(15,23,42,.08);' +
-    'font:600 14px/1 Inter,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;text-decoration:none;' +
-    'transition:transform .15s ease,box-shadow .15s ease,background .15s ease}' +
-    '.vins-dash-btn:hover{transform:translateY(-1px);background:#f1f5ff;box-shadow:0 10px 24px rgba(15,23,42,.18)}' +
-    '.vins-dash-btn:focus-visible{outline:3px solid #3b82f6;outline-offset:2px}' +
-    '.vins-dash-btn img{flex:none;width:22px;height:22px;object-fit:contain;display:block}' +
-    '@media (prefers-color-scheme:dark){.vins-dash-btn{background:#1e2433;color:#e2e8f0;border-color:rgba(255,255,255,.14)}' +
-    '.vins-dash-btn:hover{background:#273046}}' +
-    '@media (max-width:560px){.vins-dash-btn{left:12px;top:12px;width:44px;height:44px;padding:0;justify-content:center}' +
+    '.vins-dash-btn{position:fixed;right:16px;top:14px;z-index:2147482000;display:inline-flex;align-items:center;gap:8px;' +
+    'height:38px;padding:0 14px 0 10px;border-radius:10px;' +
+    'background:rgba(255,255,255,.86);-webkit-backdrop-filter:saturate(180%) blur(14px);backdrop-filter:saturate(180%) blur(14px);' +
+    'color:#0f172a;border:1px solid rgba(15,23,42,.10);' +
+    'box-shadow:0 1px 2px rgba(15,23,42,.06),0 4px 14px rgba(15,23,42,.08);' +
+    'font:600 13.5px/1 Inter,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;letter-spacing:-.005em;text-decoration:none;' +
+    'transition:background .15s ease,box-shadow .15s ease,border-color .15s ease}' +
+    '.vins-dash-btn:hover{background:#ffffff;border-color:rgba(249,115,22,.45);box-shadow:0 2px 4px rgba(15,23,42,.06),0 8px 20px rgba(15,23,42,.12)}' +
+    '.vins-dash-btn:active{transform:translateY(1px)}' +
+    '.vins-dash-btn:focus-visible{outline:2px solid #f97316;outline-offset:2px}' +
+    '.vins-dash-btn img{flex:none;width:20px;height:20px;object-fit:contain;display:block}' +
+    '@media (prefers-color-scheme:dark){.vins-dash-btn{background:rgba(24,28,40,.82);color:#f1f5f9;border-color:rgba(255,255,255,.12)}' +
+    '.vins-dash-btn:hover{background:rgba(32,38,54,.95)}}' +
+    '@media (max-width:560px){.vins-dash-btn{right:12px;top:10px;width:38px;height:38px;padding:0;justify-content:center}' +
     '.vins-dash-btn span{display:none}}' +
     '@media print{.vins-dash-btn{display:none}}';
 

@@ -744,13 +744,6 @@
   <div class="page">
 
   <div class="topbar">
-    <button type="button" class="hbtn" id="back-btn" title="Back to Dashboard" aria-label="Back to Dashboard">
-      <svg width="14" height="14" fill="none" viewBox="0 0 16 16">
-        <path d="M10 3L5 8l5 5" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
-      </svg>
-      <span class="hbtn-label">Back to Dashboard</span>
-    </button>
-
     <div class="page-title-wrap">
       <div class="page-title-icon">
         <svg width="20" height="20" fill="none" viewBox="0 0 18 18">
@@ -1062,7 +1055,7 @@
   }
 
   // Back button: reverse sweep, then return to the dashboard
-  document.getElementById('back-btn').addEventListener('click', function(){
+  (document.getElementById('back-btn')||document.createElement('button')).addEventListener('click', function(){
     var go = function(){ window.location.href = 'dashboard.html'; };
     if (!reveal || !hasGsap || reduceMotion) { go(); return; }
     reveal.style.display = 'block';
