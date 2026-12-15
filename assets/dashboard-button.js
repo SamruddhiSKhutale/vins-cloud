@@ -9,7 +9,7 @@
   if (/(^|\/)(dashboard)(\.html)?$/.test(path) && !/\/test\//.test(path)) return;
 
   var css =
-    '.vins-dash-btn{position:fixed;left:16px;bottom:16px;z-index:2147482000;display:inline-flex;align-items:center;gap:8px;' +
+    '.vins-dash-btn{position:fixed;left:16px;top:16px;z-index:2147482000;display:inline-flex;align-items:center;gap:8px;' +
     'height:42px;padding:0 16px 0 13px;border-radius:999px;background:#ffffff;color:#1e293b;' +
     'border:1px solid rgba(15,23,42,.12);box-shadow:0 6px 18px rgba(15,23,42,.14),0 1px 3px rgba(15,23,42,.08);' +
     'font:600 14px/1 Inter,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;text-decoration:none;' +
@@ -19,7 +19,7 @@
     '.vins-dash-btn img{flex:none;width:22px;height:22px;object-fit:contain;display:block}' +
     '@media (prefers-color-scheme:dark){.vins-dash-btn{background:#1e2433;color:#e2e8f0;border-color:rgba(255,255,255,.14)}' +
     '.vins-dash-btn:hover{background:#273046}}' +
-    '@media (max-width:560px){.vins-dash-btn{left:12px;bottom:12px;width:44px;height:44px;padding:0;justify-content:center}' +
+    '@media (max-width:560px){.vins-dash-btn{left:12px;top:12px;width:44px;height:44px;padding:0;justify-content:center}' +
     '.vins-dash-btn span{display:none}}' +
     '@media print{.vins-dash-btn{display:none}}';
 
