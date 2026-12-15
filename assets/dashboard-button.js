@@ -16,9 +16,9 @@
     'transition:transform .15s ease,box-shadow .15s ease,background .15s ease}' +
     '.vins-dash-btn:hover{transform:translateY(-1px);background:#f1f5ff;box-shadow:0 10px 24px rgba(15,23,42,.18)}' +
     '.vins-dash-btn:focus-visible{outline:3px solid #3b82f6;outline-offset:2px}' +
-    '.vins-dash-btn svg{flex:none;color:#2563eb}' +
+    '.vins-dash-btn img{flex:none;width:22px;height:22px;object-fit:contain;display:block}' +
     '@media (prefers-color-scheme:dark){.vins-dash-btn{background:#1e2433;color:#e2e8f0;border-color:rgba(255,255,255,.14)}' +
-    '.vins-dash-btn:hover{background:#273046}.vins-dash-btn svg{color:#60a5fa}}' +
+    '.vins-dash-btn:hover{background:#273046}}' +
     '@media (max-width:560px){.vins-dash-btn{left:12px;bottom:12px;width:44px;height:44px;padding:0;justify-content:center}' +
     '.vins-dash-btn span{display:none}}' +
     '@media print{.vins-dash-btn{display:none}}';
@@ -33,12 +33,10 @@
     a.className = 'vins-dash-btn';
     a.href = '/dashboard';
     a.target = '_top';
-    a.title = 'Go to Dashboard';
-    a.setAttribute('aria-label', 'Go to Dashboard');
+    a.title = 'Vins Cloud – go to Dashboard';
+    a.setAttribute('aria-label', 'Vins Cloud – go to Dashboard');
     a.innerHTML =
-      '<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" ' +
-      'stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 10.5 12 3l9 7.5"/>' +
-      '<path d="M5 9.5V20a1 1 0 0 0 1 1h4v-6h4v6h4a1 1 0 0 0 1-1V9.5"/></svg><span>Dashboard</span>';
+      '<img src="/assets/vins-cloud-logo.png" alt="" width="22" height="22"><span>Vins Cloud</span>';
     document.body.appendChild(a);
   }
 
